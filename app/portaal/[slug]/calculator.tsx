@@ -139,7 +139,8 @@ function beginPlan(products: ProductWithDetails[], inEditor: boolean, weergave: 
     if (eerste.sjabloon === "ENKELE_HOEVEELHEID") plan.hoeveelheden[eerste.id] = voorbeeldHoeveelheid(eerste.eenheid);
     else plan.sjabloonInvoer[eerste.id] = { lengte: 5, breedte: 4, diepte: 0.1 };
     for (const c of eerste.materiaalCategorieen) if (c.materialen[0]) plan.materiaalKeuzes[c.id] = c.materialen[0].id;
-    if (weergave !== "lijst") plan.toegevoegd = [eerste.id];
+    // Alleen bij stappen is het eerste onderdeel alvast gekozen; bij tegels is er geen beginselectie (strikte single-select, zie openId).
+    if (weergave === "stappen") plan.toegevoegd = [eerste.id];
   }
   return plan;
 }
@@ -179,7 +180,16 @@ export function Calculator({
   const linkId = useMemo(() => vindOnderdeel(products, openSleutel), [products, openSleutel]);
   const [scherm, setScherm] = useState<"kiezen" | "overzicht">("kiezen");
   // Deep link: dat onderdeel staat meteen open (tegels), is meteen gekozen en aan de beurt (stappen), of wordt in beeld gebracht (lijst).
-  const [openId, setOpenId] = useState<string | null>(weergaveSoort === "tegels" && products.length > 2 ? linkId : null);
+  const [openIdLokaal, setOpenIdLokaal] = useState<string | null>(weergaveSoort === "tegels" && products.length > 2 ? linkId : null);
+  // Eén bron voor "welke kaart is geselecteerd": kaart en paneel lezen allebei hieruit. In Bewerken-modus van de editor is dat de
+  // selectie van de editor zelf (zo kunnen kaart, paneel en editor niet uit sync lopen); anders de eigen state.
+  const bewerken = Boolean(editor && editor.modus === "bewerken");
+  const editorKeuze = editor?.geselecteerd?.startsWith("werkzaamheid:") ? editor.geselecteerd.slice("werkzaamheid:".length) : null;
+  const openId = bewerken ? editorKeuze : openIdLokaal;
+  const setOpenId = (id: string | null) => {
+    if (bewerken) editor?.onSelecteer(id ? `werkzaamheid:${id}` : "start");
+    else setOpenIdLokaal(id);
+  };
   const [stap, setStap] = useState(weergaveSoort === "stappen" && linkId ? 1 : 0);
   const [verstuurd, setVerstuurd] = useState(false);
   const [schil, setSchil] = useState<HTMLElement | null>(null);
@@ -285,7 +295,7 @@ export function Calculator({
     vorigeWeergave.current = weergaveSoort;
     queueMicrotask(() => {
       setScherm("kiezen");
-      setOpenId(null);
+      setOpenIdLokaal(null);
       setStap(0);
       setPlan((pl) => (weergaveSoort === "lijst" ? pl : { ...pl, toegevoegd: products.filter((x) => (pl.hoeveelheden[x.id] ?? 0) > 0 || pl.sjabloonInvoer[x.id] !== undefined).map((x) => x.id) }));
     });
@@ -584,6 +594,7 @@ export function Calculator({
                     vanaf={vanaf}
                     prijsVerborgen={prijsVerborgen}
                     openId={openId}
+                    enkel={inEditor && products.length > 2}
                     onOpen={openOnderdeel}
                     onToevoegen={voegToe}
                     onVerwijder={haalWeg}

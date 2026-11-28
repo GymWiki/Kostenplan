@@ -24,6 +24,8 @@ type TegelsProps = {
   vanaf: Record<string, number | null>;
   prijsVerborgen: boolean;
   openId: string | null;
+  // Strikte single-select (gast- en rekentool-editor): alleen de geselecteerde kaart is groen en heeft een vinkje, er is geen tuinplan om aan toe te voegen.
+  enkel?: boolean;
   onOpen: (id: string | null) => void;
   onToevoegen: (id: string) => void;
   onVerwijder: (id: string) => void;
@@ -70,6 +72,14 @@ export function TegelsWeergave(p: TegelsProps) {
   }
 
   function tegelTekst(product: ProductWithDetails): { tekst: string; toegevoegd: boolean } {
+    if (p.enkel) {
+      const gekozen = p.openId === product.id;
+      if (gekozen) return { tekst: p.prijsVerborgen || !onderdeelIsGeldig(p.resultaatLive, product.id) ? "" : formatCenten(onderdeelInclCenten(p.resultaatLive, product.id)), toegevoegd: true };
+      const eigen = p.wc.onderdelen[product.id]?.tegelTekst;
+      if (eigen) return { tekst: eigen, toegevoegd: false };
+      const v = p.vanaf[product.id];
+      return { tekst: v == null || p.prijsVerborgen ? "" : `vanaf ${formatCenten(v)}`, toegevoegd: false };
+    }
     const toegevoegd = p.toegevoegd.includes(product.id);
     if (toegevoegd) return { tekst: p.prijsVerborgen ? "Toegevoegd" : formatCenten(onderdeelInclCenten(p.resultaat, product.id)), toegevoegd };
     const eigen = p.wc.onderdelen[product.id]?.tegelTekst;
@@ -137,7 +147,7 @@ export function TegelsWeergave(p: TegelsProps) {
                     <span className="mt-auto flex items-center gap-1.5 text-sm tabular-nums text-muted-foreground">
                       {toegevoegd && <Vinkje />}
                       <span className={cn(toegevoegd && "font-semibold text-foreground")}>{tekst}</span>
-                      {toegevoegd && <span className="sr-only"> toegevoegd aan je tuinplan</span>}
+                      {toegevoegd && <span className="sr-only">{p.enkel ? " geselecteerd" : " toegevoegd aan je tuinplan"}</span>}
                     </span>
                   )}
                   {!tekst && toegevoegd && <Vinkje className="mt-auto" />}
@@ -161,14 +171,14 @@ export function TegelsWeergave(p: TegelsProps) {
         <Overlay open onClose={sluit} ariaLabel={geopend.naam} portalDoel={p.portalDoel} zichtbaarGebied={p.zichtbaar} backdropClassName="bg-black/50">
           <div className="absolute inset-x-0 bottom-0 flex max-h-[90%] flex-col overflow-hidden rounded-t-2xl border border-border bg-card shadow-xl">
             <PaneelInhoud {...p} product={geopend} onSluit={sluit} inDialoog />
-            <ToevoegFab
+            {!p.enkel && <ToevoegFab
               label={p.toegevoegd.includes(geopend.id) ? "Klaar" : p.wc.toevoegTekst}
               disabled={!onderdeelIsGeldig(p.resultaatLive, geopend.id)}
               onClick={() => {
                 p.onToevoegen(geopend.id);
                 sluit();
               }}
-            />
+            />}
           </div>
         </Overlay>
       )}
@@ -178,6 +188,38 @@ export function TegelsWeergave(p: TegelsProps) {
 }
 
 function TegelsBalk(p: TegelsProps) {
+  if (p.enkel) {
+    // Eén geselecteerd onderdeel: de balk toont alleen zijn prijs; zonder selectie is "Bekijk en vraag aan" uitgeschakeld.
+    const gekozen = p.producten.find((x) => x.id === p.openId) ?? null;
+    const klaar = Boolean(gekozen) && onderdeelIsGeldig(p.resultaatLive, gekozen!.id);
+    return (
+      <>
+        <div aria-hidden="true" className="h-16" />
+        <VasteBalk zichtbaar={p.zichtbaar} label="Jouw keuze">
+          <Bewerkbaar doel="weergave" label="Onderbalk">
+            <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 border-t border-border bg-card px-4 py-2.5 shadow-[0_-4px_16px_rgba(0,0,0,0.12)] sm:px-6">
+              <p aria-live="polite" aria-atomic="true" className="min-w-0 text-sm font-semibold tabular-nums text-foreground">
+                {gekozen && klaar ? planSamenvatting(1, p.prijsVerborgen ? null : onderdeelInclCenten(p.resultaatLive, gekozen.id)) : "Kies een onderdeel"}
+              </p>
+              <Button
+                type="button"
+                size="lg"
+                disabled={!klaar}
+                className={cn("shrink-0", MERKKNOP)}
+                onClick={() => {
+                  if (!gekozen) return;
+                  p.onToevoegen(gekozen.id);
+                  p.onBekijk();
+                }}
+              >
+                Bekijk en vraag aan
+              </Button>
+            </div>
+          </Bewerkbaar>
+        </VasteBalk>
+      </>
+    );
+  }
   if (p.toegevoegd.length === 0) return null;
   return (
     <>
@@ -227,7 +269,7 @@ function PaneelInhoud(p: TegelsProps & { product: ProductWithDetails; onSluit: (
         </button>
       </div>
       {/* In de sheet extra ruimte onderin (pb-28), zodat de ronde knop nooit het laatste veld of de prijs afdekt. */}
-      <div className={cn("px-4 pt-2 sm:px-5", p.inDialoog ? "pb-28" : "pb-4")}>
+      <div className={cn("px-4 pt-2 sm:px-5", p.inDialoog && !p.enkel ? "pb-28" : "pb-4")}>
         {p.configurator(p.product, { prijsVerborgen: p.prijsVerborgen })}
         <PaneelKnoppen {...p} />
       </div>
@@ -247,14 +289,14 @@ function PaneelKnoppen(p: TegelsProps & { product: ProductWithDetails; onSluit: 
         </p>
       )}
       {!geldig && <p className="text-sm text-muted-foreground sm:mr-auto">Vul de hoeveelheid in{p.product.materiaalCategorieen.some((c) => c.verplicht) ? " en kies een materiaal" : ""} om door te gaan.</p>}
-      {toegevoegd && (
+      {toegevoegd && !p.enkel && (
         <Button type="button" variant="ghost" size="lg" onClick={() => p.onVerwijder(p.product.id)}>
           <Trash2 className="h-4 w-4" aria-hidden="true" />
           Verwijderen
         </Button>
       )}
       {/* In de sheet op een telefoon is de ronde knop met het vinkje (ToevoegFab) de toevoegknop. */}
-      {!p.inDialoog && (
+      {!p.inDialoog && !p.enkel && (
         <Button
           type="button"
           size="lg"
