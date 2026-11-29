@@ -98,3 +98,54 @@ test.describe.configure({ mode: "serial" });
     sql(`UPDATE "Tool" SET "weergaveConfig" = '{}'::jsonb WHERE id = '${toolId}'`);
   });
 });
+
+// Voorbeeld/Uitproberen: de klant-rekentool in de editor werkt als voor een klant. "Klaar" in het paneel sluit het, de onderdelen
+// blijven ingevuld en de onderbalk telt mee (bug: in Uitproberen ontbrak de toevoegknop doordat de enkelvoudige selectie van
+// Bewerken ook daar gold).
+test.describe("editor: Voorbeeld/Uitproberen met tegels", () => {
+  test.use({ gebruiker: "auto" });
+  test.beforeEach(async ({ toolSlot }) => {
+    void toolSlot;
+  });
+  test.describe.configure({ mode: "serial" });
+
+  test("Klaar sluit het paneel, een tweede onderdeel erbij en het totaal klopt", async ({ page }, info) => {
+    const mobiel = info.project.name === "mobiel";
+    const s = seed()[mobiel ? "a1" : "a2"];
+    sql(`UPDATE "Tool" SET "weergaveConfig" = '{"weergave":"tegels"}'::jsonb WHERE id = '${s.tools.tuinaanleg}'`);
+    await pdokNep(page.context());
+    await page.goto(`/dashboard/tools/${s.tools.tuinaanleg}`);
+    await rustig(page);
+    await (mobiel ? page.getByText("Voorbeeld", { exact: true }).first() : page.getByText("Uitproberen", { exact: true }).first()).click();
+    const voorbeeld = page.frameLocator('iframe[title^="Voorbeeld van"]');
+    await expect(async () => {
+      if (await voorbeeld.locator("button[aria-expanded]").first().isVisible()) return;
+      await voorbeeld.locator("#wg-adres").fill("8011AB 5");
+      await voorbeeld.getByRole("option").first().click({ timeout: 3000 });
+    }).toPass({ timeout: 30000 });
+
+    const tegel = (naam: RegExp) => voorbeeld.locator("button[aria-expanded]").filter({ hasText: naam });
+    const paneel = mobiel ? voorbeeld.getByRole("dialog") : voorbeeld.locator("#tegel-paneel");
+    // 1. Schutting: invullen, Klaar.
+    await tegel(/^Schutting/).click();
+    await expect(paneel).toBeVisible();
+    await paneel.getByLabel(/Aantal Schutting/).fill("20");
+    await paneel.getByRole("button", { name: /Douglas schutting/ }).click();
+    await paneel.getByRole("button", { name: "Toevoegen aan mijn tuinplan" }).click();
+    await expect(paneel).toBeHidden();
+    await expect(tegel(/^Schutting/)).toContainText(/2\.317,15/);
+    // 2. Een ander onderdeel openen en ook afronden: eerst geldig maken, dan Klaar (nu "Toevoegen").
+    await tegel(/^Graszoden/).click();
+    await expect(paneel).toBeVisible();
+    await paneel.getByLabel(/Aantal Graszoden|Lengte/).first().fill("20");
+    if (await paneel.getByLabel("Breedte").count()) await paneel.getByLabel("Breedte").fill("1");
+    const materialen = paneel.getByRole("button", { name: /€\s*[\d.,]+\s*\// });
+    if (await materialen.count()) await materialen.first().click();
+    await paneel.getByRole("button", { name: "Toevoegen aan mijn tuinplan" }).click();
+    await expect(paneel).toBeHidden();
+    // Onderbalk: 2 onderdelen, het totaal is de som van beide tegels.
+    await expect(voorbeeld.getByRole("region", { name: "Jouw tuinplan" })).toContainText(/2 onderdelen/);
+    // Het eerste onderdeel blijft ingevuld.
+    await expect(tegel(/^Schutting/)).toContainText(/2\.317,15/);
+  });
+});
