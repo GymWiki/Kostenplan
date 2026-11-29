@@ -361,10 +361,14 @@ export function Calculator({
   // Wat meetelt: in de lijst alles wat is ingevuld; bij tegels en stappen de onderdelen in het plan. `resultaatLive` telt
   // daarbij het onderdeel mee dat de klant nu openheeft (voor de prijs in zijn configurator); het totaal, de aanvraag en
   // de offerte komen altijd uit `resultaat`: alleen wat in het plan zit.
-  const invoerLive = useMemo(() => planInvoer(actieveProducten(products, weergaveSoort, plan, openId), plan, locatie), [products, weergaveSoort, plan, openId, locatie]);
-  const invoer = useMemo(() => (openId ? planInvoer(actieveProducten(products, weergaveSoort, plan, null), plan, locatie) : invoerLive), [openId, products, weergaveSoort, plan, locatie, invoerLive]);
+  // Bij één of twee onderdelen staan de configurators van tegels direct open (zonder eerst te openen): die tellen live ook mee.
+  const direct = weergaveSoort === "tegels" && products.length <= 2;
+  const liveOpen = useMemo(() => (direct ? products.map((x) => x.id) : openId), [direct, products, openId]);
+  const invoerLive = useMemo(() => planInvoer(actieveProducten(products, weergaveSoort, plan, liveOpen), plan, locatie), [products, weergaveSoort, plan, liveOpen, locatie]);
+  const heeftOpen = Boolean(openId) || direct;
+  const invoer = useMemo(() => (heeftOpen ? planInvoer(actieveProducten(products, weergaveSoort, plan, null), plan, locatie) : invoerLive), [heeftOpen, products, weergaveSoort, plan, locatie, invoerLive]);
   const resultaatLive = useMemo(() => berekenPrijs(config, invoerLive), [config, invoerLive]);
-  const resultaat = useMemo(() => (openId ? berekenPrijs(config, invoer) : resultaatLive), [openId, config, invoer, resultaatLive]);
+  const resultaat = useMemo(() => (heeftOpen ? berekenPrijs(config, invoer) : resultaatLive), [heeftOpen, config, invoer, resultaatLive]);
   const breakdown = useMemo(() => breakdownRangeVan(resultaat), [resultaat]);
   const onderdeelPerId = useMemo(() => new Map(resultaatLive.onderdelen.map((o) => [o.id, o])), [resultaatLive]);
   const prijsVerborgen = wc.prijsNaContact && !verstuurd;

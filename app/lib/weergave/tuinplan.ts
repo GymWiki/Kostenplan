@@ -21,10 +21,11 @@ export const leegTuinplan = (): Tuinplan => ({ toegevoegd: [], hoeveelheden: {},
 
 // Welke onderdelen meetellen. In de lijst: alle (een onderdeel zonder invoer telt toch niet mee). Bij tegels en stappen:
 // de onderdelen in het plan, plus eventueel het onderdeel dat de klant nu openheeft (voor de live prijs in de configurator).
-export function actieveProducten<P extends { id: string }>(producten: readonly P[], weergave: Weergave, plan: Pick<Tuinplan, "toegevoegd">, open: string | null = null): P[] {
+export function actieveProducten<P extends { id: string }>(producten: readonly P[], weergave: Weergave, plan: Pick<Tuinplan, "toegevoegd">, open: string | readonly string[] | null = null): P[] {
   if (weergave === "lijst") return [...producten];
   const ids = new Set(plan.toegevoegd);
-  if (open) ids.add(open);
+  if (typeof open === "string") ids.add(open);
+  else if (open) for (const id of open) ids.add(id);
   return producten.filter((p) => ids.has(p.id));
 }
 
