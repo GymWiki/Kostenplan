@@ -1,8 +1,8 @@
 "use client";
 
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { Button } from "@/app/components/ui/button";
-import { Card, CardContent } from "@/app/components/ui/card";
+import { Button } from "@/app/components/shadcn/button";
+import { Card, CardContent } from "@/app/components/shadcn/card";
 import { cn } from "@/app/lib/cn";
 import type { PricingResult } from "@/app/lib/pricing/engine";
 import { formatCenten } from "@/app/lib/pricing/format";

@@ -1,7 +1,7 @@
 "use client";
 
 import { MapPin, Phone, Mail, TriangleAlert, Info } from "lucide-react";
-import { Card, CardContent } from "@/app/components/ui/card";
+import { Card, CardContent } from "@/app/components/shadcn/card";
 import { AdresZoeker } from "@/app/components/werkgebied/adres-zoeker";
 import { adresRegel, adresIsKlaar, type AdresKeuze } from "@/app/lib/werkgebied/adres-invoer";
 

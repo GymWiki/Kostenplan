@@ -35,10 +35,12 @@ import {
   type TekstVeld,
 } from "@/app/lib/sjablonen";
 import { formatCurrencyRange } from "@/app/lib/format";
-import { Card, CardContent } from "@/app/components/ui/card";
+import { Card, CardContent } from "@/app/components/shadcn/card";
 import { Logo } from "@/app/components/ui/logo";
-import { DecimalInput, Input, Label, Select } from "@/app/components/ui/input";
-import { Button } from "@/app/components/ui/button";
+import { DecimalInput, Input } from "@/app/components/shadcn/input";
+import { Label } from "@/app/components/shadcn/label";
+import { Select } from "@/app/components/ui/input";
+import { Button } from "@/app/components/shadcn/button";
 import { ThemeToggle } from "@/app/components/ui/theme-toggle";
 import { getProductIcon } from "@/app/lib/icons";
 import { voorbeeldHoeveelheidVoor as voorbeeldHoeveelheid } from "@/app/lib/werkzaamheid";
@@ -1214,6 +1216,9 @@ function SjabloonRegelgroep({
   );
 }
 
+// De min- en plusknop van de stepper: één segment met het veld ertussen (geen eigen rand of afronding, focusring binnenin).
+const STEPPER_KNOP = "h-auto w-11 shrink-0 rounded-none focus-visible:z-10 focus-visible:ring-inset focus-visible:ring-offset-0 disabled:opacity-40";
+
 function QuantityStepper({
   naam,
   eenheid,
@@ -1232,15 +1237,17 @@ function QuantityStepper({
           vlakken — min/veld/plus delen dezelfde rand en radius, elk
           segment blijft minimaal 44x44px tikgebied. */}
       <div className="inline-flex h-11 items-stretch overflow-hidden rounded-md border border-border bg-card">
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="icon"
           onClick={() => onChange(Math.max(0, round(qty - step)))}
-          className="flex w-11 shrink-0 items-center justify-center text-foreground transition-colors hover:bg-secondary focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:pointer-events-none disabled:opacity-40 cursor-pointer"
+          className={STEPPER_KNOP}
           disabled={qty <= 0}
           aria-label={`${naam} verminderen`}
         >
           <Minus className="h-4 w-4" />
-        </button>
+        </Button>
         <DecimalField
           value={qty}
           onChange={onChange}
@@ -1248,14 +1255,16 @@ function QuantityStepper({
           className="h-11 w-16 rounded-none border-y-0 text-center focus-visible:z-10"
           aria-label={`Aantal ${naam}`}
         />
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="icon"
           onClick={() => onChange(round(qty + step))}
-          className="flex w-11 shrink-0 items-center justify-center text-foreground transition-colors hover:bg-secondary focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset cursor-pointer"
+          className={STEPPER_KNOP}
           aria-label={`${naam} toevoegen`}
         >
           <Plus className="h-4 w-4" />
-        </button>
+        </Button>
       </div>
       <span className="text-xs text-muted-foreground">{eenheid}</span>
     </div>

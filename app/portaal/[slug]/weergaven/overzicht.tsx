@@ -1,8 +1,8 @@
 "use client";
 
 import { ArrowLeft, Pencil, Trash2 } from "lucide-react";
-import { Button } from "@/app/components/ui/button";
-import { Card, CardContent } from "@/app/components/ui/card";
+import { Button } from "@/app/components/shadcn/button";
+import { Card, CardContent } from "@/app/components/shadcn/card";
 import type { PricingResult } from "@/app/lib/pricing/engine";
 import { formatCenten, formatHoeveelheid } from "@/app/lib/pricing/format";
 import { onderdeelInclCenten } from "@/app/lib/weergave/bedragen";
