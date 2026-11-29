@@ -4,12 +4,12 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Copy, Globe, LayoutGrid, MapPin, Monitor, Pencil, Settings2, Smartphone, Trash2, X } from "lucide-react";
-import { Badge } from "@/app/components/ui/badge";
+import { Badge } from "@/app/components/shadcn/badge";
 import { Logo } from "@/app/components/ui/logo";
-import { Button } from "@/app/components/ui/button";
+import { Button } from "@/app/components/shadcn/button";
 import { ConfirmDialog } from "@/app/components/ui/confirm-dialog";
 import { DropdownMenu } from "@/app/components/ui/dropdown-menu";
-import { Input } from "@/app/components/ui/input";
+import { Input } from "@/app/components/shadcn/input";
 import { Overlay } from "@/app/components/ui/overlay";
 import { cn } from "@/app/lib/cn";
 import { duplicateToolAction } from "@/app/lib/actions/tools";
@@ -758,7 +758,7 @@ export function RekentoolEditor(props: EditorProps) {
           <span className="hidden sm:inline">{gast ? "Kostenplan" : "Rekentools"}</span>
         </Link>
         <h1 className="min-w-0 truncate text-base font-bold text-foreground sm:max-w-[16rem]">{naam}</h1>
-        <Badge variant={props.toolStatus === "GEPUBLICEERD" ? "success" : "muted"} className={cn("hidden shrink-0", !gast && "sm:inline-flex")}>
+        <Badge variant={props.toolStatus === "GEPUBLICEERD" ? "success" : "secondary"} className={cn("hidden shrink-0", !gast && "sm:inline-flex")}>
           {props.toolStatus === "GEPUBLICEERD" ? "Live" : props.toolStatus === "GEPAUZEERD" ? "Gepauzeerd" : "Concept"}
         </Badge>
         <div aria-live="polite" className="ml-auto min-w-0 shrink-0 text-xs sm:ml-0 sm:flex-1 sm:text-sm">

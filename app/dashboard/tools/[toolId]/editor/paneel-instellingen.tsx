@@ -4,10 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import { ExternalLink } from "lucide-react";
 import { CopyButton } from "@/app/components/dashboard/copy-link";
 import { ProFeatureLock } from "@/app/components/dashboard/pro-feature-lock";
-import { Badge } from "@/app/components/ui/badge";
-import { Button, LinkButton } from "@/app/components/ui/button";
+import { Badge } from "@/app/components/shadcn/badge";
+import { Button } from "@/app/components/shadcn/button";
+import { LinkButton } from "@/app/components/shadcn/link-button";
 import { Field } from "@/app/components/ui/field";
-import { Input, Textarea } from "@/app/components/ui/input";
+import { Input } from "@/app/components/shadcn/input";
+import { Textarea } from "@/app/components/shadcn/textarea";
 import { Switch } from "@/app/components/ui/switch";
 import { slaAanvraagPaneelOpAction, slaResultaatPaneelOpAction } from "@/app/lib/actions/rekentools";
 import { bekijkOmzettingAction, zetOmNaarStandaardblokkenAction } from "@/app/lib/actions/omzetten";
@@ -189,7 +191,7 @@ export function PaneelWebsite({
     <div className="flex flex-col gap-5">
       <Kop titel="Zet op mijn website" uitleg={`Zo komt “${toolNaam}” op je eigen website.`} />
       <div className="flex flex-wrap items-center gap-2">
-        <Badge variant={status === "GEPUBLICEERD" ? "success" : "muted"}>{status === "GEPUBLICEERD" ? "Live" : status === "GEPAUZEERD" ? "Gepauzeerd" : "Concept"}</Badge>
+        <Badge variant={status === "GEPUBLICEERD" ? "success" : "secondary"}>{status === "GEPUBLICEERD" ? "Live" : status === "GEPAUZEERD" ? "Gepauzeerd" : "Concept"}</Badge>
         <span className="text-sm text-muted-foreground">
           {status === "GEPUBLICEERD" ? "Klanten kunnen je rekentool gebruiken." : "Klanten kunnen je rekentool nog niet gebruiken."}
         </span>

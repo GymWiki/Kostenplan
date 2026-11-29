@@ -23,10 +23,12 @@ test.describe("focus in dialogen", () => {
       expect(await binnen(), `Shift+Tab ${i + 1} blijft in de dialoog`).toBe(true);
     }
     // de pagina erachter is inert: niets daarbuiten is focusbaar of aan te klikken
-    expect(await page.evaluate(() => document.querySelectorAll("[inert]").length)).toBeGreaterThan(0);
+    // (de eigen Overlay gebruikt `inert`, shadcn/Radix Dialog zet aria-hidden op de rest van de pagina)
+    const afgeschermd = () => page.evaluate(() => document.querySelectorAll("body > [inert], body > [aria-hidden='true']").length);
+    expect(await afgeschermd()).toBeGreaterThan(0);
     await page.keyboard.press("Escape");
     await expect(dialoog).toHaveCount(0);
-    expect(await page.evaluate(() => document.querySelectorAll("[inert]").length), "inert is weer weg").toBe(0);
+    expect(await afgeschermd(), "de pagina erachter is weer bereikbaar").toBe(0);
     await expect(opener).toBeFocused();
   });
 

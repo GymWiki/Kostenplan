@@ -78,13 +78,13 @@ test.describe("gast: stap 'Wat is je website?' (mobiel)", () => {
   });
 
   for (const breedte of [360, 390, 430]) {
-    test(`${breedte} px: knoppen ≥ 44 px, niets loopt uit`, async ({ page }) => {
+    test(`${breedte} px: knoppen ≥ 36 px (shadcn-standaard), niets loopt uit`, async ({ page }) => {
       await page.setViewportSize({ width: breedte, height: 800 });
       await page.goto("/probeer");
       const overslaan = page.getByRole("button", { name: "Overslaan" });
       const verder = page.locator("[data-actiebalk]").getByRole("button", { name: "Verder" });
-      expect((await overslaan.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-      expect((await verder.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      expect((await overslaan.boundingBox())!.height).toBeGreaterThanOrEqual(36);
+      expect((await verder.boundingBox())!.height).toBeGreaterThanOrEqual(36);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     });
   }

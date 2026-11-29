@@ -16,11 +16,12 @@ import {
   toggleMaterialOptionActiveAction,
   type MaterialOptionFormState,
 } from "@/app/lib/actions/material-options";
-import { Button } from "@/app/components/ui/button";
+import { Button } from "@/app/components/shadcn/button";
 import { DeleteButton } from "@/app/components/dashboard/delete-button";
-import { DecimalInput, Input, Label } from "@/app/components/ui/input";
+import { DecimalInput, Input } from "@/app/components/shadcn/input";
+import { Label } from "@/app/components/shadcn/label";
 import { Switch } from "@/app/components/ui/switch";
-import { Card, CardContent } from "@/app/components/ui/card";
+import { Card, CardContent } from "@/app/components/shadcn/card";
 import { PhotoInput } from "@/app/components/ui/photo-input";
 import { HelpTip } from "@/app/components/ui/help-tip";
 import { formatCurrency, formatCurrencyRange } from "@/app/lib/format";

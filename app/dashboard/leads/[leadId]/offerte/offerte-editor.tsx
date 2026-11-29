@@ -16,15 +16,18 @@ import {
   CheckCircle2,
   Undo2,
 } from "lucide-react";
-import { Button, LinkButton } from "@/app/components/ui/button";
+import { Button } from "@/app/components/shadcn/button";
+import { LinkButton } from "@/app/components/shadcn/link-button";
 import { KopActie, KopInstellen } from "@/app/components/mobile/mobiele-kop";
 import { MobieleSheet } from "@/app/components/mobile/mobiele-sheet";
 import { SamenvattingRij } from "@/app/components/mobile/samenvatting-rij";
 import { StickyActiebalk } from "@/app/components/mobile/sticky-actiebalk";
 import { DropdownMenu } from "@/app/components/ui/dropdown-menu";
 import { UnitInput } from "@/app/components/ui/unit-input";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/app/components/ui/card";
-import { DecimalInput, Input, Label, Textarea } from "@/app/components/ui/input";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/app/components/shadcn/card";
+import { DecimalInput, Input } from "@/app/components/shadcn/input";
+import { Label } from "@/app/components/shadcn/label";
+import { Textarea } from "@/app/components/shadcn/textarea";
 import { CopyButton } from "@/app/components/dashboard/copy-link";
 import { ConfirmDialog } from "@/app/components/ui/confirm-dialog";
 import { DeleteButton } from "@/app/components/dashboard/delete-button";

@@ -4,8 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Check, ChevronRight, Download, FilePlus2, Loader2, Plus, TriangleAlert } from "lucide-react";
-import { Badge } from "@/app/components/ui/badge";
-import { Button } from "@/app/components/ui/button";
+import { Badge } from "@/app/components/shadcn/badge";
+import { Button } from "@/app/components/shadcn/button";
 import { KopActie, KopInstellen } from "@/app/components/mobile/mobiele-kop";
 import { MobieleSheet } from "@/app/components/mobile/mobiele-sheet";
 import { SegmentedControl } from "@/app/components/mobile/segmented-control";
@@ -644,7 +644,7 @@ function OfferteEditorBinnen({ offerteId, revisie: beginRevisie, status, vergren
   );
 
   const factuurKop = factuurCfg ? factuurStatusKop({ status: factuurCfg.status, verstuurdOp: factuurCfg.verstuurdOp, dagenTeLaat: factuurCfg.beheer?.dagenTeLaat }) : null;
-  const statusBadge = factuurKop ? <Badge variant={factuurKop.toon === "goed" ? "success" : factuurKop.toon === "let-op" ? "warning" : "muted"}>{factuurKop.tekst}</Badge> : <Badge variant={status === "GEACCEPTEERD" ? "success" : "muted"}>{OFFERTE_V2_STATUS_LABEL[status]}</Badge>;
+  const statusBadge = factuurKop ? <Badge variant={factuurKop.toon === "goed" ? "success" : factuurKop.toon === "let-op" ? "warning" : "secondary"}>{factuurKop.tekst}</Badge> : <Badge variant={status === "GEACCEPTEERD" ? "success" : "secondary"}>{OFFERTE_V2_STATUS_LABEL[status]}</Badge>;
   // Mobiel staat er geen badge naast de titel: de echte status komt dan in de kopbalk.
   const statusBlokMobiel =
     alleenLezen && factuurKop ? (

@@ -5,7 +5,7 @@ import { ChevronDown, ChevronRight, Copy, HelpCircle, Coins, Plus, Puzzle, Trash
 import type { CalculatorField, OnderdeelConfig, PriceRule, ValidatieMelding } from "@/app/lib/calculator-engine";
 import { duplicateOnderdeelAction, addOnderdeelFromBibliotheekAction } from "@/app/lib/actions/onderdelen";
 import type { OnderdeelBibliotheek } from "@/app/generated/prisma/client";
-import { Button } from "@/app/components/ui/button";
+import { Button } from "@/app/components/shadcn/button";
 import { ConfirmDialog } from "@/app/components/ui/confirm-dialog";
 import { Switch } from "@/app/components/ui/switch";
 import { SortableList, DragHandle } from "@/app/components/ui/sortable-list";

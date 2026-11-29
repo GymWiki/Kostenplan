@@ -3,9 +3,10 @@
 import { useEffect, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { CopyButton } from "@/app/components/dashboard/copy-link";
-import { Button } from "@/app/components/ui/button";
+import { Button } from "@/app/components/shadcn/button";
 import { Field } from "@/app/components/ui/field";
-import { Input, Select } from "@/app/components/ui/input";
+import { Input } from "@/app/components/shadcn/input";
+import { NativeSelect as Select } from "@/app/components/shadcn/native-select";
 import { Sheet } from "@/app/components/ui/sheet";
 import { bouwEmbedCode, variantQuery, type EmbedCodeOpties } from "@/app/lib/embed-code";
 import { KNOP_POSITIES, WEERGAVEN, WEERGAVE_LABEL, type KnopPositie, type Plaatsing, type Weergave } from "@/app/lib/weergave/config";

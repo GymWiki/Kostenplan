@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ChevronDown, Plus } from "lucide-react";
 import Link from "next/link";
-import { Badge } from "@/app/components/ui/badge";
+import { Badge } from "@/app/components/shadcn/badge";
 import { HelpTip } from "@/app/components/ui/help-tip";
 import { Overlay } from "@/app/components/ui/overlay";
 import { switchActiveCompanyAction } from "@/app/lib/actions/companies";
@@ -54,7 +54,7 @@ export function CompanySwitcher({
                 }`}
               >
                 <span className="min-w-0 truncate">{company.naam}</span>
-                <Badge variant={company.id === actief.id ? "default" : "muted"}>
+                <Badge variant={company.id === actief.id ? "default" : "secondary"}>
                   {PLAN_LABELS[effectiveTier(company)]}
                 </Badge>
               </button>

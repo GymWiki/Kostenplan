@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@/app/components/ui/button";
+import { Button } from "@/app/components/shadcn/button";
 import { Overlay } from "@/app/components/ui/overlay";
 import { formatCurrency } from "@/app/lib/format";
 import { berekenVerzendControles, type OfferteRegel } from "@/app/lib/offertes";

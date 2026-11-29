@@ -2,9 +2,9 @@
 
 import { useState, useTransition } from "react";
 import { FileText, ExternalLink } from "lucide-react";
-import { Button } from "@/app/components/ui/button";
+import { Button } from "@/app/components/shadcn/button";
 import { Overlay } from "@/app/components/ui/overlay";
-import { Textarea } from "@/app/components/ui/input";
+import { Textarea } from "@/app/components/shadcn/textarea";
 import { omzettenNaarOfferteAction, markExternAfgehandeldAction } from "@/app/lib/actions/offertes";
 
 type Stap = "keuze" | "notitie";

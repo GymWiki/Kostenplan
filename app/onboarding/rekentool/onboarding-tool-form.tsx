@@ -1,8 +1,9 @@
 "use client";
 
 import { useActionState } from "react";
-import { Button } from "@/app/components/ui/button";
-import { Input, Label } from "@/app/components/ui/input";
+import { Button } from "@/app/components/shadcn/button";
+import { Input } from "@/app/components/shadcn/input";
+import { Label } from "@/app/components/shadcn/label";
 import { createFirstToolAction, type OnboardingToolFormState } from "@/app/lib/actions/onboarding";
 
 export function OnboardingToolForm() {

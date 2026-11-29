@@ -1,11 +1,11 @@
 "use client";
 
-import { X } from "lucide-react";
-import { Overlay } from "@/app/components/ui/overlay";
+import { useRef } from "react";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/app/components/shadcn/dialog";
 import { cn } from "@/app/lib/cn";
+import { useOpener } from "@/app/components/ui/use-opener";
 
-// Paneel dat op mobiel als bottom sheet van onderen komt en op desktop als
-// gecentreerd venster verschijnt. Bouwt op Overlay (portal, Escape, scroll-lock).
+// Paneel (modaal venster) met de bestaande Kostenplan-API (open, onClose, title, description), gebouwd op shadcn Dialog.
 export function Sheet({
   open,
   onClose,
@@ -21,35 +21,23 @@ export function Sheet({
   children: React.ReactNode;
   className?: string;
 }) {
+  const opener = useOpener(open);
   return (
-    <Overlay
-      open={open}
-      onClose={onClose}
-      ariaLabelledBy="sheet-titel"
-      
-    >
-      <div
-        className={cn(
-          "fixed inset-x-0 bottom-0 flex max-h-[92dvh] flex-col gap-4 overflow-y-auto overscroll-contain rounded-t-2xl border border-border bg-card p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-xl sm:inset-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:w-full sm:max-w-md sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:pb-5",
-          className
-        )}
+    <Dialog open={open} onOpenChange={(aan) => !aan && onClose()}>
+      <DialogContent
+        className={cn("max-h-[92dvh] overflow-y-auto", className)}
+        onCloseAutoFocus={(e) => {
+          // Een bestuurd venster heeft geen trigger: de focus gaat terug naar wat hem opende.
+          e.preventDefault();
+          opener.current?.focus();
+        }}
       >
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Sluiten"
-          className="absolute right-3 top-3 flex h-11 w-11 cursor-pointer items-center justify-center rounded-md text-foreground transition-colors hover:bg-secondary"
-        >
-          <X className="h-5 w-5" />
-        </button>
-        <div className="pr-10">
-          <h2 id="sheet-titel" className="text-xl font-bold text-foreground">
-            {title}
-          </h2>
-          {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
-        </div>
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+          {description ? <DialogDescription>{description}</DialogDescription> : <DialogDescription className="sr-only">{title}</DialogDescription>}
+        </DialogHeader>
         {children}
-      </div>
-    </Overlay>
+      </DialogContent>
+    </Dialog>
   );
 }

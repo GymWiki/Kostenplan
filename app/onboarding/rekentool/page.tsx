@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { requireActiveCompany } from "@/app/lib/dal";
 import { prisma } from "@/app/lib/prisma";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/app/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/app/components/shadcn/card";
 import { BrandHeader } from "@/app/components/ui/brand-header";
 import { OnboardingStepIndicator } from "@/app/onboarding/step-indicator";
 import { OnboardingToolForm } from "./onboarding-tool-form";

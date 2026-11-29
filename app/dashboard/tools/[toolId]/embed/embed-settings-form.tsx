@@ -2,9 +2,11 @@
 
 import { useActionState, useState } from "react";
 import { updateEmbedConfigAction } from "@/app/lib/actions/tools";
-import { Button } from "@/app/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/app/components/ui/card";
-import { DecimalInput, Label, Select } from "@/app/components/ui/input";
+import { Button } from "@/app/components/shadcn/button";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/app/components/shadcn/card";
+import { DecimalInput } from "@/app/components/shadcn/input";
+import { Label } from "@/app/components/shadcn/label";
+import { NativeSelect as Select } from "@/app/components/shadcn/native-select";
 import { Switch } from "@/app/components/ui/switch";
 import type { ToolEmbedConfig } from "@/app/lib/tools";
 

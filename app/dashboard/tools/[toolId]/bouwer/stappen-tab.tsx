@@ -3,9 +3,10 @@
 import { useState } from "react";
 import { Plus, Trash2, ArrowUp, ArrowDown } from "lucide-react";
 import type { CalculatorField, CalculatorStep } from "@/app/lib/calculator-engine";
-import { Button } from "@/app/components/ui/button";
-import { Card, CardContent } from "@/app/components/ui/card";
-import { Input, Label } from "@/app/components/ui/input";
+import { Button } from "@/app/components/shadcn/button";
+import { Card, CardContent } from "@/app/components/shadcn/card";
+import { Input } from "@/app/components/shadcn/input";
+import { Label } from "@/app/components/shadcn/label";
 
 function nieuwStapId(bestaandeIds: Set<string>): string {
   let i = 1;

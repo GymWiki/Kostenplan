@@ -14,8 +14,8 @@ import {
 } from "@/app/lib/actions/calculator-config";
 import { EngineCalculator } from "@/app/portaal/[slug]/engine-calculator";
 import type { MateriaalOptie } from "@/app/portaal/[slug]/engine-fields";
-import { Badge } from "@/app/components/ui/badge";
-import { Button } from "@/app/components/ui/button";
+import { Badge } from "@/app/components/shadcn/badge";
+import { Button } from "@/app/components/shadcn/button";
 import { ConfirmDialog } from "@/app/components/ui/confirm-dialog";
 import { Tabs, type TabItem } from "@/app/components/ui/tabs";
 import { BouwerPreviewLayout } from "./bouwer-preview-layout";
@@ -124,7 +124,7 @@ export function CalculatorBouwer({
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-2">
             <h1 className="text-2xl font-semibold text-foreground">Calculator-bouwer</h1>
-            <Badge variant={gepubliceerd ? "success" : "muted"}>{gepubliceerd ? "Live" : "Nog niet gepubliceerd"}</Badge>
+            <Badge variant={gepubliceerd ? "success" : "secondary"}>{gepubliceerd ? "Live" : "Nog niet gepubliceerd"}</Badge>
           </div>
           <p className="text-sm text-muted-foreground">Voor &ldquo;{toolNaam}&rdquo;</p>
         </div>

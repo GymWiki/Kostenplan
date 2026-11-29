@@ -2,9 +2,11 @@
 
 import { useActionState, useEffect, useState } from "react";
 import { X, Pause, ArrowDownCircle } from "lucide-react";
-import { Button } from "@/app/components/ui/button";
+import { Button } from "@/app/components/shadcn/button";
 import { Overlay } from "@/app/components/ui/overlay";
-import { Label, Select, Textarea } from "@/app/components/ui/input";
+import { Label } from "@/app/components/shadcn/label";
+import { NativeSelect as Select } from "@/app/components/shadcn/native-select";
+import { Textarea } from "@/app/components/shadcn/textarea";
 import {
   cancelSubscriptionAction,
   pauseSubscriptionAction,

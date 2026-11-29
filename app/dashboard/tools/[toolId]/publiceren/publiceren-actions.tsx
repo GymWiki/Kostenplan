@@ -4,8 +4,8 @@ import { useState, useTransition } from "react";
 import { Rocket, PauseCircle, FileEdit } from "lucide-react";
 import { updateToolStatusAction } from "@/app/lib/actions/tools";
 import { UpgradeModal } from "@/app/components/dashboard/upgrade-modal";
-import { Button } from "@/app/components/ui/button";
-import { Card, CardContent } from "@/app/components/ui/card";
+import { Button } from "@/app/components/shadcn/button";
+import { Card, CardContent } from "@/app/components/shadcn/card";
 import { ConfirmDialog } from "@/app/components/ui/confirm-dialog";
 import type { ToolStatus } from "@/app/generated/prisma/client";
 

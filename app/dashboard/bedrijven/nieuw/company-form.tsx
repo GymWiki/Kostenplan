@@ -1,8 +1,10 @@
 "use client";
 
 import { useActionState } from "react";
-import { Button, LinkButton } from "@/app/components/ui/button";
-import { Input, Label } from "@/app/components/ui/input";
+import { Button } from "@/app/components/shadcn/button";
+import { LinkButton } from "@/app/components/shadcn/link-button";
+import { Input } from "@/app/components/shadcn/input";
+import { Label } from "@/app/components/shadcn/label";
 import { createCompanyAction, type CompanyFormState } from "@/app/lib/actions/companies";
 
 // cancelHref: null bij de onboarding-pagina (/onboarding/bedrijf) — een

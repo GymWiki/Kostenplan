@@ -1,14 +1,36 @@
-import { cn } from "@/app/lib/cn";
+"use client";
 
+import * as React from "react";
+import { Switch as ShadcnSwitch } from "@/app/components/shadcn/switch";
+
+// Kostenplan-aanroepen gebruiken de checkbox-API (checked, defaultChecked, onChange(e), name, disabled). Dit is shadcn's Switch
+// met die API erboven: onChange krijgt een gebeurtenis met target.checked, en een `name` wordt als formulierveld meegestuurd.
 export function Switch({
   className,
-  ...props
-}: React.InputHTMLAttributes<HTMLInputElement>) {
+  checked,
+  defaultChecked,
+  onChange,
+  name,
+  value,
+  disabled,
+  id,
+  required,
+  ...rest
+}: Omit<React.InputHTMLAttributes<HTMLInputElement>, "type" | "size">) {
   return (
-    <label className={cn("relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center", className)}>
-      <input type="checkbox" className="peer sr-only" {...props} />
-      <span className="absolute inset-0 rounded-full border-[1.5px] border-input bg-muted transition-colors peer-checked:border-primary peer-checked:bg-primary peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/35" />
-      <span className="absolute left-1 h-4 w-4 rounded-full bg-muted-foreground shadow-sm transition-transform peer-checked:translate-x-5 peer-checked:bg-primary-foreground" />
-    </label>
+    <ShadcnSwitch
+      className={className}
+      checked={checked}
+      defaultChecked={defaultChecked}
+      onCheckedChange={(aan) => onChange?.({ target: { checked: aan, name } } as unknown as React.ChangeEvent<HTMLInputElement>)}
+      name={name}
+      value={value as string | undefined}
+      disabled={disabled}
+      id={id}
+      required={required}
+      aria-label={rest["aria-label"]}
+      aria-labelledby={rest["aria-labelledby"]}
+      aria-describedby={rest["aria-describedby"]}
+    />
   );
 }

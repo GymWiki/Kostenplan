@@ -3,9 +3,12 @@
 import { useActionState, useState } from "react";
 import { Lock } from "lucide-react";
 import { updateBrandingAction } from "@/app/lib/actions/branding";
-import { Button } from "@/app/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/app/components/ui/card";
-import { Input, Label, Select, Textarea } from "@/app/components/ui/input";
+import { Button } from "@/app/components/shadcn/button";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/app/components/shadcn/card";
+import { Input } from "@/app/components/shadcn/input";
+import { Label } from "@/app/components/shadcn/label";
+import { NativeSelect as Select } from "@/app/components/shadcn/native-select";
+import { Textarea } from "@/app/components/shadcn/textarea";
 import { Switch } from "@/app/components/ui/switch";
 import { PhotoInput } from "@/app/components/ui/photo-input";
 import { cn } from "@/app/lib/cn";

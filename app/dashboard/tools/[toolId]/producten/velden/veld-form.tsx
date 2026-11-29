@@ -2,9 +2,11 @@
 
 import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
-import { Button } from "@/app/components/ui/button";
+import { Button } from "@/app/components/shadcn/button";
 import { ConfirmDialog } from "@/app/components/ui/confirm-dialog";
-import { DecimalInput, Input, Label, Select } from "@/app/components/ui/input";
+import { DecimalInput, Input } from "@/app/components/shadcn/input";
+import { Label } from "@/app/components/shadcn/label";
+import { NativeSelect as Select } from "@/app/components/shadcn/native-select";
 import { Switch } from "@/app/components/ui/switch";
 import type { GetalVeld, KeuzeVeld, RegelgroepVeld, SjabloonVeld, TekstVeld } from "@/app/lib/sjablonen";
 

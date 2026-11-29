@@ -1,9 +1,11 @@
 "use client";
 
 import { ArrowDown, ArrowUp, Copy, Plus, Save, Trash2 } from "lucide-react";
-import { Button } from "@/app/components/ui/button";
+import { Button } from "@/app/components/shadcn/button";
 import { Field } from "@/app/components/ui/field";
-import { Input, Select, Textarea } from "@/app/components/ui/input";
+import { Input } from "@/app/components/shadcn/input";
+import { NativeSelect as Select } from "@/app/components/shadcn/native-select";
+import { Textarea } from "@/app/components/shadcn/textarea";
 import { Switch } from "@/app/components/ui/switch";
 import { BedragVeld, GetalVeld } from "@/app/components/ui/getal-veld";
 import { BETAAL_PRESETS, termijnenKloppen, termijnenVoor } from "@/app/lib/offerte/gegevens";

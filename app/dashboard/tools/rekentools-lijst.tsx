@@ -4,11 +4,12 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, Copy, ExternalLink, Package, Pencil, Plus, Trash2, Undo2 } from "lucide-react";
-import { Badge } from "@/app/components/ui/badge";
-import { Button, LinkButton } from "@/app/components/ui/button";
-import { Card, CardContent } from "@/app/components/ui/card";
+import { Badge } from "@/app/components/shadcn/badge";
+import { Button } from "@/app/components/shadcn/button";
+import { LinkButton } from "@/app/components/shadcn/link-button";
+import { Card, CardContent } from "@/app/components/shadcn/card";
 import { DropdownMenu } from "@/app/components/ui/dropdown-menu";
-import { Input } from "@/app/components/ui/input";
+import { Input } from "@/app/components/shadcn/input";
 import { Overlay } from "@/app/components/ui/overlay";
 import { ChevronRight } from "lucide-react";
 import { StickyActiebalk } from "@/app/components/mobile/sticky-actiebalk";
@@ -161,7 +162,7 @@ function KaartMobiel({ tool }: { tool: RekentoolKaartData }) {
           {tool.naam}
         </Link>
         <span className="mt-1 flex flex-wrap items-center gap-2">
-          <Badge variant={tool.live ? "success" : "muted"}>{tool.live ? "Live" : "Concept"}</Badge>
+          <Badge variant={tool.live ? "success" : "secondary"}>{tool.live ? "Live" : "Concept"}</Badge>
           <span className="text-sm text-muted-foreground">
             {tool.aantalWerkzaamheden} {tool.aantalWerkzaamheden === 1 ? "onderdeel" : "onderdelen"}
           </span>
@@ -302,7 +303,7 @@ function Kaart({ tool, magDupliceren, onVerwijderd }: { tool: RekentoolKaartData
             <Package className="h-4 w-4" aria-hidden="true" />
             {meervoud(tool.aantalWerkzaamheden, "onderdeel", "onderdelen")}
           </span>
-          <Badge variant={tool.live ? "success" : "muted"}>{tool.live ? "Live op je website" : "Nog niet op je website"}</Badge>
+          <Badge variant={tool.live ? "success" : "secondary"}>{tool.live ? "Live op je website" : "Nog niet op je website"}</Badge>
           <NieuweAanvragenBadge toolId={tool.id} naam={naam} aantal={tool.nieuweLeads} />
         </div>
 

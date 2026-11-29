@@ -1,8 +1,9 @@
 "use client";
 
 import { useActionState } from "react";
-import { Button } from "@/app/components/ui/button";
-import { Label, PasswordInput } from "@/app/components/ui/input";
+import { Button } from "@/app/components/shadcn/button";
+import { Label } from "@/app/components/shadcn/label";
+import { PasswordInput } from "@/app/components/shadcn/input";
 import { updatePasswordAction, type AccountFormState } from "@/app/lib/actions/account";
 
 export function AccountForm({ email }: { email: string }) {

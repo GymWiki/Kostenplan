@@ -1,12 +1,9 @@
 "use client";
 
-import { cn } from "@/app/lib/cn";
+import { Tabs as ShadcnTabs, TabsList, TabsTrigger } from "@/app/components/shadcn/tabs";
 
-// Eén gedeeld tab-component i.p.v. de losse, telkens opnieuw handmatig
-// gebouwde tab-balken die al op minstens vier plekken in de app voorkwamen
-// (calculator-bouwer, onderdelen-bouwer, onderdeel-editor-overlay,
-// embed-tutorial-tabs) — zelfde onderlijnstijl overal, één plek om aan te
-// passen.
+// Tabbalk met de bestaande Kostenplan-API (tabs, value, onChange), gebouwd op shadcn Tabs. De inhoud per tab staat bij de
+// aanroeper; hier alleen de balk.
 export type TabItem<T extends string> = {
   value: T;
   label: string;
@@ -25,28 +22,15 @@ export function Tabs<T extends string>({
   className?: string;
 }) {
   return (
-    <div role="tablist" className={cn("flex gap-1 overflow-x-auto border-b border-border", className)}>
-      {tabs.map((tab) => {
-        const actief = tab.value === value;
-        return (
-          <button
-            key={tab.value}
-            type="button"
-            role="tab"
-            aria-selected={actief}
-            onClick={() => onChange(tab.value)}
-            className={cn(
-              "flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-              actief
-                ? "border-primary text-primary"
-                : "border-transparent text-muted-foreground hover:text-foreground"
-            )}
-          >
+    <ShadcnTabs value={value} onValueChange={(v) => onChange(v as T)} className={className}>
+      <TabsList className="h-auto max-w-full justify-start overflow-x-auto">
+        {tabs.map((tab) => (
+          <TabsTrigger key={tab.value} value={tab.value} className="flex-none">
             {tab.icon && <tab.icon className="h-4 w-4" />}
             {tab.label}
-          </button>
-        );
-      })}
-    </div>
+          </TabsTrigger>
+        ))}
+      </TabsList>
+    </ShadcnTabs>
   );
 }

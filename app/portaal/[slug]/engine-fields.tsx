@@ -1,6 +1,8 @@
 "use client";
 
-import { DecimalInput, Input, Label, Select } from "@/app/components/ui/input";
+import { DecimalInput, Input } from "@/app/components/shadcn/input";
+import { Label } from "@/app/components/shadcn/label";
+import { NativeSelect as Select } from "@/app/components/shadcn/native-select";
 import { Switch } from "@/app/components/ui/switch";
 import { cn } from "@/app/lib/cn";
 import { parseGetal } from "@/app/lib/calculator-engine/fields";

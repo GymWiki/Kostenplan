@@ -4,7 +4,7 @@ import { useState } from "react";
 import { PRODUCT_ICONS } from "@/app/lib/icons";
 import { Ruler } from "lucide-react";
 import { Field } from "@/app/components/ui/field";
-import { Button } from "@/app/components/ui/button";
+import { Button } from "@/app/components/shadcn/button";
 import { useEditorRepository } from "./repository";
 import { useTarieven } from "../tarieven-context";
 import { STANDAARD_UREN } from "@/app/lib/werktempo";

@@ -1,8 +1,9 @@
 "use client";
 
 import { Plus, Trash2 } from "lucide-react";
-import { Button } from "@/app/components/ui/button";
-import { DecimalInput, Select } from "@/app/components/ui/input";
+import { Button } from "@/app/components/shadcn/button";
+import { DecimalInput } from "@/app/components/shadcn/input";
+import { NativeSelect as Select } from "@/app/components/shadcn/native-select";
 import type { BeschikbareVariabele } from "./variabelen-utils";
 import { COMPARATOR_LABELS, legeConditie, typeVoorVariabele, type Operator, type VoorwaardeConditie, type VoorwaardeGroep } from "./voorwaarde";
 

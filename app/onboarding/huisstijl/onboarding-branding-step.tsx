@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { ArrowRight } from "lucide-react";
-import { LinkButton, Button } from "@/app/components/ui/button";
+import { LinkButton } from "@/app/components/shadcn/link-button";
+import { Button } from "@/app/components/shadcn/button";
 import { AutoBranding, type AutoBrandingResult } from "@/app/dashboard/tools/[toolId]/uiterlijk/auto-branding";
 import { applyOnboardingBrandingAction } from "@/app/lib/actions/onboarding";
 

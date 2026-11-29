@@ -35,10 +35,12 @@ import {
   type TekstVeld,
 } from "@/app/lib/sjablonen";
 import { formatCurrencyRange } from "@/app/lib/format";
-import { Card, CardContent } from "@/app/components/ui/card";
+import { Card, CardContent } from "@/app/components/shadcn/card";
 import { Logo } from "@/app/components/ui/logo";
-import { DecimalInput, Input, Label, Select } from "@/app/components/ui/input";
-import { Button } from "@/app/components/ui/button";
+import { DecimalInput, Input } from "@/app/components/shadcn/input";
+import { Label } from "@/app/components/shadcn/label";
+import { NativeSelect } from "@/app/components/shadcn/native-select";
+import { Button } from "@/app/components/shadcn/button";
 import { ThemeToggle } from "@/app/components/ui/theme-toggle";
 import { getProductIcon } from "@/app/lib/icons";
 import { voorbeeldHoeveelheidVoor as voorbeeldHoeveelheid } from "@/app/lib/werkzaamheid";
@@ -128,6 +130,11 @@ export function brandStijl(branding: Branding | null, subscriptionTier: Subscrip
 function klantEenheidLabel(eenheid: string) {
   if (eenheid === "m1") return "meter";
   return unitLabel(eenheid);
+}
+
+// shadcn NativeSelect; in de klantomgeving staan velden op 16 px (iOS zoomt anders in), dus iets minder verticale opvulling zodat de tekst in de hoogte van 36 px past.
+function Select({ className, ...props }: React.ComponentProps<typeof NativeSelect>) {
+  return <NativeSelect className={cn("py-1", className)} {...props} />;
 }
 
 // Beginstand van het tuinplan. In de editor staat bij het eerste voorbeeld alvast een hoeveelheid en het eerste materiaal.
@@ -520,7 +527,7 @@ export function Calculator({
       <main id="main-content" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
         {isEmpty ? (
           <Card>
-            <CardContent className="py-12 text-center text-muted-foreground">
+            <CardContent className="py-6 text-center text-muted-foreground">
               Deze calculator is nog niet ingericht. Neem contact op met {bedrijfsnaam} voor een offerte.
               <div className="mt-4"><WerkzaamheidToevoegen /></div>
             </CardContent>
@@ -798,13 +805,13 @@ export function ProductCard({
       data-onderdeel={product.id}
       className={
         kaal
-          ? "border-0 bg-transparent shadow-none"
+          ? "gap-0 border-0 bg-transparent py-0 shadow-none"
           : active
             ? "border-[var(--brand-primary)]/40 bg-[var(--brand-primary)]/10"
             : undefined
       }
     >
-      <CardContent className={cn("flex flex-col gap-4", kaal && "p-0")}>
+      <CardContent className={cn("flex flex-col gap-4", kaal && "px-0")}>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-3">
             {ProductIcon && (
@@ -854,7 +861,7 @@ export function ProductCard({
                   <Label htmlFor={`materiaal-${category.id}`}>
                     {category.naam}
                     {category.verplicht && (
-                      <span className="ml-1.5 text-xs font-medium text-foreground">
+                      <span className="text-xs font-medium text-foreground">
                         Verplicht
                       </span>
                     )}
@@ -1075,7 +1082,7 @@ function SjabloonEenvoudigVeld({
             value={typeof waarde === "number" ? waarde : parseGetal(waarde, 0)}
             onChange={onChange}
             placeholder="0"
-            className="h-11 w-full text-right"
+            className="w-full text-right"
           />
           {veld.eenheid && <span className="shrink-0 text-xs text-muted-foreground">{veld.eenheid}</span>}
         </div>
@@ -1166,7 +1173,6 @@ function SjabloonRegelgroep({
                     value={typeof regel[kolom.key] === "number" ? (regel[kolom.key] as number) : parseGetal(regel[kolom.key], 0)}
                     onChange={(waarde) => updateRegel(index, kolom.key, waarde)}
                     placeholder="0"
-                    className="h-11"
                   />
                 ) : kolom.soort === "keuze" ? (
                   <Select
@@ -1231,31 +1237,21 @@ function QuantityStepper({
       {/* Eén visueel samenhangend stepper-component i.p.v. drie losse
           vlakken — min/veld/plus delen dezelfde rand en radius, elk
           segment blijft minimaal 44x44px tikgebied. */}
-      <div className="inline-flex h-11 items-stretch overflow-hidden rounded-md border border-border bg-card">
-        <button
+      <div className="flex items-center gap-1">
+        <Button
           type="button"
+          variant="outline"
+          size="icon"
           onClick={() => onChange(Math.max(0, round(qty - step)))}
-          className="flex w-11 shrink-0 items-center justify-center text-foreground transition-colors hover:bg-secondary focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:pointer-events-none disabled:opacity-40 cursor-pointer"
           disabled={qty <= 0}
           aria-label={`${naam} verminderen`}
         >
-          <Minus className="h-4 w-4" />
-        </button>
-        <DecimalField
-          value={qty}
-          onChange={onChange}
-          placeholder="0"
-          className="h-11 w-16 rounded-none border-y-0 text-center focus-visible:z-10"
-          aria-label={`Aantal ${naam}`}
-        />
-        <button
-          type="button"
-          onClick={() => onChange(round(qty + step))}
-          className="flex w-11 shrink-0 items-center justify-center text-foreground transition-colors hover:bg-secondary focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset cursor-pointer"
-          aria-label={`${naam} toevoegen`}
-        >
-          <Plus className="h-4 w-4" />
-        </button>
+          <Minus />
+        </Button>
+        <DecimalField value={qty} onChange={onChange} placeholder="0" className="w-16 text-center" aria-label={`Aantal ${naam}`} />
+        <Button type="button" variant="outline" size="icon" onClick={() => onChange(round(qty + step))} aria-label={`${naam} toevoegen`}>
+          <Plus />
+        </Button>
       </div>
       <span className="text-xs text-muted-foreground">{eenheid}</span>
     </div>
@@ -1525,7 +1521,7 @@ function Summary({
                     </Button>
                     <Button
                       type="submit"
-                      variant="primary"
+                      variant="default"
                       size="lg"
                       className="w-full border-transparent bg-[var(--brand-primary)] text-[var(--brand-primary-foreground)] hover:opacity-90 sm:flex-1"
                       disabled={pending || testmodus}
@@ -1548,7 +1544,7 @@ function Summary({
                   {magOfferteAanvragen && !aanvraagGeblokkeerd && !state?.success && (
                     <Button
                       type="button"
-                      variant="primary"
+                      variant="default"
                       size="lg"
                       className="w-full whitespace-nowrap border-transparent bg-[var(--brand-primary)] text-[var(--brand-primary-foreground)] hover:opacity-90 sm:flex-1"
                       onClick={() => {

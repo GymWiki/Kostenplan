@@ -2,10 +2,12 @@
 
 import { useRef, useState } from "react";
 import { FileText, Trash2, Upload } from "lucide-react";
-import { Button } from "@/app/components/ui/button";
+import { Button } from "@/app/components/shadcn/button";
 import { Field } from "@/app/components/ui/field";
 import { BerichtEditor } from "@/app/components/ui/bericht-editor";
-import { Input, Select, Textarea } from "@/app/components/ui/input";
+import { Input } from "@/app/components/shadcn/input";
+import { NativeSelect as Select } from "@/app/components/shadcn/native-select";
+import { Textarea } from "@/app/components/shadcn/textarea";
 import { Switch } from "@/app/components/ui/switch";
 import { saveOfferteGegevensAction, uploadVoorwaardenAction, verwijderVoorwaardenAction } from "@/app/lib/actions/offerte-gegevens";
 import { updateCompanyDetailsAction } from "@/app/lib/actions/companies";

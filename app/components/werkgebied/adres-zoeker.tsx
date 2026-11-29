@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { Check, Loader2, TriangleAlert } from "lucide-react";
-import { Input } from "@/app/components/ui/input";
+import { Input } from "@/app/components/shadcn/input";
 import { cn } from "@/app/lib/cn";
 import { parseAdresInvoer, type AdresKeuze } from "@/app/lib/werkgebied/adres-invoer";
 export type { AdresKeuze };
@@ -18,12 +18,15 @@ export function AdresZoeker({
   className,
   zoeken = zoekAdressen,
   opzoeken = zoekPostcodeHuisnummer,
+  veld: Veld = Input,
 }: {
   id: string;
   beginTekst?: string;
   onKeuze: (k: AdresKeuze) => void;
   placeholder?: string;
   className?: string;
+  // Invoerveld; standaard het gewone veld, de rekentool geeft hier het shadcn-veld mee.
+  veld?: React.ComponentType<React.ComponentProps<"input">>;
   // Te vervangen in tests.
   zoeken?: typeof zoekAdressen;
   opzoeken?: typeof zoekPostcodeHuisnummer;
@@ -102,7 +105,7 @@ export function AdresZoeker({
 
   return (
     <div className={cn("relative min-w-0", className)}>
-      <Input
+      <Veld
         id={id}
         value={tekst}
         autoComplete="off"

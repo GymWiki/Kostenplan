@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronRight, Loader2, MessageCircle, Phone, Check, Users } from "lucide-react";
 import { DropdownMenu } from "@/app/components/ui/dropdown-menu";
-import { Select } from "@/app/components/ui/input";
+import { NativeSelect as Select } from "@/app/components/shadcn/native-select";
 import { SegmentedControl } from "@/app/components/mobile/segmented-control";
 import { formatCurrency } from "@/app/lib/format";
 import { whatsappLink } from "@/app/lib/leads";

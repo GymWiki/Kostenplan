@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Search } from "lucide-react";
 import { Logo } from "@/app/components/ui/logo";
-import { LinkButton } from "@/app/components/ui/button";
+import { LinkButton } from "@/app/components/shadcn/link-button";
 import { lpFontClasses } from "@/app/components/landing/fonts";
 
 // Vangt elke notFound()/onbekende route af die geen eigen not-found.tsx

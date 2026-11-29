@@ -2,8 +2,9 @@
 
 import { Plus, Trash2 } from "lucide-react";
 import type { ProductKeuzeOptieInvoer } from "@/app/lib/actions/calculator-config";
-import { Button } from "@/app/components/ui/button";
-import { DecimalInput, Input, Label } from "@/app/components/ui/input";
+import { Button } from "@/app/components/shadcn/button";
+import { DecimalInput, Input } from "@/app/components/shadcn/input";
+import { Label } from "@/app/components/shadcn/label";
 import { formatGetalInvoer } from "@/app/lib/getal";
 
 // Gedeeld tussen VeldFormModal (v1) en VeldSettingsForm (v2) — zie

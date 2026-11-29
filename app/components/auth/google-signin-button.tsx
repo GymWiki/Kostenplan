@@ -2,7 +2,7 @@
 
 import { useFormStatus } from "react-dom";
 import { signInWithGoogleAction } from "@/app/lib/actions/auth";
-import { Button } from "@/app/components/ui/button";
+import { Button } from "@/app/components/shadcn/button";
 
 function GoogleIcon() {
   return (

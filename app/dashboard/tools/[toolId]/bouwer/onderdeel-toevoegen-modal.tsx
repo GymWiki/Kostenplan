@@ -5,9 +5,9 @@ import { FilePlus, Library, Puzzle, Trash2 } from "lucide-react";
 import type { OnderdeelConfig } from "@/app/lib/calculator-engine";
 import { deleteOnderdeelBibliotheekAction } from "@/app/lib/actions/onderdelen";
 import type { OnderdeelBibliotheek } from "@/app/generated/prisma/client";
-import { Card, CardContent } from "@/app/components/ui/card";
+import { Card, CardContent } from "@/app/components/shadcn/card";
 import { Overlay } from "@/app/components/ui/overlay";
-import { Button } from "@/app/components/ui/button";
+import { Button } from "@/app/components/shadcn/button";
 import { Tabs, type TabItem } from "@/app/components/ui/tabs";
 
 type TabWaarde = "bestaand" | "zelf";

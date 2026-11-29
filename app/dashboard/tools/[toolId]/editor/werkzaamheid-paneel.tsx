@@ -3,14 +3,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Clock, Copy, Layers, Plus, Ruler, Trash2, Truck, X } from "lucide-react";
-import { Button } from "@/app/components/ui/button";
+import { Button } from "@/app/components/shadcn/button";
 import { MobieleSheet, SheetActie } from "@/app/components/mobile/mobiele-sheet";
 import { SamenvattingRij } from "@/app/components/mobile/samenvatting-rij";
 import { Stepper } from "@/app/components/mobile/stepper";
 import { bedragKort } from "./mobiele-editor";
 import { DropdownMenu } from "@/app/components/ui/dropdown-menu";
 import { Field } from "@/app/components/ui/field";
-import { Input } from "@/app/components/ui/input";
+import { Input } from "@/app/components/shadcn/input";
 import { OnderdeelNaam } from "./onderdeel-naam";
 import { SectionCard } from "@/app/components/ui/section-card";
 import { Segmented } from "@/app/components/ui/segmented";

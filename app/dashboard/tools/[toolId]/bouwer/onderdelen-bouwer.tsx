@@ -10,8 +10,8 @@ import {
 } from "@/app/lib/actions/calculator-config";
 import { EngineCalculator } from "@/app/portaal/[slug]/engine-calculator";
 import type { MateriaalOptie } from "@/app/portaal/[slug]/engine-fields";
-import { Badge } from "@/app/components/ui/badge";
-import { Button } from "@/app/components/ui/button";
+import { Badge } from "@/app/components/shadcn/badge";
+import { Button } from "@/app/components/shadcn/button";
 import { ConfirmDialog } from "@/app/components/ui/confirm-dialog";
 import { Tabs, type TabItem } from "@/app/components/ui/tabs";
 import { useToast } from "@/app/components/ui/toast";
@@ -263,7 +263,7 @@ export function OnderdelenBouwer({
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-2">
             <h1 className="text-xl font-semibold text-foreground">{toolNaam}</h1>
-            <Badge variant={gepubliceerd ? "success" : "muted"}>{gepubliceerd ? "Live" : "Concept"}</Badge>
+            <Badge variant={gepubliceerd ? "success" : "secondary"}>{gepubliceerd ? "Live" : "Concept"}</Badge>
           </div>
           <p className="text-lg font-medium text-foreground">Calculator-bouwer</p>
           <p className="text-sm text-muted-foreground">Bouw en configureer je rekentool. Voeg vragen toe, stel berekeningen in en zie direct een voorbeeld.</p>

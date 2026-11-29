@@ -2,12 +2,13 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Badge } from "@/app/components/ui/badge";
-import { Button } from "@/app/components/ui/button";
+import { Badge } from "@/app/components/shadcn/badge";
+import { Button } from "@/app/components/shadcn/button";
 import { ConfirmDialog } from "@/app/components/ui/confirm-dialog";
 import { formatBedragInvoer, parseBedrag } from "@/app/lib/getal";
 import { Field } from "@/app/components/ui/field";
-import { Input, Select } from "@/app/components/ui/input";
+import { Input } from "@/app/components/shadcn/input";
+import { NativeSelect as Select } from "@/app/components/shadcn/native-select";
 import { Sheet } from "@/app/components/ui/sheet";
 import { registreerBetalingAction, verwijderBetalingAction, maakCreditnotaAction } from "@/app/lib/actions/facturen-beheer";
 import { HERINNERING_LABEL, type HerinneringStap } from "@/app/lib/factuur/betaling";

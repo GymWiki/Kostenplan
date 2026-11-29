@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Trash2, X } from "lucide-react";
-import { Button } from "@/app/components/ui/button";
+import { Button } from "@/app/components/shadcn/button";
 import { Overlay } from "@/app/components/ui/overlay";
 import { cn } from "@/app/lib/cn";
 import { formatCenten } from "@/app/lib/pricing/format";
@@ -74,8 +74,9 @@ export function TegelsWeergave(p: TegelsProps) {
   function tegelTekst(product: ProductWithDetails): { tekst: string; toegevoegd: boolean } {
     if (p.enkel) {
       const gekozen = p.openId === product.id;
-      if (gekozen) return { tekst: p.prijsVerborgen || !onderdeelIsGeldig(p.resultaatLive, product.id) ? "" : formatCenten(onderdeelInclCenten(p.resultaatLive, product.id)), toegevoegd: true };
       const eigen = p.wc.onderdelen[product.id]?.tegelTekst;
+      // De geselecteerde kaart toont zijn eigen tegeltekst als de hovenier die heeft ingesteld, anders zijn prijs.
+      if (gekozen) return { tekst: eigen || (p.prijsVerborgen || !onderdeelIsGeldig(p.resultaatLive, product.id) ? "" : formatCenten(onderdeelInclCenten(p.resultaatLive, product.id))), toegevoegd: true };
       if (eigen) return { tekst: eigen, toegevoegd: false };
       const v = p.vanaf[product.id];
       return { tekst: v == null || p.prijsVerborgen ? "" : `vanaf ${formatCenten(v)}`, toegevoegd: false };
@@ -264,9 +265,9 @@ function PaneelInhoud(p: TegelsProps & { product: ProductWithDetails; onSluit: (
         <h4 id={`paneel-titel-${p.product.id}`} ref={kop} tabIndex={-1} className="min-w-0 break-words text-base font-semibold text-foreground outline-none">
           {p.product.naam}
         </h4>
-        <button type="button" onClick={p.onSluit} aria-label={`${p.product.naam} sluiten`} className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-md text-foreground hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          <X className="h-5 w-5" aria-hidden="true" />
-        </button>
+        <Button type="button" variant="ghost" size="icon" onClick={p.onSluit} aria-label={`${p.product.naam} sluiten`} className="shrink-0">
+          <X aria-hidden="true" />
+        </Button>
       </div>
       {/* In de sheet extra ruimte onderin (pb-28), zodat de ronde knop nooit het laatste veld of de prijs afdekt. */}
       <div className={cn("px-4 pt-2 sm:px-5", p.inDialoog && !p.enkel ? "pb-28" : "pb-4")}>

@@ -7,7 +7,7 @@ import { ProductForm } from "../../product-form";
 import { MaterialCategoriesManager } from "../bewerken/material-categories-manager";
 import { ExtraOptionsManager } from "../bewerken/extra-options-manager";
 import { HelpTip } from "@/app/components/ui/help-tip";
-import { LinkButton } from "@/app/components/ui/button";
+import { LinkButton } from "@/app/components/shadcn/link-button";
 
 export const metadata: Metadata = { title: "Onderdeel bewerken (uitgebreid)" };
 

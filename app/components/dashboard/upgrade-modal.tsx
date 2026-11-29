@@ -1,7 +1,8 @@
 "use client";
 
 import { Lock, X } from "lucide-react";
-import { LinkButton, Button } from "@/app/components/ui/button";
+import { LinkButton } from "@/app/components/shadcn/link-button";
+import { Button } from "@/app/components/shadcn/button";
 import { Overlay } from "@/app/components/ui/overlay";
 import { PLAN_LABELS } from "@/app/lib/subscription";
 import type { SubscriptionTier } from "@/app/generated/prisma/client";

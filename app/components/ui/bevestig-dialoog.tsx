@@ -1,7 +1,7 @@
 "use client";
 
 import { useId } from "react";
-import { Button } from "@/app/components/ui/button";
+import { Button } from "@/app/components/shadcn/button";
 import { Overlay } from "@/app/components/ui/overlay";
 
 // Bevestigingsdialoog met eigen inhoud (samenvatting, lijst, keuze) en altijd "Bevestigen" en "Annuleren". Op een telefoon een
