@@ -15,5 +15,5 @@ export default async function PubliekeFactuurPagina({ params }: { params: Promis
   if (!f) notFound();
   if (!isWaarschijnlijkBot((await headers()).get("user-agent"))) await registreerFactuurBekeken(f.id);
   const a = f.inhoud.afzender;
-  return <FactuurPubliek token={f.token} inhoud={f.inhoud} status={f.status} totaalInclCenten={f.totaalInclCenten} betaaldCenten={f.betaaldCenten} contact={{ naam: a.handelsnaam, telefoon: a.telefoon, email: a.email }} />;
+  return <FactuurPubliek token={f.token} inhoud={f.inhoud} status={f.status} totaalInclCenten={f.totaalInclCenten} betaaldCenten={f.betaaldCenten} gecrediteerdCenten={f.gecrediteerdCenten} contact={{ naam: a.handelsnaam, telefoon: a.telefoon, email: a.email }} />;
 }
