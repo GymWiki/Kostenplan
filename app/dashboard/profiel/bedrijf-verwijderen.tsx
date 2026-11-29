@@ -1,8 +1,9 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { Button } from "@/app/components/ui/button";
-import { Input, Label } from "@/app/components/ui/input";
+import { Button } from "@/app/components/shadcn/button";
+import { Input } from "@/app/components/shadcn/input";
+import { Label } from "@/app/components/shadcn/label";
 import { deleteCompanyAction, type CompanyFormState } from "@/app/lib/actions/companies";
 
 // Alleen getoond bij meer dan één bedrijf. Een rode tekstregel; tikken opent de bevestiging in de pagina.

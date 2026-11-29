@@ -2,7 +2,9 @@
 
 import { Field } from "@/app/components/ui/field";
 import { GetalVeld } from "@/app/components/ui/getal-veld";
-import { Input, Select, Textarea } from "@/app/components/ui/input";
+import { Input } from "@/app/components/shadcn/input";
+import { NativeSelect as Select } from "@/app/components/shadcn/native-select";
+import { Textarea } from "@/app/components/shadcn/textarea";
 import { plusDagen } from "@/app/lib/factuur/maak";
 import { termijnWaarschuwing } from "@/app/lib/factuur/controle";
 import type { FactuurInhoud, FactuurMeta } from "@/app/lib/factuur/model";

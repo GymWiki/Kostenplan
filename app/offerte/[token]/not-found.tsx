@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { FileX2 } from "lucide-react";
 import { Logo } from "@/app/components/ui/logo";
-import { LinkButton } from "@/app/components/ui/button";
+import { LinkButton } from "@/app/components/shadcn/link-button";
 
 // Een onbekend/verwijderd offerte-token heeft geen bedrijf om de branding
 // (kleur/logo) van te lenen — anders dan de VERLOPEN-status hierboven, die

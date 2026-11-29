@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Button } from "@/app/components/ui/button";
+import { Button } from "@/app/components/shadcn/button";
 import { draftOpslag } from "@/app/lib/draft-opslag";
 import type { Draft } from "@/app/lib/draft";
 import { importDraftAction, type ImportResultaat } from "@/app/lib/actions/draft-import";

@@ -2,8 +2,11 @@
 
 import type { CalculatorResultSettings, ResultDisplayMode } from "@/app/lib/calculator-engine";
 import { PRIJS_AFRONDING_LABELS, CTA_LABELS } from "@/app/lib/tools";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/app/components/ui/card";
-import { DecimalInput, Input, Label, Select, Textarea } from "@/app/components/ui/input";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/app/components/shadcn/card";
+import { DecimalInput, Input } from "@/app/components/shadcn/input";
+import { Label } from "@/app/components/shadcn/label";
+import { NativeSelect as Select } from "@/app/components/shadcn/native-select";
+import { Textarea } from "@/app/components/shadcn/textarea";
 import type { ToolPrijsAfronding, ToolCtaType } from "@/app/generated/prisma/client";
 
 const WEERGAVE_LABELS: Record<ResultDisplayMode, string> = {

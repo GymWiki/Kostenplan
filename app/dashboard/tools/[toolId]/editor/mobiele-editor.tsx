@@ -2,8 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { ArrowDown, ArrowDownUp, ArrowUp, ChevronRight, Globe, Plus, Ruler } from "lucide-react";
-import { Badge } from "@/app/components/ui/badge";
-import { Button } from "@/app/components/ui/button";
+import { Badge } from "@/app/components/shadcn/badge";
+import { Button } from "@/app/components/shadcn/button";
 import { DropdownMenu, type DropdownMenuItem } from "@/app/components/ui/dropdown-menu";
 import { Switch } from "@/app/components/ui/switch";
 import { KopActie, KopInstellen } from "@/app/components/mobile/mobiele-kop";
@@ -279,7 +279,7 @@ export function MobieleEditor({
               ))}
             </ul>
             <p className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Badge variant={toolStatus === "GEPUBLICEERD" ? "success" : "muted"}>{toolStatus === "GEPUBLICEERD" ? "Live" : toolStatus === "GEPAUZEERD" ? "Gepauzeerd" : "Concept"}</Badge>
+              <Badge variant={toolStatus === "GEPUBLICEERD" ? "success" : "secondary"}>{toolStatus === "GEPUBLICEERD" ? "Live" : toolStatus === "GEPAUZEERD" ? "Gepauzeerd" : "Concept"}</Badge>
               {toolStatus === "GEPUBLICEERD" ? "Wijzigingen staan meteen live." : "Je rekentool staat nog niet op je website."}
             </p>
           </section>

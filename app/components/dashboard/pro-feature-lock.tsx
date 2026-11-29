@@ -1,6 +1,6 @@
 import { Lock } from "lucide-react";
-import { Card, CardContent } from "@/app/components/ui/card";
-import { LinkButton } from "@/app/components/ui/button";
+import { Card, CardContent } from "@/app/components/shadcn/card";
+import { LinkButton } from "@/app/components/shadcn/link-button";
 import { cn } from "@/app/lib/cn";
 
 // Eén "dit mag je nog niet"-kaart voor Plus/Pro-only features — voorheen
@@ -48,7 +48,7 @@ export function ProFeatureLock({
           {description}
         </p>
       </div>
-      <LinkButton href={ctaHref} size={size === "lg" ? "md" : "sm"} className={size === "lg" ? "mt-2" : undefined}>
+      <LinkButton href={ctaHref} size={size === "lg" ? "default" : "sm"} className={size === "lg" ? "mt-2" : undefined}>
         {ctaLabel}
       </LinkButton>
     </div>

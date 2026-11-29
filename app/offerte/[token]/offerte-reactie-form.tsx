@@ -2,8 +2,9 @@
 
 import { useActionState, useState } from "react";
 import { Check, X } from "lucide-react";
-import { Button } from "@/app/components/ui/button";
-import { Label, Textarea } from "@/app/components/ui/input";
+import { Button } from "@/app/components/shadcn/button";
+import { Label } from "@/app/components/shadcn/label";
+import { Textarea } from "@/app/components/shadcn/textarea";
 import { reageerOpOfferteAction, type PubliekeReactieState } from "@/app/lib/actions/offertes";
 
 export function OfferteReactieForm({ deelToken }: { deelToken: string }) {

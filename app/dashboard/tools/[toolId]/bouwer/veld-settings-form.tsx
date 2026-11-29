@@ -3,8 +3,10 @@
 import { useRef, useState } from "react";
 import type { CalculatorField, DerivedVariable, Expression, KeuzeOptie } from "@/app/lib/calculator-engine";
 import { upsertProductKeuzeOptiesAction, type ProductKeuzeOptieInvoer } from "@/app/lib/actions/calculator-config";
-import { Button } from "@/app/components/ui/button";
-import { DecimalInput, Input, Label, Select } from "@/app/components/ui/input";
+import { Button } from "@/app/components/shadcn/button";
+import { DecimalInput, Input } from "@/app/components/shadcn/input";
+import { Label } from "@/app/components/shadcn/label";
+import { NativeSelect as Select } from "@/app/components/shadcn/native-select";
 import { Switch } from "@/app/components/ui/switch";
 import { beschikbareVariabelen } from "./variabelen-utils";
 import { VoorwaardeEditor, ontleedVoorwaarde, bouwVoorwaarde, legeConditie, type VoorwaardeGroep } from "./voorwaarde-editor";

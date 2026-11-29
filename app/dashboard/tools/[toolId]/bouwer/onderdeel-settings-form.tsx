@@ -5,8 +5,9 @@ import { Save } from "lucide-react";
 import type { OnderdeelConfig } from "@/app/lib/calculator-engine";
 import { saveOnderdeelBibliotheekAction } from "@/app/lib/actions/onderdelen";
 import type { OnderdeelBibliotheek } from "@/app/generated/prisma/client";
-import { Button } from "@/app/components/ui/button";
-import { Input, Label } from "@/app/components/ui/input";
+import { Button } from "@/app/components/shadcn/button";
+import { Input } from "@/app/components/shadcn/input";
+import { Label } from "@/app/components/shadcn/label";
 import { Switch } from "@/app/components/ui/switch";
 import { IconPicker } from "@/app/components/ui/icon-picker";
 

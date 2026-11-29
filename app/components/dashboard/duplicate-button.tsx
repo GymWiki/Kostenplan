@@ -2,7 +2,7 @@
 
 import { useTransition } from "react";
 import { Copy } from "lucide-react";
-import { Button } from "@/app/components/ui/button";
+import { Button } from "@/app/components/shadcn/button";
 import { useToast } from "@/app/components/ui/toast";
 
 // Zelfde client-wrapper-patroon als delete-button.tsx: een losse

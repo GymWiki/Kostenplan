@@ -2,8 +2,9 @@
 
 import { useActionState, useState } from "react";
 import Link from "next/link";
-import { Button } from "@/app/components/ui/button";
-import { DecimalInput, Label } from "@/app/components/ui/input";
+import { Button } from "@/app/components/shadcn/button";
+import { DecimalInput } from "@/app/components/shadcn/input";
+import { Label } from "@/app/components/shadcn/label";
 import {
   updateMaterialOptionAction,
   type MaterialOptionFormState,

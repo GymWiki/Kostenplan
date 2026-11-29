@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { ArrowDown, ArrowUp, ArrowUpDown, Search } from "lucide-react";
 import { formatCurrency } from "@/app/lib/format";
-import { Card } from "@/app/components/ui/card";
+import { Card } from "@/app/components/shadcn/card";
 import { cn } from "@/app/lib/cn";
 import { StatusSelect } from "./status-select";
 import { LocatieLabels } from "./locatie-labels";

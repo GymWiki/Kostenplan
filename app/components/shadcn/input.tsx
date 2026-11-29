@@ -1,4 +1,7 @@
+"use client"
+
 import * as React from "react"
+import { Eye, EyeOff } from "lucide-react"
 import { cn } from "@/app/lib/cn"
 
 // Standaard shadcn/ui Input.
@@ -18,4 +21,22 @@ function DecimalInput({ className, ...props }: Omit<React.ComponentProps<"input"
   return <input type="text" inputMode="decimal" autoComplete="off" data-slot="input" className={cn(inputKlassen, className)} {...props} />
 }
 
-export { Input, DecimalInput }
+// Wachtwoordveld met knop om het te tonen of te verbergen (toevoeging voor Kostenplan).
+function PasswordInput({ className, ...props }: Omit<React.ComponentProps<"input">, "type">) {
+  const [zichtbaar, setZichtbaar] = React.useState(false)
+  return (
+    <div className="relative">
+      <input type={zichtbaar ? "text" : "password"} data-slot="input" className={cn(inputKlassen, "pr-10", className)} {...props} />
+      <button
+        type="button"
+        onClick={() => setZichtbaar((v) => !v)}
+        aria-label={zichtbaar ? "Verberg wachtwoord" : "Toon wachtwoord"}
+        className="absolute inset-y-0 right-0 flex w-10 cursor-pointer items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
+      >
+        {zichtbaar ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+      </button>
+    </div>
+  )
+}
+
+export { Input, DecimalInput, PasswordInput }

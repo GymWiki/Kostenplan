@@ -1,6 +1,6 @@
 "use client";
 
-import { DecimalInput } from "@/app/components/ui/input";
+import { DecimalInput } from "@/app/components/shadcn/input";
 import { cn } from "@/app/lib/cn";
 
 // Getalveld met vaste eenheid: prefix (bijv. "€") links en suffix (bijv. "/ m²")

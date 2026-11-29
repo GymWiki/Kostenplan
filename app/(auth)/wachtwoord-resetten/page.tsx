@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { requireUser } from "@/app/lib/dal";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/app/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/app/components/shadcn/card";
 import { WachtwoordResettenForm } from "./wachtwoord-resetten-form";
 
 export const metadata: Metadata = { title: "Nieuw wachtwoord instellen" };

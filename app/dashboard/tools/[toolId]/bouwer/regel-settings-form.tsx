@@ -3,8 +3,10 @@
 import { useState } from "react";
 import type { Expression, PriceRule, PriceRuleCategory, StaffelSchijf } from "@/app/lib/calculator-engine";
 import { RUNNING_SUBTOTAL_VARIABLE } from "@/app/lib/calculator-engine";
-import { Button } from "@/app/components/ui/button";
-import { DecimalInput, Input, Label, Select } from "@/app/components/ui/input";
+import { Button } from "@/app/components/shadcn/button";
+import { DecimalInput, Input } from "@/app/components/shadcn/input";
+import { Label } from "@/app/components/shadcn/label";
+import { NativeSelect as Select } from "@/app/components/shadcn/native-select";
 import { Switch } from "@/app/components/ui/switch";
 import { HelpTip } from "@/app/components/ui/help-tip";
 import { Trash2, Plus } from "lucide-react";

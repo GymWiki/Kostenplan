@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Inbox } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/app/components/ui/card";
-import { Badge } from "@/app/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/app/components/shadcn/card";
+import { Badge } from "@/app/components/shadcn/badge";
 import { formatCurrency } from "@/app/lib/format";
 import { LEAD_STATUS_LABELS } from "@/app/lib/leads";
 import type { LeadStatus } from "@/app/generated/prisma/client";
@@ -16,13 +16,13 @@ export type RecenteAanvraag = {
   createdAt: Date;
 };
 
-const STATUS_BADGE_VARIANT: Record<LeadStatus, "default" | "success" | "warning" | "outline" | "muted"> = {
+const STATUS_BADGE_VARIANT: Record<LeadStatus, "default" | "success" | "warning" | "outline" | "secondary"> = {
   NIEUW: "default",
   IN_BEHANDELING: "warning",
   OFFERTE_VERSTUURD: "outline",
   GEWONNEN: "success",
-  VERLOREN: "muted",
-  EXTERN_AFGEHANDELD: "muted",
+  VERLOREN: "secondary",
+  EXTERN_AFGEHANDELD: "secondary",
 };
 
 // Kort, relatief tijdsverloop i.p.v. een volle datum — bij "recente

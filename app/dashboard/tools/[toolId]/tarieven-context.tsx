@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { SlidersHorizontal } from "lucide-react";
-import { Button } from "@/app/components/ui/button";
+import { Button } from "@/app/components/shadcn/button";
 import { cn } from "@/app/lib/cn";
 import { Field } from "@/app/components/ui/field";
 import { Sheet } from "@/app/components/ui/sheet";

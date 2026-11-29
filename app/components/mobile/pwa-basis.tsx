@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Download, X } from "lucide-react";
-import { Button } from "@/app/components/ui/button";
+import { Button } from "@/app/components/shadcn/button";
 
 const SLEUTEL_SESSIES = "kp:sessies";
 const SLEUTEL_WEG = "kp:installatietip-weg";

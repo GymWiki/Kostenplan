@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { AlertTriangle, Check, Copy, Download, Loader2, Mail, MessageCircle, Share2, X } from "lucide-react";
 import Link from "next/link";
-import { Button } from "@/app/components/ui/button";
+import { Button } from "@/app/components/shadcn/button";
 import { Overlay } from "@/app/components/ui/overlay";
 import { useIsMobiel } from "@/app/components/mobile/use-mobiel";
 import { bevestigHerinneringAction, bevestigVerstuurdAction, maakDeelklaarAction, maakHerinneringKlaarAction, type DeelKlaar, type DeelKlaarResultaat } from "@/app/lib/actions/offerte-v2";

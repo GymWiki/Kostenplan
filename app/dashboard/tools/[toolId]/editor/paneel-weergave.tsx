@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { X } from "lucide-react";
-import { Button } from "@/app/components/ui/button";
+import { Button } from "@/app/components/shadcn/button";
 import { Field } from "@/app/components/ui/field";
-import { Input, Select } from "@/app/components/ui/input";
+import { Input } from "@/app/components/shadcn/input";
+import { NativeSelect as Select } from "@/app/components/shadcn/native-select";
 import { Switch } from "@/app/components/ui/switch";
 import { cn } from "@/app/lib/cn";
 import { KNOP_POSITIES, WEERGAVEN, WEERGAVE_LABEL, WEERGAVE_UITLEG, type KnopPositie, type Plaatsing, type Weergave, type WeergaveConfig } from "@/app/lib/weergave/config";

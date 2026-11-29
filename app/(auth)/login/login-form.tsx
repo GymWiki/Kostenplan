@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { loginAction, type AuthFormState } from "@/app/lib/actions/auth";
 import { GoogleSignInButton } from "@/app/components/auth/google-signin-button";
-import { Button } from "@/app/components/ui/button";
-import { Input, Label, PasswordInput } from "@/app/components/ui/input";
+import { Button } from "@/app/components/shadcn/button";
+import { Input, PasswordInput } from "@/app/components/shadcn/input";
+import { Label } from "@/app/components/shadcn/label";
 
 export function LoginForm({ volgende }: { volgende?: string }) {
   const [state, formAction, pending] = useActionState<AuthFormState, FormData>(

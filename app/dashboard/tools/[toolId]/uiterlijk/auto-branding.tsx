@@ -3,9 +3,9 @@
 import { useState } from "react";
 import Image from "next/image";
 import { Loader2, Sparkles, Info } from "lucide-react";
-import { Button } from "@/app/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/app/components/ui/card";
-import { Input } from "@/app/components/ui/input";
+import { Button } from "@/app/components/shadcn/button";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/app/components/shadcn/card";
+import { Input } from "@/app/components/shadcn/input";
 import { HelpTip } from "@/app/components/ui/help-tip";
 import { cn } from "@/app/lib/cn";
 import { lettertypeOpties } from "@/app/lib/fonts";

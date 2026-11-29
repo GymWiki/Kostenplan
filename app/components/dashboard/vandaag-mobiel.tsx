@@ -2,7 +2,7 @@ import { FactuurTellers } from "@/app/components/dashboard/factuur-tellers";
 import { OfferteTips } from "@/app/components/dashboard/offerte-tips";
 import Link from "next/link";
 import { Check, ChevronRight, Circle } from "lucide-react";
-import { LinkButton } from "@/app/components/ui/button";
+import { LinkButton } from "@/app/components/shadcn/link-button";
 import { StickyActiebalk } from "@/app/components/mobile/sticky-actiebalk";
 import { formatCurrency } from "@/app/lib/format";
 import { kiesHoofdactie, type VandaagData } from "@/app/lib/vandaag";

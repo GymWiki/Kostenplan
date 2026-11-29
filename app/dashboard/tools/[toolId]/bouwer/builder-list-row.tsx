@@ -1,8 +1,8 @@
 "use client";
 
 import { Pencil } from "lucide-react";
-import { Card } from "@/app/components/ui/card";
-import { Button } from "@/app/components/ui/button";
+import { Card } from "@/app/components/shadcn/card";
+import { Button } from "@/app/components/shadcn/button";
 import { DropdownMenu, type DropdownMenuItem } from "@/app/components/ui/dropdown-menu";
 import { DragHandle, type DragHandleProps } from "@/app/components/ui/sortable-list";
 import { cn } from "@/app/lib/cn";

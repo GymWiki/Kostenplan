@@ -4,7 +4,7 @@ import { Sparkles } from "lucide-react";
 import { requireActiveCompany } from "@/app/lib/dal";
 import { prisma } from "@/app/lib/prisma";
 import { BrandHeader } from "@/app/components/ui/brand-header";
-import { LinkButton } from "@/app/components/ui/button";
+import { LinkButton } from "@/app/components/shadcn/link-button";
 import { ToolCalculatorPreview } from "@/app/components/dashboard/tool-calculator-preview";
 import { OnboardingStepIndicator } from "@/app/onboarding/step-indicator";
 import { HOVENIER_PRESETS, VOORBEELD_LABEL } from "@/app/lib/presets";

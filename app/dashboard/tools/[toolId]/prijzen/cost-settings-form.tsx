@@ -9,9 +9,11 @@ import {
   updateCostSettingsAction,
   type CostSettingsFormState,
 } from "@/app/lib/actions/cost-settings";
-import { Button } from "@/app/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/app/components/ui/card";
-import { DecimalInput, Label, Select } from "@/app/components/ui/input";
+import { Button } from "@/app/components/shadcn/button";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/app/components/shadcn/card";
+import { DecimalInput } from "@/app/components/shadcn/input";
+import { Label } from "@/app/components/shadcn/label";
+import { NativeSelect as Select } from "@/app/components/shadcn/native-select";
 import { Switch } from "@/app/components/ui/switch";
 import { HelpTip } from "@/app/components/ui/help-tip";
 import { cn } from "@/app/lib/cn";

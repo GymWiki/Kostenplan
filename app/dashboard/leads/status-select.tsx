@@ -1,6 +1,6 @@
 "use client";
 
-import { Select } from "@/app/components/ui/input";
+import { NativeSelect as Select } from "@/app/components/shadcn/native-select";
 import { LEAD_STATUSSEN, LEAD_STATUS_LABELS } from "@/app/lib/leads";
 import type { LeadStatus } from "@/app/generated/prisma/client";
 

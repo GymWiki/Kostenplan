@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Field } from "@/app/components/ui/field";
-import { Input } from "@/app/components/ui/input";
+import { Input } from "@/app/components/shadcn/input";
 import { formatBedragInvoer, formatGetalInvoer, parseBedrag, parseGetal } from "@/app/lib/getal";
 
 // Gedeelde velden voor bedragen (in centen) en hoeveelheden. Zolang je typt blijft

@@ -1,11 +1,11 @@
-import { Badge } from "@/app/components/ui/badge";
+import { Badge } from "@/app/components/shadcn/badge";
 import { OFFERTE_STATUS_LABELS, weergaveOfferteStatus } from "@/app/lib/offertes";
 import { leadOfferteStatus } from "@/app/lib/offerte/lead-status";
 import { FASE_LABEL, type LeadFase } from "@/app/lib/lead-fase";
 import type { OfferteStatus, OfferteV2Status } from "@/app/generated/prisma/client";
 
-const VARIANT: Record<string, "default" | "success" | "warning" | "outline" | "muted"> = {
-  concept: "muted",
+const VARIANT: Record<string, "default" | "success" | "warning" | "outline" | "secondary"> = {
+  concept: "secondary",
   verstuurd: "default",
   bekeken: "default",
   geaccepteerd: "success",
@@ -22,8 +22,8 @@ export function OfferteStatusBadge({ offerte, fase }: { offerte: { status: Offer
   if (fase && NA_AKKOORD.includes(fase)) return <Badge variant="success">{FASE_LABEL[fase]}</Badge>;
   if (offerte.v2Status) {
     const s = leadOfferteStatus({ offerte });
-    return <Badge variant={VARIANT[s.sleutel] ?? "muted"}>{s.label}</Badge>;
+    return <Badge variant={VARIANT[s.sleutel] ?? "secondary"}>{s.label}</Badge>;
   }
   const status = weergaveOfferteStatus(offerte);
-  return <Badge variant={VARIANT[status.toLowerCase()] ?? "muted"}>{OFFERTE_STATUS_LABELS[status]}</Badge>;
+  return <Badge variant={VARIANT[status.toLowerCase()] ?? "secondary"}>{OFFERTE_STATUS_LABELS[status]}</Badge>;
 }

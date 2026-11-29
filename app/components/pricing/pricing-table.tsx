@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import { Check } from "lucide-react";
 import { cn } from "@/app/lib/cn";
 import { formatCurrency } from "@/app/lib/format";
-import { Badge } from "@/app/components/ui/badge";
+import { Badge } from "@/app/components/shadcn/badge";
 import { PRIJZEN, PLAN_LABELS, jaarlijkseBesparing } from "@/app/lib/subscription";
 import type { BillingInterval, SubscriptionTier } from "@/app/generated/prisma/client";
 

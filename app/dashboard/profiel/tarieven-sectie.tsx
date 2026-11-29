@@ -3,10 +3,10 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { BevestigDialoog } from "@/app/components/ui/bevestig-dialoog";
-import { Button } from "@/app/components/ui/button";
-import { Card, CardContent } from "@/app/components/ui/card";
+import { Button } from "@/app/components/shadcn/button";
+import { Card, CardContent } from "@/app/components/shadcn/card";
 import { Field } from "@/app/components/ui/field";
-import { Select } from "@/app/components/ui/input";
+import { NativeSelect as Select } from "@/app/components/shadcn/native-select";
 import { UnitInput } from "@/app/components/ui/unit-input";
 import { OpslaanStatus, useAutoSave } from "@/app/components/instellingen/use-autosave";
 import { saveBedrijfTarievenAction } from "@/app/lib/actions/tarieven";

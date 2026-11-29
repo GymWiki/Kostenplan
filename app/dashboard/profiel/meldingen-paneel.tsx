@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Bell, BellOff } from "lucide-react";
-import { Button } from "@/app/components/ui/button";
+import { Button } from "@/app/components/shadcn/button";
 import { bewaarPushAbonnementAction, stuurTestPushAction, verwijderPushAbonnementAction } from "@/app/lib/actions/push";
 
 type Stand = "laden" | "niet-ondersteund" | "installeren" | "geweigerd" | "uit" | "aan";

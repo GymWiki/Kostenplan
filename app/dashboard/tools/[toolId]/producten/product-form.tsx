@@ -2,9 +2,12 @@
 
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
-import { LinkButton } from "@/app/components/ui/button";
+import { LinkButton } from "@/app/components/shadcn/link-button";
 import { ConfirmDialog } from "@/app/components/ui/confirm-dialog";
-import { DecimalInput, Input, Label, Select, Textarea } from "@/app/components/ui/input";
+import { DecimalInput, Input } from "@/app/components/shadcn/input";
+import { Label } from "@/app/components/shadcn/label";
+import { NativeSelect as Select } from "@/app/components/shadcn/native-select";
+import { Textarea } from "@/app/components/shadcn/textarea";
 import { Switch } from "@/app/components/ui/switch";
 import { AdvancedSettings } from "../bouwer/advanced-settings";
 import { IconPicker } from "@/app/components/ui/icon-picker";

@@ -20,10 +20,11 @@ import {
 import { DebugPaneel } from "./debug-paneel";
 import { CTA_LABELS } from "@/app/lib/tools";
 import { formatCurrency } from "@/app/lib/format";
-import { Card, CardContent } from "@/app/components/ui/card";
+import { Card, CardContent } from "@/app/components/shadcn/card";
 import { Logo } from "@/app/components/ui/logo";
-import { Input, Label } from "@/app/components/ui/input";
-import { Button } from "@/app/components/ui/button";
+import { Input } from "@/app/components/shadcn/input";
+import { Label } from "@/app/components/shadcn/label";
+import { Button } from "@/app/components/shadcn/button";
 import { ThemeToggle } from "@/app/components/ui/theme-toggle";
 import { fontFamilyFor, brandingFontVariables } from "@/app/lib/fonts";
 import { accessibleTextColor } from "@/app/lib/color";
@@ -392,7 +393,7 @@ export function EngineCalculator({
               )}
               <Button
                 type="button"
-                variant="primary"
+                variant="default"
                 size="lg"
                 className="flex-1 border-transparent bg-[var(--brand-primary)] text-[var(--brand-primary-foreground)] hover:opacity-90"
                 disabled={!huidigeStapVeldenIngevuld}
@@ -602,7 +603,7 @@ function ResultaatKaart({
                     </Button>
                     <Button
                       type="submit"
-                      variant="primary"
+                      variant="default"
                       size="lg"
                       className="w-full border-transparent bg-[var(--brand-primary)] text-[var(--brand-primary-foreground)] hover:opacity-90 sm:flex-1"
                       disabled={pending}
@@ -617,7 +618,7 @@ function ResultaatKaart({
                   {magOfferteAanvragen && !state?.success && (
                     <Button
                       type="button"
-                      variant="primary"
+                      variant="default"
                       size="lg"
                       className="w-full whitespace-nowrap border-transparent bg-[var(--brand-primary)] text-[var(--brand-primary-foreground)] hover:opacity-90 sm:flex-1"
                       onClick={() => setFormOpen(true)}

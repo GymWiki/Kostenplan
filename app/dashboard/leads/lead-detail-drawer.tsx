@@ -7,10 +7,11 @@ import { X, Mail, MessageCircle, Pencil, Check, Plus, FileText } from "lucide-re
 import { formatCurrency } from "@/app/lib/format";
 import { unitLabel } from "@/app/lib/units";
 import { cn } from "@/app/lib/cn";
-import { Button, LinkButton } from "@/app/components/ui/button";
+import { Button } from "@/app/components/shadcn/button";
+import { LinkButton } from "@/app/components/shadcn/link-button";
 import { Overlay } from "@/app/components/ui/overlay";
 import { DeleteButton } from "@/app/components/dashboard/delete-button";
-import { Textarea } from "@/app/components/ui/input";
+import { Textarea } from "@/app/components/shadcn/textarea";
 import {
   addLeadNoteAction,
   updateLeadNoteAction,

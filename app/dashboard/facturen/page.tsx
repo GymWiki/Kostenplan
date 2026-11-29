@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Badge } from "@/app/components/ui/badge";
+import { Badge } from "@/app/components/shadcn/badge";
 import { requireActiveCompany } from "@/app/lib/dal";
 import { laadExportFacturen } from "@/app/lib/factuur/export-server";
 import { dagenTeLaat } from "@/app/lib/factuur/betaling";

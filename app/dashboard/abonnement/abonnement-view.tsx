@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 import { CheckCircle2, CreditCard } from "lucide-react";
 import { startCheckoutAction, type CheckoutFormState } from "@/app/lib/actions/subscription";
-import { Button } from "@/app/components/ui/button";
+import { Button } from "@/app/components/shadcn/button";
 import { SettingsGroup, SettingsInfoRow } from "@/app/components/instellingen/settings";
 import type { AbonnementRegel } from "@/app/lib/profiel/samenvattingen";
 import { PricingTable } from "@/app/components/pricing/pricing-table";
@@ -116,7 +116,7 @@ function CheckoutButton({
     (plan === "GRATIS" || (isActiveSubscription && interval === actualInterval));
 
   let label: string;
-  let variant: "primary" | "secondary" | "outline" = "primary";
+  let variant: "default" | "secondary" | "outline" = "default";
   if (isHuidig) {
     label = "Huidig pakket";
     variant = "secondary";

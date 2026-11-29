@@ -1,6 +1,7 @@
 "use client";
 
-import { DecimalInput, Label } from "@/app/components/ui/input";
+import { DecimalInput } from "@/app/components/shadcn/input";
+import { Label } from "@/app/components/shadcn/label";
 
 // Gedeeld tussen RegelFormModal (v1) en RegelSettingsForm (v2).
 export function Bedragveld({ label, waarde, onChange }: { label: string; waarde: string; onChange: (waarde: string) => void }) {

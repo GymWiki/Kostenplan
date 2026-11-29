@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { Check, Loader2, TriangleAlert } from "lucide-react";
-import { Input } from "@/app/components/ui/input";
+import { Input } from "@/app/components/shadcn/input";
 import { cn } from "@/app/lib/cn";
 import { parseAdresInvoer, type AdresKeuze } from "@/app/lib/werkgebied/adres-invoer";
 export type { AdresKeuze };

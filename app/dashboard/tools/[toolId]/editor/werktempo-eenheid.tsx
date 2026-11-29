@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { BevestigDialoog } from "@/app/components/ui/bevestig-dialoog";
 import { Field } from "@/app/components/ui/field";
-import { Select } from "@/app/components/ui/input";
+import { NativeSelect as Select } from "@/app/components/shadcn/native-select";
 import { formatGetalInvoer } from "@/app/lib/getal";
 import { parseGetal } from "@/app/lib/sjablonen";
 import { EENHEID_NAAM, formatWerktempo, planProductWissel, type UrenConfig, type WerktempoEenheid } from "@/app/lib/werktempo";

@@ -2,8 +2,10 @@
 
 import { useActionState } from "react";
 import { updatePasswordAction, type AccountFormState } from "@/app/lib/actions/account";
-import { Button, LinkButton } from "@/app/components/ui/button";
-import { Label, PasswordInput } from "@/app/components/ui/input";
+import { Button } from "@/app/components/shadcn/button";
+import { LinkButton } from "@/app/components/shadcn/link-button";
+import { Label } from "@/app/components/shadcn/label";
+import { PasswordInput } from "@/app/components/shadcn/input";
 
 export function WachtwoordResettenForm() {
   const [state, formAction, pending] = useActionState<AccountFormState, FormData>(

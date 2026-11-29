@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { ArrowRight, Check, PartyPopper } from "lucide-react";
 import { cn } from "@/app/lib/cn";
-import { Card, CardContent } from "@/app/components/ui/card";
+import { Card, CardContent } from "@/app/components/shadcn/card";
 import type { OnboardingStap } from "@/app/lib/onboarding";
 
 export function OnboardingChecklist({

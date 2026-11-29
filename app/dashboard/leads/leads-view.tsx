@@ -7,7 +7,7 @@ import Link from "next/link";
 import { LayoutGrid, List, TrendingUp, Users, Trophy, Target } from "lucide-react";
 import { cn } from "@/app/lib/cn";
 import { formatCurrency } from "@/app/lib/format";
-import { Card, CardContent } from "@/app/components/ui/card";
+import { Card, CardContent } from "@/app/components/shadcn/card";
 import { Skeleton } from "@/app/components/ui/skeleton";
 import { HelpTip } from "@/app/components/ui/help-tip";
 import { ProFeatureLock } from "@/app/components/dashboard/pro-feature-lock";

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
-import { Input } from "@/app/components/ui/input";
+import { Input } from "@/app/components/shadcn/input";
 import { UnitInput } from "@/app/components/ui/unit-input";
 import { cn } from "@/app/lib/cn";
 import { legeRij, type MateriaalRij, type RijFout } from "@/app/lib/werkzaamheid";

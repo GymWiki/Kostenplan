@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { DecimalInput, Label, Select } from "@/app/components/ui/input";
+import { DecimalInput } from "@/app/components/shadcn/input";
+import { Label } from "@/app/components/shadcn/label";
+import { NativeSelect as Select } from "@/app/components/shadcn/native-select";
 import { arbeidEenheidEnkelvoud } from "@/app/lib/arbeid";
 import { BASIS_TARIEVEN_DEFAULTS } from "@/app/lib/presets/basis-tarieven";
 import type { ArbeidStapEenheid } from "@/app/generated/prisma/client";

@@ -11,7 +11,7 @@ import {
 } from "@dnd-kit/core";
 import { cn } from "@/app/lib/cn";
 import { formatCurrency } from "@/app/lib/format";
-import { Badge } from "@/app/components/ui/badge";
+import { Badge } from "@/app/components/shadcn/badge";
 import { LEAD_STATUSSEN, LEAD_STATUS_LABELS } from "@/app/lib/leads";
 import { LocatieLabels } from "./locatie-labels";
 import { OfferteStatusBadge } from "./offerte-status-badge";
@@ -101,7 +101,7 @@ function KanbanColumn({
     >
       <div className="flex items-center justify-between px-1">
         <h3 className="text-sm font-semibold text-foreground">{LEAD_STATUS_LABELS[status]}</h3>
-        <Badge variant="muted">{leads.length}</Badge>
+        <Badge variant="secondary">{leads.length}</Badge>
       </div>
       {leads.length > 0 && (
         <p className="px-1 text-xs text-muted-foreground">{formatCurrency(totaal)}</p>

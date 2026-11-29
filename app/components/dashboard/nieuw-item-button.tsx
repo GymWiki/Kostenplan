@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { Plus } from "lucide-react";
-import { Button, LinkButton } from "@/app/components/ui/button";
+import { Button } from "@/app/components/shadcn/button";
+import { LinkButton } from "@/app/components/shadcn/link-button";
 import { UpgradeModal } from "@/app/components/dashboard/upgrade-modal";
 import { GRATIS_CATALOGUS_LIMIET } from "@/app/lib/subscription";
 
@@ -14,12 +15,12 @@ export function NieuwItemButton({
   href,
   label,
   atLimit,
-  variant = "primary",
+  variant = "default",
 }: {
   href: string;
   label: string;
   atLimit: boolean;
-  variant?: "primary" | "secondary";
+  variant?: "default" | "secondary";
 }) {
   const [open, setOpen] = useState(false);
 

@@ -2,8 +2,9 @@
 
 import { Plus, Trash2 } from "lucide-react";
 import type { KeuzeOptie } from "@/app/lib/calculator-engine";
-import { Button } from "@/app/components/ui/button";
-import { Input, Label } from "@/app/components/ui/input";
+import { Button } from "@/app/components/shadcn/button";
+import { Input } from "@/app/components/shadcn/input";
+import { Label } from "@/app/components/shadcn/label";
 
 // Gedeeld tussen het modal-gebaseerde VeldFormModal (v1-tools, velden-tab.tsx)
 // en het inline VeldSettingsForm (v2-tools, drie-koloms bouwer) — puur
