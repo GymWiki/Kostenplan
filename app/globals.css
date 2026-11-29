@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* shadcn/ui-componenten gebruiken dark:-varianten; die volgen onze .dark-klasse in plaats van de systeeminstelling. */
+@custom-variant dark (&:is(.dark *));
+
 :root,
 [data-portal-shell] {
   --background: #f7faf8;

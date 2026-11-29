@@ -2,6 +2,7 @@
 
 import { MapPin, Phone, Mail, TriangleAlert, Info } from "lucide-react";
 import { Card, CardContent } from "@/app/components/shadcn/card";
+import { Input } from "@/app/components/shadcn/input";
 import { AdresZoeker } from "@/app/components/werkgebied/adres-zoeker";
 import { adresRegel, adresIsKlaar, type AdresKeuze } from "@/app/lib/werkgebied/adres-invoer";
 
@@ -25,7 +26,7 @@ export function AdresVraag({ keuze, onKeuze, className }: { keuze: AdresKeuze; o
           Wat is je postcode en huisnummer?
         </label>
         <p className="text-sm text-muted-foreground">Dan weten we meteen of we bij jou in de buurt werken. Je hoeft je adres straks niet opnieuw in te vullen.</p>
-        <AdresZoeker id="wg-adres" onKeuze={onKeuze} />
+        <AdresZoeker id="wg-adres" onKeuze={onKeuze} veld={Input} />
         {status && (
           <p role={status.soort === "fout" ? "alert" : "status"} className={status.soort === "fout" ? "text-sm font-medium text-destructive" : status.soort === "let-op" ? "text-sm text-warning" : "text-sm font-medium text-foreground"}>
             {status.soort === "ok" ? "✓ " : ""}

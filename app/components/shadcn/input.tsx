@@ -1,20 +1,21 @@
 import * as React from "react"
-
 import { cn } from "@/app/lib/cn"
 
-// shadcn/ui Input, afgestemd op het bestaande tekstveld (app/components/ui/input.tsx): rand 1,5 px in de aparte
-// invoerrandkleur (≥ 3:1), 44 px hoog en 16 px tekst (onder 16 px zoomt iOS Safari in) en dezelfde focusring.
-const veldBasis =
-  "flex w-full rounded-md border-[1.5px] border-input bg-card px-3 text-base text-foreground placeholder:text-muted-foreground outline-none transition-colors focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/35 disabled:opacity-60 aria-[invalid=true]:border-destructive"
+// Standaard shadcn/ui Input.
+const inputKlassen = [
+  "h-9 w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30",
+  "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
+  "aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40",
+]
 
 function Input({ className, type, ...props }: React.ComponentProps<"input">) {
-  return <input type={type} data-slot="input" className={cn(veldBasis, "h-11", className)} {...props} />
+  return <input type={type} data-slot="input" className={cn(inputKlassen, className)} {...props} />
 }
 
-// Decimaal invoerveld voor bedragen en hoeveelheden. Bewust geen type="number": met een Nederlands toetsenbord gaat
-// een decimale komma daarin stil verloren (zie de toelichting bij DecimalInput in app/components/ui/input.tsx).
+// Toevoeging voor Kostenplan (geen onderdeel van shadcn): decimaal invoerveld voor bedragen en hoeveelheden, met dezelfde
+// stijl. Bewust geen type="number": met een Nederlands toetsenbord gaat een decimale komma daarin stil verloren.
 function DecimalInput({ className, ...props }: Omit<React.ComponentProps<"input">, "type">) {
-  return <input type="text" inputMode="decimal" autoComplete="off" data-slot="input" className={cn(veldBasis, "h-11", className)} {...props} />
+  return <input type="text" inputMode="decimal" autoComplete="off" data-slot="input" className={cn(inputKlassen, className)} {...props} />
 }
 
 export { Input, DecimalInput }

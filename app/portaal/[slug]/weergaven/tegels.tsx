@@ -264,9 +264,9 @@ function PaneelInhoud(p: TegelsProps & { product: ProductWithDetails; onSluit: (
         <h4 id={`paneel-titel-${p.product.id}`} ref={kop} tabIndex={-1} className="min-w-0 break-words text-base font-semibold text-foreground outline-none">
           {p.product.naam}
         </h4>
-        <button type="button" onClick={p.onSluit} aria-label={`${p.product.naam} sluiten`} className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-md text-foreground hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          <X className="h-5 w-5" aria-hidden="true" />
-        </button>
+        <Button type="button" variant="ghost" size="icon" onClick={p.onSluit} aria-label={`${p.product.naam} sluiten`} className="shrink-0">
+          <X aria-hidden="true" />
+        </Button>
       </div>
       {/* In de sheet extra ruimte onderin (pb-28), zodat de ronde knop nooit het laatste veld of de prijs afdekt. */}
       <div className={cn("px-4 pt-2 sm:px-5", p.inDialoog && !p.enkel ? "pb-28" : "pb-4")}>
