@@ -1629,6 +1629,14 @@ function Summary({
               </Bewerkbaar>
               {aanvraagGeblokkeerd && geblokkeerdTekst && !minimumTekst && <LocatieBericht soort="blokkade" tekst={geblokkeerdTekst} contact={contact} />}
               {toelichting && <p className="text-sm text-muted-foreground">{toelichting}</p>}
+              {!magOfferteAanvragen && !testmodus && (
+                <p className="rounded-lg bg-secondary/60 px-3 py-3 text-sm text-foreground">
+                  Wil je dit laten uitvoeren of een afspraak maken? Neem dan rechtstreeks contact op met {bedrijfsnaam}
+                  {contact.telefoonnummer ? ` via ${contact.telefoonnummer}` : ""}
+                  {contact.telefoonnummer && contact.email ? " of" : ""}
+                  {contact.email ? ` ${contact.email}` : ""}.
+                </p>
+              )}
             </>
           )}
         </CardContent>

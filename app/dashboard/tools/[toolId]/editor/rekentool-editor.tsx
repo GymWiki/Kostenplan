@@ -407,6 +407,17 @@ export function RekentoolEditor(props: EditorProps) {
     setModus("bewerken");
     setPaneel("weergave");
   };
+  // Gratis: klanten zien de prijs, maar kunnen geen aanvraag versturen. Dat moet de hovenier hier lezen, niet pas bij Abonnement.
+  const gratisNode =
+    !gast && tier === "GRATIS" ? (
+      <div role="note" className="rounded-xl border border-warning bg-warning/10 p-3 text-sm text-foreground">
+        <p className="font-semibold">Aanvragen ontvangen kan vanaf Plus</p>
+        <p className="mt-1">
+          Met Gratis zien je klanten de prijs, maar ze kunnen geen aanvraag naar je sturen. Ze krijgen dan je telefoonnummer en e-mailadres te zien.{" "}
+          <a href="/dashboard/abonnement" className="font-semibold underline">Kies een abonnement</a>
+        </p>
+      </div>
+    ) : null;
   const tipNode = weergave.tip ? <WeergaveTip onKies={openWeergave} onSluit={() => wijzigWeergave({ tip: false })} /> : null;
 
   const geselecteerdProduct = paneel.startsWith("werkzaamheid:") ? producten.find((p) => p.id === paneel.slice(13)) : undefined;
@@ -432,6 +443,7 @@ export function RekentoolEditor(props: EditorProps) {
           <span className="underline">Bekijken</span>
         </button>
       )}
+      {paneel === "start" && gratisNode}
       {paneel === "start" && tipNode}
       {paneel === "start" && (
         <PaneelStart
@@ -651,7 +663,7 @@ export function RekentoolEditor(props: EditorProps) {
           focusNaamId={focusNaamId}
           onNaamGefocust={naamGefocust}
           weergaveSamenvatting={weergaveSamenvatting}
-          tipNode={tipNode}
+          tipNode={<>{gratisNode}{tipNode}</>}
           meldingNode={
             <>
               {gast && (
