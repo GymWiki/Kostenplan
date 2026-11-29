@@ -14,6 +14,7 @@ import { previewRekenEenheidAction, previewUrenAction, wijzigBedrijfRekenEenheid
 import { EenheidWisselUitleg } from "@/app/components/dashboard/eenheid-wissel-uitleg";
 import { EENHEID_NAAM, formatWerktempo, valideerUrenConfig, type UrenFouten } from "@/app/lib/werktempo";
 import { parseGetal } from "@/app/lib/getal";
+import { RadioGroup, RadioGroupItem } from "@/app/components/shadcn/radio-group";
 
 type Eenheid = "UUR" | "DAGDEEL" | "DAG";
 const EENHEID_LABEL: Record<Eenheid, string> = { DAGDEEL: "dagdeel (ochtend of middag)", DAG: "dag", UUR: "uur" };
@@ -214,14 +215,16 @@ function UrenUitleg({ s, modus, setModus }: { s: UrenSamenvatting; modus: "gelij
           </ul>
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-1 font-semibold">Wat wil je met hun prijs?</legend>
-            <label className="flex min-h-11 cursor-pointer items-start gap-2">
-              <input type="radio" name="uren-modus" className="mt-1" checked={modus === "gelijk"} onChange={() => setModus("gelijk")} />
-              <span>Prijs gelijk houden (hun werktempo wordt aangepast)</span>
-            </label>
-            <label className="flex min-h-11 cursor-pointer items-start gap-2">
-              <input type="radio" name="uren-modus" className="mt-1" checked={modus === "meebewegen"} onChange={() => setModus("meebewegen")} />
-              <span>Prijs laten meebewegen met de nieuwe uren (werktempo blijft staan)</span>
-            </label>
+            <RadioGroup name="uren-modus" value={modus} onValueChange={(v) => setModus(v as typeof modus)} className="gap-2">
+              <label className="flex min-h-11 cursor-pointer items-start gap-2">
+                <RadioGroupItem value="gelijk" className="mt-1" />
+                <span>Prijs gelijk houden (hun werktempo wordt aangepast)</span>
+              </label>
+              <label className="flex min-h-11 cursor-pointer items-start gap-2">
+                <RadioGroupItem value="meebewegen" className="mt-1" />
+                <span>Prijs laten meebewegen met de nieuwe uren (werktempo blijft staan)</span>
+              </label>
+            </RadioGroup>
           </fieldset>
         </>
       )}

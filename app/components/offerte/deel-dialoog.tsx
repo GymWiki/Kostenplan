@@ -13,6 +13,7 @@ import { controleerOfferte, type ControlePunt } from "@/app/lib/offerte/controle
 import type { OfferteInhoud } from "@/app/lib/offerte/model";
 import { formatCents } from "@/app/lib/offerte/weergave";
 import { datumLang } from "@/app/lib/datum";
+import { Alert, AlertDescription } from "@/app/components/shadcn/alert";
 
 type Kanaal = "mail" | "delen" | "whatsapp" | "link";
 
@@ -209,7 +210,7 @@ function DeelInhoud({ onSluit, offerteId, inhoud, modus = "offerte", onGaNaar, o
               ))}
             </ul>
             {ops?.controleToelichting && <p className="rounded-lg bg-muted px-3 py-2 text-sm text-foreground">{ops.controleToelichting}</p>}
-            {fout && <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2 text-sm font-medium text-destructive">{fout}</p>}
+            {fout && <Alert variant="destructive"><AlertDescription>{fout}</AlertDescription></Alert>}
             <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-3">
               <Button type="button" variant="outline" onClick={onSluit}>
                 {ops?.terugKnop ?? "Terug naar de offerte"}
@@ -232,7 +233,7 @@ function DeelInhoud({ onSluit, offerteId, inhoud, modus = "offerte", onGaNaar, o
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> {ops?.wachtTekst ?? "Even geduld, de offerte wordt klaargezet…"}
               </p>
             )}
-            {fout && !klaar && <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2 text-sm font-medium text-destructive">{fout}</p>}
+            {fout && !klaar && <Alert variant="destructive"><AlertDescription>{fout}</AlertDescription></Alert>}
             {klaar && (
               <>
                 <p className="text-sm text-muted-foreground">
@@ -247,7 +248,7 @@ function DeelInhoud({ onSluit, offerteId, inhoud, modus = "offerte", onGaNaar, o
                   <textarea value={tekst} onChange={(e) => setTekst(e.target.value)} rows={10} className="rounded-md border-[1.5px] border-input bg-card px-3 py-2 text-base font-normal outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/35" />
                 </label>
                 {klaar.klantEmail && <p className="text-sm text-muted-foreground">Aan: {klaar.klantEmail}</p>}
-                {fout && <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2 text-sm font-medium text-destructive">{fout}</p>}
+                {fout && <Alert variant="destructive"><AlertDescription>{fout}</AlertDescription></Alert>}
 
                 <div className="flex flex-wrap gap-2">
                   {mobiel && kanShare && (

@@ -1,6 +1,5 @@
 "use client";
 
-import { useRef } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/app/components/shadcn/dialog";
 import { cn } from "@/app/lib/cn";
 import { useOpener } from "@/app/components/ui/use-opener";

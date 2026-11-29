@@ -2,7 +2,9 @@
 
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
+import { Dialog } from "radix-ui";
 import { cn } from "@/app/lib/cn";
+import { useOpener } from "@/app/components/ui/use-opener";
 
 const FOCUSBAAR = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
 
@@ -36,7 +38,7 @@ function maakRestInert(dialoog: HTMLElement): () => void {
 // alleen de mechaniek. De backdrop-styling is wél overrideable, want een
 // dropdown (bijna onzichtbare backdrop) en een modal (donker + blur) hebben
 // bewust een ander gewicht.
-export function Overlay({
+function KlassiekeOverlay({
   open,
   onClose,
   children,
@@ -159,4 +161,64 @@ export function Overlay({
     </div>,
     doel
   );
+}
+
+const FOCUS = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
+
+// Overlay op shadcn/Radix Dialog: focus-trap, Escape (alleen de bovenste), scroll-lock, aria-modal en de rest van de pagina
+// afgeschermd regelt Radix. De vorm (gecentreerd, drawer, menu) blijft aan de aanroeper via className en kinderen.
+function RadixOverlay({
+  open,
+  onClose,
+  children,
+  ariaLabel,
+  ariaLabelledBy,
+  backdropClassName = "bg-black/50 backdrop-blur-sm",
+  className,
+}: {
+  open: boolean;
+  onClose: () => void;
+  children: React.ReactNode;
+  ariaLabel?: string;
+  ariaLabelledBy?: string;
+  backdropClassName?: string;
+  className?: string;
+}) {
+  const opener = useOpener(open);
+  const doel = typeof document === "undefined" ? undefined : (document.querySelector<HTMLElement>("[data-admin-theme], [data-lp]") ?? undefined);
+  return (
+    <Dialog.Root open={open} onOpenChange={(aan) => !aan && onClose()}>
+      <Dialog.Portal container={doel}>
+        <Dialog.Content
+          aria-label={ariaLabel}
+          aria-labelledby={ariaLabelledBy}
+          aria-describedby={undefined}
+          className={cn("fixed inset-0 z-[100] outline-none", className)}
+          onOpenAutoFocus={(e) => {
+            e.preventDefault();
+            const el = e.currentTarget as HTMLElement;
+            const eerste = [...el.querySelectorAll<HTMLElement>(FOCUS)].find((x) => !x.hasAttribute("data-sluiten") && x.getClientRects().length > 0);
+            (eerste ?? el).focus();
+          }}
+          onCloseAutoFocus={(e) => {
+            e.preventDefault();
+            if (opener.current?.isConnected) opener.current.focus();
+          }}
+        >
+          {ariaLabel && <Dialog.Title className="sr-only">{ariaLabel}</Dialog.Title>}
+          <button type="button" aria-label="Sluiten" data-sluiten onClick={onClose} className={cn("absolute inset-0 cursor-pointer", backdropClassName)} />
+          {/* isolate: eigen stacking context, anders wordt de inhoud mee-geblurd door de backdrop-blur van de sluitknop. */}
+          <div className="isolate">{children}</div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}
+
+// Eén ingang voor alle overlays. De klant-rekentool (portalDoel of zichtbaarGebied: een iframe op andermans site) en de
+// openbare zoekdialoog (klassiek) houden de eigen mechaniek; alle andere overlays lopen via shadcn/Radix.
+export function Overlay(props: React.ComponentProps<typeof KlassiekeOverlay> & { klassiek?: boolean }) {
+  const { klassiek, ...rest } = props;
+  if (klassiek || rest.portalDoel || rest.zichtbaarGebied) return <KlassiekeOverlay {...rest} />;
+  return <RadixOverlay {...rest} />;
 }

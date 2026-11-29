@@ -13,6 +13,7 @@ import { formatAantal, formatEenheid, formatEuro } from "@/app/lib/pricing/forma
 import type { KostenOpbouw } from "@/app/lib/werkzaamheid-kosten";
 import { cn } from "@/app/lib/cn";
 import type { MaterialOption } from "@/app/generated/prisma/client";
+import { Checkbox } from "@/app/components/ui/checkbox";
 
 // Switch "wijkt af voor dit product" + invoerveld + contextregel — hetzelfde
 // toggle+override+context-patroon als AccountDefaultField op de
@@ -68,11 +69,11 @@ export function OverrideVeld({
   return (
     <div className="flex flex-col gap-1.5">
       <label className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-foreground">
-        <input
-          type="checkbox"
+        <Checkbox
+          
           checked={wijktAf}
           onChange={(e) => toggle(e.target.checked)}
-          className="h-4 w-4 rounded border-input accent-primary"
+          className="h-4 w-4"
         />
         {titel} wijkt af voor dit onderdeel
         <span className="font-normal text-muted-foreground">(standaard {standaardTekst})</span>

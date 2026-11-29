@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ImageIcon } from "lucide-react";
+import { Checkbox } from "@/app/components/ui/checkbox";
 
 export function PhotoInput({
   currentUrl,
@@ -63,12 +64,12 @@ export function PhotoInput({
       </label>
       {currentUrl && !preview && (
         <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <input
-            type="checkbox"
+          <Checkbox
+            
             name={verwijderName}
             checked={markedForRemoval}
             onChange={(e) => setMarkedForRemoval(e.target.checked)}
-            className="h-4 w-4 rounded border-input accent-destructive"
+            className="h-4 w-4"
           />
           Verwijderen
         </label>

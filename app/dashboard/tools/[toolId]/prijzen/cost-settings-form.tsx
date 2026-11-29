@@ -23,6 +23,7 @@ import { formatCurrency } from "@/app/lib/format";
 import type { HelpContentKey } from "@/app/lib/helpContent";
 import type { AccountDefaults } from "@/app/lib/tools";
 import type { ArbeidStapEenheid, BandbreedteModus, CostSettings } from "@/app/generated/prisma/client";
+import { Checkbox } from "@/app/components/ui/checkbox";
 
 // Aantal producten dat een eigen override heeft voor een kostenpost — laat
 // vooraf zien hoeveel producten een wijziging hier raakt (die zónder eigen
@@ -173,11 +174,11 @@ export function CostSettingsForm({
           </Field>
         </div>
         <label className="flex items-start gap-2 border-t border-border pt-4 text-sm text-foreground">
-          <input
-            type="checkbox"
+          <Checkbox
+            
             name="arbeidAfronden"
             defaultChecked={costSettings.arbeidAfronden}
-            className="mt-0.5 h-4 w-4 shrink-0 rounded border-input accent-primary"
+            className="mt-0.5 h-4 w-4 shrink-0"
           />
           <span>
             Arbeidstijd afronden op hele {arbeidEenheidMeervoud(arbeidStapEenheid)}
@@ -439,12 +440,12 @@ function AccountDefaultField({
           {help && <HelpTip contentKey={help} />}
         </span>
         <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <input
-            type="checkbox"
+          <Checkbox
+            
             name={useAccountName}
             checked={gebruiktAccount}
             onChange={(e) => setGebruiktAccount(e.target.checked)}
-            className="h-3.5 w-3.5 rounded border-input accent-primary"
+            className="h-3.5 w-3.5"
           />
           Gebruik accountinstelling ({symbol ? formatCurrency(accountValue) : `${accountValue}${accountSuffix}`})
         </label>
@@ -506,11 +507,11 @@ function CostTypeCard({
         {children}
         <div className="flex items-center gap-1.5 border-t border-border pt-4">
           <label className="flex items-center gap-2 text-sm text-foreground">
-            <input
-              type="checkbox"
+            <Checkbox
+              
               name={visibleName}
               defaultChecked={visibleDefault}
-              className="h-4 w-4 rounded border-input accent-primary"
+              className="h-4 w-4"
             />
             <Eye className="h-4 w-4 text-muted-foreground" />
             Zichtbaar voor klant

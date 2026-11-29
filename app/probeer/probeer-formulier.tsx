@@ -17,6 +17,7 @@ import { maakDraft } from "@/app/lib/draft-editor";
 import { verkleinLogo } from "@/app/lib/logo-verklein";
 import { normaliseerSite } from "@/app/lib/site";
 import { parseGetal } from "@/app/lib/sjablonen";
+import { Alert, AlertDescription } from "@/app/components/shadcn/alert";
 
 const STANDAARD_GEKOZEN = ["bestrating", "schutting"];
 
@@ -268,15 +269,15 @@ export function ProbeerFormulier({ siteStart }: { siteStart: string }) {
       </section>
 
       {fout && stap !== 2 && (
-        <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm font-medium text-destructive md:hidden">
+        <Alert variant="destructive" className="md:hidden"><AlertDescription>
           {fout}
-        </p>
+        </AlertDescription></Alert>
       )}
       <div className={cn("flex flex-col gap-3", stap !== 2 && "max-md:hidden")}>
         {fout && (
-          <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm font-medium text-destructive">
+          <Alert variant="destructive"><AlertDescription>
             {fout}
-          </p>
+          </AlertDescription></Alert>
         )}
         <Button type="submit" size="lg" disabled={bezig || gekozen.length === 0} className="w-full sm:w-auto max-md:hidden">
           {bezig ? "Je rekentool wordt gemaakt…" : "Maak mijn rekentool"}

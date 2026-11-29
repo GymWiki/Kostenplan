@@ -60,7 +60,7 @@ export function SearchDialogContent({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <Overlay open onClose={onClose} ariaLabel="Zoeken">
+    <Overlay klassiek open onClose={onClose} ariaLabel="Zoeken">
       <div className="mx-auto mt-24 flex w-full max-w-lg flex-col gap-0 overflow-hidden rounded-xl border border-border bg-card shadow-xl">
         <div className="flex items-center gap-2 border-b border-border px-4 py-3">
           <Search className="h-4 w-4 shrink-0 text-muted-foreground" />

@@ -20,6 +20,7 @@ import { formatReeksen, parsePostcodes } from "@/app/lib/werkgebied/postcodes";
 import { zoekPostcodeGebied } from "@/app/lib/werkgebied/pdok";
 import { STANDAARD_MELDING_BUITEN, type Startadres, type WerkgebiedInstellingen } from "@/app/lib/werkgebied/schema";
 import type { KaartPunt } from "./kaart";
+import { Checkbox } from "@/app/components/ui/checkbox";
 
 const Kaart = dynamic(() => import("./kaart").then((m) => m.WerkgebiedKaart), { ssr: false, loading: () => <div className="h-[280px] w-full animate-pulse rounded-xl bg-muted" /> });
 
@@ -266,7 +267,7 @@ export function WerkgebiedFormulier({
                             </Field>
                             <div className="flex h-11 items-center gap-1">
                               <label className="flex min-h-11 cursor-pointer items-center gap-1.5 text-sm text-foreground">
-                                <input type="checkbox" className="h-4 w-4 accent-[var(--primary)]" checked={z.nietMogelijk} onChange={(e) => setZones(zones.map((x, k) => (k === i ? { ...x, nietMogelijk: e.target.checked } : x)))} />
+                                <Checkbox className="h-4 w-4" checked={z.nietMogelijk} onChange={(e) => setZones(zones.map((x, k) => (k === i ? { ...x, nietMogelijk: e.target.checked } : x)))} />
                                 Niet mogelijk
                               </label>
                               {!laatste && zones.length > 2 && (

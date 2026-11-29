@@ -11,6 +11,7 @@ import { Sheet } from "@/app/components/ui/sheet";
 import { bouwEmbedCode, variantQuery, type EmbedCodeOpties } from "@/app/lib/embed-code";
 import { KNOP_POSITIES, WEERGAVEN, WEERGAVE_LABEL, type KnopPositie, type Plaatsing, type Weergave } from "@/app/lib/weergave/config";
 import { slugVan, zuiverVariant, type EmbedVariant } from "@/app/lib/weergave/embed-opties";
+import { Checkbox } from "@/app/components/ui/checkbox";
 
 // Varianten van de embedcode voor andere plekken op de site, bijv. "Alleen schutting, in de pagina" voor de schuttingpagina.
 // Elke variant heeft een eigen code en een voorbeeld. Ze staan alleen in deze browser: de code zelf is wat telt.
@@ -121,9 +122,9 @@ export function EmbedVarianten({ toolId, opties, producten, live }: { toolId: st
               <div className="flex flex-col">
                 {producten.map((p) => (
                   <label key={p.id} className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-foreground">
-                    <input
-                      type="checkbox"
-                      className="h-4 w-4 accent-primary"
+                    <Checkbox
+                      
+                      className="h-4 w-4"
                       checked={v.onderdelen.includes(p.id)}
                       onChange={(e) => wijzig(v.id, { onderdelen: e.target.checked ? [...v.onderdelen, p.id] : v.onderdelen.filter((x) => x !== p.id) })}
                     />

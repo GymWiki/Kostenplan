@@ -7,6 +7,7 @@ import { Button } from "@/app/components/shadcn/button";
 import { Card, CardContent } from "@/app/components/shadcn/card";
 import { Input } from "@/app/components/shadcn/input";
 import { Label } from "@/app/components/shadcn/label";
+import { Checkbox } from "@/app/components/ui/checkbox";
 
 function nieuwStapId(bestaandeIds: Set<string>): string {
   let i = 1;
@@ -99,11 +100,11 @@ export function StappenTab({
                 <div className="flex flex-col gap-1">
                   {velden.map((veld) => (
                     <label key={veld.id} className="flex items-center gap-2 text-sm">
-                      <input
-                        type="checkbox"
+                      <Checkbox
+                        
                         checked={stap.veldIds.includes(veld.id)}
                         onChange={() => toggleVeld(stap.id, veld.id)}
-                        className="h-4 w-4 rounded border-input accent-primary"
+                        className="h-4 w-4"
                       />
                       {veld.label}
                     </label>
