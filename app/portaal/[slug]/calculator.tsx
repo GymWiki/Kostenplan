@@ -1350,13 +1350,19 @@ function Summary({
     } catch {}
   }, [contactSleutel, testmodus, leadNaam, leadEmail, leadTelefoon, state?.success]);
   // Een foutmelding bij een veld verdwijnt zodra je dat veld aanpast.
-  const [aangepast, setAangepast] = useState<{ naam?: boolean; email?: boolean }>({});
+  const [aangepast, setAangepast] = useState<{ naam?: boolean; email?: boolean; telefoon?: boolean }>({});
   const [vorigeStaat, setVorigeStaat] = useState(state);
   if (state !== vorigeStaat) {
     setVorigeStaat(state);
     setAangepast({});
   }
   const gelukt = Boolean(state?.success);
+  // Het bedrag zoals het is verstuurd: wijzigingen na het versturen gaan niet mee, dat staat er dan ook bij.
+  const [verzondenTotaal, setVerzondenTotaal] = useState<string | null>(null);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- vastleggen op het moment van versturen
+    if (gelukt) setVerzondenTotaal((v) => v ?? formatCurrencyRange(breakdown.totaal));
+  }, [gelukt, breakdown.totaal]);
   useEffect(() => {
     if (gelukt) onVerstuurd();
   }, [gelukt, onVerstuurd]);
@@ -1412,14 +1418,19 @@ function Summary({
             <>
               {/* Na het versturen blijven de prijs en "Bewaar als PDF" staan; alleen het aanvraagformulier maakt plaats voor de bedanktekst. */}
               {state?.success && (
-                <p role="status" className="rounded-lg bg-[var(--brand-primary)]/10 px-3 py-3 text-sm text-foreground">
-                  {bedankTekst}
-                </p>
+                <div role="status" className="flex flex-col gap-1 rounded-lg bg-[var(--brand-primary)]/10 px-3 py-3 text-sm text-foreground">
+                  <p>{bedankTekst}</p>
+                  {verzondenTotaal && !prijsVerborgen && (
+                    <p className="text-muted-foreground">
+                      Verstuurd: {verzondenTotaal} incl. btw. Pas je hierna nog iets aan, dan wordt dat niet doorgegeven; stuur dan een nieuwe aanvraag.
+                    </p>
+                  )}
+                </div>
               )}
               {prijsVerborgen && !state?.success && (
                 <p className="rounded-lg bg-secondary/60 px-3 py-3 text-sm text-foreground">Vul hieronder je gegevens in en verstuur je aanvraag: dan zie je direct wat het kost.</p>
               )}
-              {!prijsVerborgen && rows.length > 0 && (
+              {!prijsVerborgen && !heeftOntbrekendeVerplichteMaterialen && rows.length > 0 && (
                 <div className="flex flex-col gap-2 text-sm tabular-nums">
                   {rows.map((row) => (
                     <div key={row.label} className="flex items-center justify-between">
@@ -1544,8 +1555,12 @@ function Summary({
                         name="telefoonnummer"
                         type="tel"
                         value={leadTelefoon}
-                        onChange={(e) => setLeadTelefoon(e.target.value)}
+                        onChange={(e) => { setLeadTelefoon(e.target.value); setAangepast((a) => ({ ...a, telefoon: true })); }}
+                        aria-invalid={state?.fieldErrors?.telefoonnummer && !aangepast.telefoon ? true : undefined}
                       />
+                      {state?.fieldErrors?.telefoonnummer && !aangepast.telefoon && (
+                        <p className="text-xs text-destructive">{state.fieldErrors.telefoonnummer}</p>
+                      )}
                     </div>
                   )}
                   {state?.error && <p className="text-sm text-destructive">{state.error}</p>}
@@ -1614,13 +1629,21 @@ function Summary({
               </Bewerkbaar>
               {aanvraagGeblokkeerd && geblokkeerdTekst && !minimumTekst && <LocatieBericht soort="blokkade" tekst={geblokkeerdTekst} contact={contact} />}
               {toelichting && <p className="text-sm text-muted-foreground">{toelichting}</p>}
+              {!magOfferteAanvragen && !testmodus && (
+                <p className="rounded-lg bg-secondary/60 px-3 py-3 text-sm text-foreground">
+                  Wil je dit laten uitvoeren of een afspraak maken? Neem dan rechtstreeks contact op met {bedrijfsnaam}
+                  {contact.telefoonnummer ? ` via ${contact.telefoonnummer}` : ""}
+                  {contact.telefoonnummer && contact.email ? " of" : ""}
+                  {contact.email ? ` ${contact.email}` : ""}.
+                </p>
+              )}
             </>
           )}
         </CardContent>
       </Card>
       </Bewerkbaar>
       </div>
-      {!weergavePlan && !prijsVerborgen && breakdown.heeftSelectie && !adresNog && !state?.success && <LopendTotaal tekst={formatCurrencyRange(breakdown.totaal)} kaartRef={kaartRef} />}
+      {!weergavePlan && !prijsVerborgen && !heeftOntbrekendeVerplichteMaterialen && breakdown.heeftSelectie && !adresNog && !state?.success && <LopendTotaal tekst={formatCurrencyRange(breakdown.totaal)} kaartRef={kaartRef} />}
     </>
   );
 }

@@ -254,6 +254,7 @@ function MobieleWeergave({ inhoud, gekozen, onToggle, kanKiezen, kleur }: { inho
                       {r.type !== "tekst" && (
                         <p className="text-xs text-neutral-600">
                           {formatAantal(r.aantal)} {r.eenheid} × {formatCents(prijsPerEenheidWeergave(r, t.toonIncl, t.kor))}
+                          {r.kortingPct ? ` · korting ${formatAantal(r.kortingPct)}%` : ""}
                           {t.kor ? "" : ` · btw ${r.btw}%`}
                         </p>
                       )}

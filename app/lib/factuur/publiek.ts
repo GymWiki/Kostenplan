@@ -12,12 +12,14 @@ export type PubliekeFactuur = {
   inhoud: FactuurInhoud;
   totaalInclCenten: number;
   betaaldCenten: number;
+  // Definitieve creditnota's op deze factuur (positief).
+  gecrediteerdCenten: number;
 };
 
 // Een concept bestaat voor de klant niet: de link werkt pas vanaf "Definitief maken".
 export async function laadPubliekeFactuur(token: string): Promise<PubliekeFactuur | null> {
   if (!/^[A-Za-z0-9_-]{20,64}$/.test(token)) return null;
-  const f = await prismaBasis.factuur.findUnique({ where: { token }, omit: { pdfData: true }, include: { betalingen: { select: { bedragCenten: true } } } });
+  const f = await prismaBasis.factuur.findUnique({ where: { token }, omit: { pdfData: true }, include: { betalingen: { select: { bedragCenten: true } }, creditnotas: { where: { status: { not: "CONCEPT" } }, select: { totaalInclCenten: true } } } });
   if (!f || f.status === "CONCEPT") return null;
   return {
     id: f.id,
@@ -28,6 +30,7 @@ export async function laadPubliekeFactuur(token: string): Promise<PubliekeFactuu
     inhoud: f.inhoud as unknown as FactuurInhoud,
     totaalInclCenten: f.totaalInclCenten,
     betaaldCenten: f.betalingen.reduce((s, b) => s + b.bedragCenten, 0),
+    gecrediteerdCenten: f.creditnotas.reduce((s, c) => s - c.totaalInclCenten, 0),
   };
 }
 

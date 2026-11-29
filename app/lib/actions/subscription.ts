@@ -11,7 +11,23 @@ import { MOLLIE_INTERVAL, PRIJZEN } from "@/app/lib/subscription";
 
 export type CheckoutFormState = { error?: string } | null;
 
+// Een storing bij de betaalprovider (of geen verbinding) geeft een Nederlandse melding bij de knop, geen kale foutpagina.
+// Een redirect van Next.js is geen fout en moet doorgaan.
 export async function startCheckoutAction(
+  vorige: CheckoutFormState,
+  formData: FormData
+): Promise<CheckoutFormState> {
+  try {
+    return await startCheckout(vorige, formData);
+  } catch (e) {
+    const digest = (e as { digest?: unknown } | null)?.digest;
+    if (typeof digest === "string" && digest.startsWith("NEXT_")) throw e;
+    console.error("[abonnement] checkout mislukt", e);
+    return { error: "We kunnen nu geen verbinding maken met de betaalpagina. Er is niets afgeschreven. Probeer het over een paar minuten opnieuw." };
+  }
+}
+
+async function startCheckout(
   _prevState: CheckoutFormState,
   formData: FormData
 ): Promise<CheckoutFormState> {

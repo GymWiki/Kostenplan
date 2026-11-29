@@ -131,22 +131,24 @@ export function MobieleEditor({
     <div className="flex flex-col gap-4 md:hidden">
       <KopInstellen titel={naam} onTerug={onTerug} />
       <KopActie>
-        <span aria-live="polite" className="min-w-0 truncate text-xs text-muted-foreground">
-          {statusNode}
-        </span>
-        <Button type="button" size="sm" className="shrink-0" onClick={() => setPaneel(gast ? "account" : "website")}>
-          <Globe aria-hidden="true" />
-          {gast ? "Account maken" : "Zet op mijn website"}
-        </Button>
         <DropdownMenu
           ariaLabel="Meer acties voor deze rekentool"
           items={[
             { label: "Volgorde wijzigen", icon: ArrowDownUp, disabled: producten.length < 2, onSelect: () => setVolgordeOpen(true) },
-                        ...menu,
+            ...menu,
           ]}
           className="h-11 w-11"
         />
       </KopActie>
+      <div className="flex items-center gap-3">
+        <Button type="button" className="min-w-0 flex-1" onClick={() => setPaneel(gast ? "account" : "website")}>
+          <Globe aria-hidden="true" />
+          {gast ? "Account maken" : "Zet op mijn website"}
+        </Button>
+        <span aria-live="polite" className="shrink-0 text-xs text-muted-foreground">
+          {statusNode}
+        </span>
+      </div>
 
       <SegmentedControl
         label="Bewerken of voorbeeld"

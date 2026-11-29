@@ -458,7 +458,7 @@ export async function getLeadsPageData(companyId: string) {
         offertesV2: {
           orderBy: { createdAt: "desc" },
           take: 1,
-          select: { id: true, status: true, huidigeVersie: true, geldigTot: true, reactieGezien: true, nummer: true, gebeurtenissen: { orderBy: { createdAt: "asc" }, select: { soort: true, tekst: true, createdAt: true } } },
+          select: { id: true, status: true, huidigeVersie: true, geldigTot: true, reactieGezien: true, nummer: true, akkoorden: { orderBy: { tijdstip: "desc" }, take: 1, select: { totaalInclCenten: true } }, gebeurtenissen: { orderBy: { createdAt: "asc" }, select: { soort: true, tekst: true, createdAt: true } } },
         },
         gebeurtenissen: { orderBy: { createdAt: "asc" }, select: { soort: true, tekst: true, createdAt: true } },
         facturen: {
