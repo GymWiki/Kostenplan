@@ -63,8 +63,11 @@ export default async function LeadsPage() {
 
   const leads: LeadWithNotes[] = rawLeads.map(({ offertesV2, gebeurtenissen, facturen, ...lead }) => {
     const v2 = offertesV2[0];
+    // Na akkoord is het bedrag van de geaccepteerde offerte (met de gekozen opties) de waarde van de lead.
+    const akkoordCenten = v2?.status === "GEACCEPTEERD" ? v2.akkoorden?.[0]?.totaalInclCenten : undefined;
     return {
       ...lead,
+      ...(akkoordCenten != null ? { totaalIndicatie: akkoordCenten / 100 } : {}),
       voortgang: bouwVoortgang({ ...lead, gebeurtenissen, offertesV2, facturen }),
       snapshot: lead.snapshot as unknown as LeadSnapshot,
       // Nieuwe offertes (v2) krijgen dezelfde vorm als de oude, zodat bord, lijst en paneel ze gelijk tonen.

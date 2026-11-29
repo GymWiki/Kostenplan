@@ -496,6 +496,7 @@ function CostTypeCard({
         </div>
         <Switch
           name={toggleName}
+          aria-label={`${title} meenemen in de prijs`}
           defaultChecked={enabled}
           onChange={(e) => onToggle(e.target.checked)}
         />
