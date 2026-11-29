@@ -15,6 +15,7 @@ import { HERINNERING_LABEL, type HerinneringStap } from "@/app/lib/factuur/betal
 import { FACTUUR_STATUS_LABEL } from "@/app/lib/factuur/model";
 import { formatCents, formatDatum, formatDatumTijd } from "@/app/lib/offerte/weergave";
 import { meervoud } from "@/app/lib/meervoud";
+import { Checkbox } from "@/app/components/ui/checkbox";
 
 export type BeheerData = {
   id: string;
@@ -192,7 +193,7 @@ export function FactuurBeheerPaneel({ data, onHerinnering }: { data: BeheerData;
           <legend className="mb-1 text-sm font-semibold">Welke regels crediteer je? (niets gekozen = de hele factuur)</legend>
           {data.regels.map((r) => (
             <label key={r.id} className="flex min-h-11 items-center gap-3 text-sm">
-              <input type="checkbox" className="h-5 w-5" checked={gekozen.includes(r.id)} onChange={(e) => setGekozen((l) => (e.target.checked ? [...l, r.id] : l.filter((x) => x !== r.id)))} />
+              <Checkbox className="h-5 w-5" checked={gekozen.includes(r.id)} onChange={(e) => setGekozen((l) => (e.target.checked ? [...l, r.id] : l.filter((x) => x !== r.id)))} />
               <span className="min-w-0 flex-1 truncate">{r.omschrijving}</span>
               <span>{formatCents(r.bedragExclCenten)}</span>
             </label>

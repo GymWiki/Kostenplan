@@ -13,6 +13,7 @@ import { arbeidTariefVoorStapEenheid } from "@/app/lib/calculate";
 import { STAP_WOORD } from "@/app/lib/werkzaamheid";
 import type { UrenConfig } from "@/app/lib/werktempo";
 import type { CostSettings } from "@/app/generated/prisma/client";
+import { Alert, AlertDescription } from "@/app/components/shadcn/alert";
 
 // De tarieven van deze rekentool (al opgelost met de bedrijfsstandaarden),
 // gedeeld door het overzicht, de wizard en het bewerkscherm, zodat een
@@ -134,9 +135,9 @@ function TarievenSheet({
     <Sheet open={open} onClose={onClose} title="Mijn tarieven" description="Eén keer instellen, geldt voor al je onderdelen.">
       <form onSubmit={opslaan} className="flex flex-col gap-4">
         {fout && (
-          <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm font-medium text-destructive">
+          <Alert variant="destructive"><AlertDescription>
             {fout}
-          </p>
+          </AlertDescription></Alert>
         )}
         <Field
           label={`Tarief per ${stap.enkelvoud}`}

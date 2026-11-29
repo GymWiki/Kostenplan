@@ -19,6 +19,8 @@
 
   --card: #ffffff;
   --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
 
   --border: #e2efe7;
   /* Invoerrand: apart van --border en minimaal 3:1 tegen kaart/achtergrond
@@ -58,6 +60,9 @@
 
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
+
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
 
   --color-border: var(--border);
   --color-input: var(--input);
@@ -112,6 +117,8 @@
 
   --card: #101f19;
   --card-foreground: #eaf3ee;
+  --popover: #101f19;
+  --popover-foreground: #eaf3ee;
 
   --border: #1d3226;
   --input: #6f8b7b;
@@ -151,6 +158,8 @@
 
   --card: hsl(0 0% 100%);
   --card-foreground: hsl(150 22% 10%);
+  --popover: hsl(0 0% 100%);
+  --popover-foreground: hsl(150 22% 10%);
 
   --border: hsl(120 10% 80%);
   --input: hsl(150 10% 52%);
@@ -188,6 +197,8 @@
 
   --card: hsl(150 12% 11%);
   --card-foreground: hsl(90 18% 94%);
+  --popover: hsl(150 12% 11%);
+  --popover-foreground: hsl(90 18% 94%);
 
   --border: hsl(150 8% 24%);
   --input: hsl(150 8% 48%);

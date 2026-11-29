@@ -20,6 +20,7 @@ import { BuilderListRow } from "./builder-list-row";
 import { regelSamenvatting } from "./regel-samenvatting";
 import { Bedragveld } from "./bedragveld";
 import { nieuwRegelId } from "./regel-id-utils";
+import { RadioGroup, RadioGroupItem } from "@/app/components/shadcn/radio-group";
 
 type BouwbaarType = "VAST" | "PER_EENHEID" | "PERCENTAGE" | "TOESLAG" | "KORTING" | "STAFFEL";
 
@@ -363,16 +364,16 @@ function RegelFormModal({
             </div>
             <div className="flex flex-col gap-2">
               <Label>Prijs per eenheid</Label>
-              <div className="flex gap-2 text-sm">
+              <RadioGroup value={prijsBron} onValueChange={(v) => setPrijsBron(v as never)} className="flex gap-4 text-sm">
                 <label className="flex items-center gap-1.5">
-                  <input type="radio" checked={prijsBron === "vast"} onChange={() => setPrijsBron("vast")} className="accent-primary" />
+                  <RadioGroupItem value="vast" />
                   Vast bedrag
                 </label>
                 <label className="flex items-center gap-1.5">
-                  <input type="radio" checked={prijsBron === "variabele"} onChange={() => setPrijsBron("variabele")} className="accent-primary" />
+                  <RadioGroupItem value="variabele" />
                   Prijs van een materiaalkeuze
                 </label>
-              </div>
+              </RadioGroup>
               {prijsBron === "vast" ? (
                 <Bedragveld label="" waarde={prijsPerEenheid} onChange={setPrijsPerEenheid} />
               ) : (
@@ -410,16 +411,16 @@ function RegelFormModal({
         {type === "KORTING" && (
           <div className="flex flex-col gap-2">
             <Label>Korting</Label>
-            <div className="flex gap-2 text-sm">
+            <RadioGroup value={kortingType} onValueChange={(v) => setKortingType(v as never)} className="flex gap-4 text-sm">
               <label className="flex items-center gap-1.5">
-                <input type="radio" checked={kortingType === "percentage"} onChange={() => setKortingType("percentage")} className="accent-primary" />
+                <RadioGroupItem value="percentage" />
                 Percentage
               </label>
               <label className="flex items-center gap-1.5">
-                <input type="radio" checked={kortingType === "bedrag"} onChange={() => setKortingType("bedrag")} className="accent-primary" />
+                <RadioGroupItem value="bedrag" />
                 Vast bedrag
               </label>
-            </div>
+            </RadioGroup>
             <div className="relative">
               <DecimalInput aria-label="Korting" value={kortingWaarde} onChange={(e) => setKortingWaarde(e.target.value)} className={kortingType === "percentage" ? "pr-8" : "pl-7"} />
               {kortingType === "percentage" ? (

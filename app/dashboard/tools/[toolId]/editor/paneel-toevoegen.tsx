@@ -11,6 +11,7 @@ import { STANDAARD_UREN } from "@/app/lib/werktempo";
 import { HOVENIER_PRESETS, presetNaarDraft, type HovenierPreset } from "@/app/lib/presets";
 import type { WerkzaamheidDraft } from "@/app/lib/werkzaamheid";
 import type { ArbeidStapEenheid } from "@/app/generated/prisma/client";
+import { Alert, AlertDescription } from "@/app/components/shadcn/alert";
 
 export type AndereRekentool = { id: string; naam: string; werkzaamheden: { id: string; naam: string }[] };
 
@@ -75,9 +76,9 @@ export function PaneelToevoegen({
         <p className="text-sm text-muted-foreground">Kies een startpunt. De prijzen zijn voorbeelden die je daarna zelf aanpast.</p>
       </div>
       {fout && (
-        <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm font-medium text-destructive">
+        <Alert variant="destructive"><AlertDescription>
           {fout}
-        </p>
+        </AlertDescription></Alert>
       )}
 
       <ul className="grid grid-cols-2 gap-2">

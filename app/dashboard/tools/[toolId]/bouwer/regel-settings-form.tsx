@@ -14,6 +14,7 @@ import { numeriekeVariabelen, type BeschikbareVariabele } from "./variabelen-uti
 import { VoorwaardeEditor, ontleedVoorwaarde, bouwVoorwaarde, legeConditie, type VoorwaardeGroep } from "./voorwaarde-editor";
 import { Bedragveld } from "./bedragveld";
 import { AdvancedSettings } from "./advanced-settings";
+import { RadioGroup, RadioGroupItem } from "@/app/components/shadcn/radio-group";
 
 type BouwbaarType = "VAST" | "PER_EENHEID" | "PERCENTAGE" | "TOESLAG" | "KORTING" | "STAFFEL";
 
@@ -215,16 +216,16 @@ export function RegelSettingsForm({
           </div>
           <div className="flex flex-col gap-2">
             <Label>Prijs per eenheid</Label>
-            <div className="flex gap-2 text-sm">
+            <RadioGroup value={state.prijsBron} onValueChange={(v) => commit({ prijsBron: v as never })} className="flex gap-4 text-sm">
               <label className="flex items-center gap-1.5">
-                <input type="radio" checked={state.prijsBron === "vast"} onChange={() => commit({ prijsBron: "vast" })} className="accent-primary" />
+                <RadioGroupItem value="vast" />
                 Vast bedrag
               </label>
               <label className="flex items-center gap-1.5">
-                <input type="radio" checked={state.prijsBron === "variabele"} onChange={() => commit({ prijsBron: "variabele" })} className="accent-primary" />
+                <RadioGroupItem value="variabele" />
                 Prijs van een materiaalkeuze
               </label>
-            </div>
+            </RadioGroup>
             {state.prijsBron === "vast" ? (
               <Bedragveld label="" waarde={state.prijsPerEenheid} onChange={(prijsPerEenheid) => commit({ prijsPerEenheid })} />
             ) : (
@@ -262,16 +263,16 @@ export function RegelSettingsForm({
       {state.type === "KORTING" && (
         <div className="flex flex-col gap-2">
           <Label>Korting</Label>
-          <div className="flex gap-2 text-sm">
+          <RadioGroup value={state.kortingType} onValueChange={(v) => commit({ kortingType: v as never })} className="flex gap-4 text-sm">
             <label className="flex items-center gap-1.5">
-              <input type="radio" checked={state.kortingType === "percentage"} onChange={() => commit({ kortingType: "percentage" })} className="accent-primary" />
+              <RadioGroupItem value="percentage" />
               Percentage
             </label>
             <label className="flex items-center gap-1.5">
-              <input type="radio" checked={state.kortingType === "bedrag"} onChange={() => commit({ kortingType: "bedrag" })} className="accent-primary" />
+              <RadioGroupItem value="bedrag" />
               Vast bedrag
             </label>
-          </div>
+          </RadioGroup>
           <div className="relative">
             <DecimalInput aria-label="Korting" value={state.kortingWaarde} onChange={(e) => commit({ kortingWaarde: e.target.value })} className={state.kortingType === "percentage" ? "pr-8" : "pl-7"} />
             {state.kortingType === "percentage" ? (

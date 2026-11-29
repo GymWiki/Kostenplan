@@ -10,6 +10,7 @@ import { HelpTip } from "@/app/components/ui/help-tip";
 import { cn } from "@/app/lib/cn";
 import { lettertypeOpties } from "@/app/lib/fonts";
 import type { Lettertype } from "@/app/generated/prisma/client";
+import { Checkbox } from "@/app/components/ui/checkbox";
 
 // Wat de branding-form nodig heeft om toe te passen — alleen de velden die
 // de gebruiker heeft aangevinkt worden meegegeven, de rest van het
@@ -257,11 +258,11 @@ function AutoBrandingPreview({
               <p className="text-sm text-foreground">{result.title}</p>
               {result.titleAlternative && (
                 <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                  <input
-                    type="checkbox"
+                  <Checkbox
+                    
                     checked={useAlternativeTitle}
                     onChange={(e) => setUseAlternativeTitle(e.target.checked)}
-                    className="h-3.5 w-3.5 rounded border-input accent-primary"
+                    className="h-3.5 w-3.5"
                   />
                   Gebruik in plaats daarvan: &ldquo;{result.titleAlternative}&rdquo;
                 </label>
@@ -327,12 +328,12 @@ function CheckField({
 }) {
   return (
     <label className={cn("flex items-start gap-2.5", disabled && "opacity-60")}>
-      <input
-        type="checkbox"
+      <Checkbox
+        
         checked={checked}
         disabled={disabled}
         onChange={(e) => onChange(e.target.checked)}
-        className="mt-1 h-4 w-4 shrink-0 rounded border-input accent-primary"
+        className="mt-1 h-4 w-4 shrink-0"
       />
       <span className="flex flex-col gap-1">
         <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">

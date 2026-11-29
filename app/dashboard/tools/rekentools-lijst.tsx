@@ -23,6 +23,7 @@ import {
 } from "@/app/lib/actions/rekentools";
 import { meervoud } from "@/app/lib/meervoud";
 import type { ToolStatistiek } from "@/app/lib/weergave/statistiek";
+import { TableHeader, TableBody, TableRow, TableHead, TableCell, Table } from "@/app/components/shadcn/table";
 
 export type RekentoolKaartData = {
   id: string;
@@ -387,27 +388,27 @@ function Statistiek({ stat, naam }: { stat: ToolStatistiek; naam: string }) {
       {stat.perWeergave.length > 1 && (
         <details className="relative z-10">
           <summary className="min-h-11 cursor-pointer py-2.5 font-semibold text-foreground">Per weergave</summary>
-          <table className="w-full text-left">
+          <Table className="w-full text-left">
             <caption className="sr-only">Bezoekers, toevoegingen en aanvragen per weergave van {naam}, laatste 30 dagen</caption>
-            <thead>
-              <tr className="text-muted-foreground">
-                <th scope="col" className="py-1 pr-2 font-medium">Weergave</th>
-                <th scope="col" className="py-1 pr-2 text-right font-medium">Bezoekers</th>
-                <th scope="col" className="py-1 pr-2 text-right font-medium">Toegevoegd</th>
-                <th scope="col" className="py-1 text-right font-medium">Aanvragen</th>
-              </tr>
-            </thead>
-            <tbody className="tabular-nums">
+            <TableHeader>
+              <TableRow className="text-muted-foreground">
+                <TableHead scope="col" className="py-1 pr-2 font-medium">Weergave</TableHead>
+                <TableHead scope="col" className="py-1 pr-2 text-right font-medium">Bezoekers</TableHead>
+                <TableHead scope="col" className="py-1 pr-2 text-right font-medium">Toegevoegd</TableHead>
+                <TableHead scope="col" className="py-1 text-right font-medium">Aanvragen</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody className="tabular-nums">
               {stat.perWeergave.map((w) => (
-                <tr key={w.sleutel} className="border-t border-border">
-                  <th scope="row" className="py-1 pr-2 font-normal">{w.label}</th>
-                  <td className="py-1 pr-2 text-right">{w.bezoekers}</td>
-                  <td className="py-1 pr-2 text-right">{w.toevoegingen}</td>
-                  <td className="py-1 text-right">{w.aanvragen}</td>
-                </tr>
+                <TableRow key={w.sleutel} className="border-t border-border">
+                  <TableHead scope="row" className="py-1 pr-2 font-normal">{w.label}</TableHead>
+                  <TableCell className="whitespace-normal py-1 pr-2 text-right">{w.bezoekers}</TableCell>
+                  <TableCell className="whitespace-normal py-1 pr-2 text-right">{w.toevoegingen}</TableCell>
+                  <TableCell className="whitespace-normal py-1 text-right">{w.aanvragen}</TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </details>
       )}
     </div>

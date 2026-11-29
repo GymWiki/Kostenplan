@@ -2,6 +2,7 @@
 
 import { Check } from "lucide-react";
 import { cn } from "@/app/lib/cn";
+import { RadioGroup, RadioGroupItem } from "@/app/components/shadcn/radio-group";
 
 export type SegmentedOption<T extends string> = {
   value: T;
@@ -11,7 +12,7 @@ export type SegmentedOption<T extends string> = {
 
 // Keuzeknoppen (radiogroep) met korte voorbeeldtekst — vervangt een dropdown
 // waar de hovenier alle opties in één oogopslag moet kunnen zien. Alleen
-// toetsenbord-pijltjes via de native radio-inputs.
+// toetsenbord-pijltjes via shadcn RadioGroup (Radix).
 export function Segmented<T extends string>({
   name,
   value,
@@ -28,7 +29,7 @@ export function Segmented<T extends string>({
   className?: string;
 }) {
   return (
-    <div role="radiogroup" className={cn("grid grid-cols-2 gap-2 lg:grid-cols-4", className)}>
+    <RadioGroup name={name} value={value ?? ""} onValueChange={(v) => onChange(v as T)} disabled={disabled} className={cn("grid grid-cols-2 gap-2 lg:grid-cols-4", className)}>
       {options.map((optie) => {
         const aan = optie.value === value;
         return (
@@ -40,25 +41,15 @@ export function Segmented<T extends string>({
               disabled && "cursor-not-allowed opacity-60"
             )}
           >
-            <input
-              type="radio"
-              name={name}
-              value={optie.value}
-              checked={aan}
-              disabled={disabled}
-              onChange={() => onChange(optie.value)}
-              className="sr-only"
-            />
+            <RadioGroupItem value={optie.value} className="sr-only" />
             <span className="flex items-start justify-between gap-2 text-sm font-semibold text-foreground">
               <span className="break-words">{optie.label}</span>
               {aan && <Check aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-primary" />}
             </span>
-            {optie.description && (
-              <span className="break-words text-xs leading-snug text-muted-foreground">{optie.description}</span>
-            )}
+            {optie.description && <span className="break-words text-xs leading-snug text-muted-foreground">{optie.description}</span>}
           </label>
         );
       })}
-    </div>
+    </RadioGroup>
   );
 }

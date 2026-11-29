@@ -27,6 +27,7 @@ import { HelpTip } from "@/app/components/ui/help-tip";
 import { formatCurrency, formatCurrencyRange } from "@/app/lib/format";
 import { unitLabel } from "@/app/lib/units";
 import type { MaterialCategory, MaterialOption } from "@/app/generated/prisma/client";
+import { Checkbox } from "@/app/components/ui/checkbox";
 
 // Gedeeld door het nieuw-materiaal-formulier en het bewerk-formulier: een
 // vaste prijs, of een bandbreedte (min/max) — zie PrijsType in het schema.
@@ -56,11 +57,11 @@ function MaterialPrijsVeld({
         <Label htmlFor={`${idPrefix}-prijs`}>Prijs</Label>
         <span className="flex items-center gap-1.5">
           <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <input
-              type="checkbox"
+            <Checkbox
+              
               checked={bandbreedte}
               onChange={(e) => setBandbreedte(e.target.checked)}
-              className="h-3.5 w-3.5 rounded border-input accent-primary"
+              className="h-3.5 w-3.5"
             />
             Bandbreedte
           </label>
@@ -179,7 +180,7 @@ function NewCategoryForm({ productId }: { productId: string }) {
         </Button>
       </div>
       <label className="flex items-center gap-2 text-sm text-muted-foreground">
-        <input type="checkbox" name="verplicht" className="h-4 w-4 rounded border-input accent-primary" />
+        <Checkbox name="verplicht" className="h-4 w-4" />
         Materiaalkeuze verplicht — de klant moet hier een keuze maken voordat een offerte kan
         worden aangevraagd.
       </label>
@@ -231,11 +232,11 @@ function CategoryCard({
                 </Button>
               </div>
               <label className="flex items-center gap-2 text-sm text-muted-foreground">
-                <input
-                  type="checkbox"
+                <Checkbox
+                  
                   name="verplicht"
                   defaultChecked={category.verplicht}
-                  className="h-4 w-4 rounded border-input accent-primary"
+                  className="h-4 w-4"
                 />
                 Materiaalkeuze verplicht
               </label>

@@ -12,6 +12,7 @@ import { FASE_LABEL } from "@/app/lib/lead-fase";
 import type { LeadWithNotes } from "./leads-view";
 import type { LeadStatus } from "@/app/generated/prisma/client";
 import { datumKortJaar } from "@/app/lib/datum";
+import { TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/app/components/shadcn/table";
 
 const dateFormatter = { format: datumKortJaar };
 
@@ -72,20 +73,20 @@ export function LeadsTable({
       <Card className="hidden overflow-hidden md:block">
         <div className="max-h-[70vh] overflow-auto">
           <table className="w-full text-sm">
-            <thead className="sticky top-0 z-10 bg-muted">
-              <tr className="border-b border-border text-left text-muted-foreground">
+            <TableHeader className="sticky top-0 z-10 bg-muted">
+              <TableRow className="border-b border-border text-left text-muted-foreground">
                 <SorteerbareKolom label="Naam" kolom="naam" sortering={sortering} onClick={wisselSortering} />
-                {showTool && <th className="px-4 py-3 font-medium">Rekentool</th>}
-                <th className="px-4 py-3 font-medium">Fase en volgende stap</th>
-                <th className="px-4 py-3 font-medium">Status</th>
-                <th className="px-4 py-3 font-medium">Offerte</th>
+                {showTool && <TableHead className="px-4 py-3 font-medium">Rekentool</TableHead>}
+                <TableHead className="px-4 py-3 font-medium">Fase en volgende stap</TableHead>
+                <TableHead className="px-4 py-3 font-medium">Status</TableHead>
+                <TableHead className="px-4 py-3 font-medium">Offerte</TableHead>
                 <SorteerbareKolom label="Pipeline waarde" kolom="waarde" sortering={sortering} onClick={wisselSortering} />
                 <SorteerbareKolom label="Aangemaakt" kolom="aangemaakt" sortering={sortering} onClick={wisselSortering} />
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
+              </TableRow>
+            </TableHeader>
+            <TableBody className="divide-y divide-border">
               {zichtbaar.map((lead) => (
-                <tr
+                <TableRow
                   key={lead.id}
                   role="button"
                   tabIndex={0}
@@ -98,20 +99,20 @@ export function LeadsTable({
                   }}
                   className="cursor-pointer transition-colors hover:bg-secondary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
                 >
-                  <td className="px-4 py-3">
+                  <TableCell className="whitespace-normal px-4 py-3">
                     <p className="font-medium text-foreground">{lead.naam}</p>
                     <p className="text-xs text-muted-foreground">{lead.email}</p>
                     <LocatieLabels snapshot={lead.snapshot} className="mt-1" />
-                  </td>
-                  {showTool && <td className="px-4 py-3 text-muted-foreground">{lead.toolNaamSnapshot}</td>}
-                  <td className="px-4 py-3">
+                  </TableCell>
+                  {showTool && <TableCell className="whitespace-normal px-4 py-3 text-muted-foreground">{lead.toolNaamSnapshot}</TableCell>}
+                  <TableCell className="whitespace-normal px-4 py-3">
                     <p className="font-medium text-foreground">{FASE_LABEL[lead.voortgang.fase]}{lead.voortgang.teLaatDagen ? <span className="ml-1.5 text-xs font-semibold text-destructive">{lead.voortgang.teLaatDagen} d te laat</span> : null}</p>
                     {lead.voortgang.actie && <p className="text-xs text-muted-foreground">{lead.voortgang.actie.label}</p>}
-                  </td>
-                  <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
+                  </TableCell>
+                  <TableCell className="whitespace-normal px-4 py-3" onClick={(e) => e.stopPropagation()}>
                     <StatusSelect leadId={lead.id} status={lead.status} className="h-9 w-auto min-w-40" onStatusChange={onUpdateStatus} />
-                  </td>
-                  <td className="px-4 py-3">
+                  </TableCell>
+                  <TableCell className="whitespace-normal px-4 py-3">
                     {lead.offerte ? (
                       <div className="flex items-center gap-1.5">
                         <OfferteStatusBadge offerte={lead.offerte} fase={lead.voortgang.fase} />
@@ -120,12 +121,12 @@ export function LeadsTable({
                     ) : (
                       <span className="text-muted-foreground">—</span>
                     )}
-                  </td>
-                  <td className="px-4 py-3 font-medium text-foreground tabular-nums">{formatCurrency(lead.totaalIndicatie)}</td>
-                  <td className="px-4 py-3 text-muted-foreground">{dateFormatter.format(lead.createdAt)}</td>
-                </tr>
+                  </TableCell>
+                  <TableCell className="whitespace-normal px-4 py-3 font-medium text-foreground tabular-nums">{formatCurrency(lead.totaalIndicatie)}</TableCell>
+                  <TableCell className="whitespace-normal px-4 py-3 text-muted-foreground">{dateFormatter.format(lead.createdAt)}</TableCell>
+                </TableRow>
               ))}
-            </tbody>
+            </TableBody>
           </table>
         </div>
       </Card>
@@ -195,7 +196,7 @@ function SorteerbareKolom({
   const actief = sortering.kolom === kolom;
   const Icon = actief ? (sortering.richting === "asc" ? ArrowUp : ArrowDown) : ArrowUpDown;
   return (
-    <th className="px-4 py-3 font-medium">
+    <TableHead className="px-4 py-3 font-medium">
       <button
         type="button"
         onClick={() => onClick(kolom)}
@@ -207,6 +208,6 @@ function SorteerbareKolom({
         {label}
         <Icon className={cn("h-3.5 w-3.5", !actief && "opacity-40")} />
       </button>
-    </th>
+    </TableHead>
   );
 }

@@ -41,6 +41,7 @@ import type {
   ProductSjabloon,
 } from "@/app/generated/prisma/client";
 import { formatGetalInvoer } from "@/app/lib/getal";
+import { Checkbox } from "@/app/components/ui/checkbox";
 
 type ProductMetRelaties = Product & {
   materiaalCategorieen: (MaterialCategory & { materialen: MaterialOption[] })[];
@@ -531,12 +532,12 @@ export function ProductForm({
                 error={state?.fieldErrors?.transportkostenOverride}
               />
               <label className="flex items-center gap-2 text-sm text-muted-foreground">
-                <input
-                  type="checkbox"
+                <Checkbox
+                  
                   name="transportMeeschalend"
                   checked={transportMeeschalend}
                   onChange={(e) => setTransportMeeschalend(e.target.checked)}
-                  className="h-4 w-4 rounded border-input accent-primary"
+                  className="h-4 w-4"
                 />
                 Schaalt mee met de hoeveelheid (in plaats van een vaste post per project)
               </label>
@@ -556,12 +557,12 @@ export function ProductForm({
                 error={state?.fieldErrors?.voorrijkostenOverride}
               />
               <label className="flex items-center gap-2 text-sm text-muted-foreground">
-                <input
-                  type="checkbox"
+                <Checkbox
+                  
                   name="voorrijMeeschalend"
                   checked={voorrijMeeschalend}
                   onChange={(e) => setVoorrijMeeschalend(e.target.checked)}
-                  className="h-4 w-4 rounded border-input accent-primary"
+                  className="h-4 w-4"
                 />
                 Schaalt mee met de hoeveelheid (in plaats van een vaste post per project)
               </label>

@@ -62,6 +62,7 @@ import type {
   Product,
   SubscriptionTier,
 } from "@/app/generated/prisma/client";
+import { Checkbox } from "@/app/components/ui/checkbox";
 
 export type ProductWithDetails = Product & {
   materiaalCategorieen: (MaterialCategory & { materialen: MaterialOption[] })[];
@@ -979,9 +980,9 @@ export function ProductCard({
                       key={extra.id}
                       className="flex items-start gap-2 rounded-md border border-border p-2.5 text-sm"
                     >
-                      <input
-                        type="checkbox"
-                        className="mt-0.5 h-4 w-4 rounded border-input accent-[var(--brand-primary)]"
+                      <Checkbox
+                        
+                        className="mt-0.5 h-4 w-4 data-[state=checked]:border-[var(--brand-primary)] data-[state=checked]:bg-[var(--brand-primary)]"
                         checked={(extraSelections[extra.id] ?? 0) > 0}
                         onChange={(e) => onExtraChange(extra.id, e.target.checked ? 1 : 0)}
                       />
@@ -1094,9 +1095,9 @@ function SjabloonEenvoudigVeld({
     return (
       <label className="col-span-2 flex items-center justify-between gap-3 text-sm">
         <span className="text-foreground">{veld.label}</span>
-        <input
-          type="checkbox"
-          className="h-5 w-5 rounded border-input accent-[var(--brand-primary)]"
+        <Checkbox
+          
+          className="h-5 w-5 data-[state=checked]:border-[var(--brand-primary)] data-[state=checked]:bg-[var(--brand-primary)]"
           checked={Boolean(waarde)}
           onChange={(e) => onChange(e.target.checked)}
         />
