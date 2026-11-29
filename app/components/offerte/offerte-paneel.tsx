@@ -12,7 +12,7 @@ import { BETAAL_PRESETS, termijnenKloppen, termijnenVoor } from "@/app/lib/offer
 import { BTW_TARIEVEN, REGEL_SOORT_LABEL, type RegelSoort } from "@/app/lib/offerte/btw-config";
 import { berekenTotalen, prijsPerEenheidWeergave } from "@/app/lib/offerte/bereken";
 import { REGEL_TYPE_LABEL, type OfferteInhoud, type OfferteRegel, type RegelType } from "@/app/lib/offerte/model";
-import { formatCents } from "@/app/lib/offerte/weergave";
+import { formatAantal, formatCents } from "@/app/lib/offerte/weergave";
 import * as w from "@/app/lib/offerte/wijzig";
 import type { StandaardRegelDto } from "@/app/lib/actions/offerte-v2";
 import type { Selectie } from "./offerte-document";
@@ -166,6 +166,10 @@ export function RegelPaneel({
             </Field>
           </div>
           <BedragVeld id="rg-prijs" label="Prijs per eenheid excl. btw" centen={r.prijsCenten} onChange={(c) => zet({ prijsCenten: c })} hint={toonIncl && !t.kor ? `Klant ziet ${formatCents(prijsPerEenheidWeergave(r, true, false))} incl. btw.` : undefined} />
+          <p className="-mt-2 text-sm text-muted-foreground" aria-live="polite">
+            Regeltotaal: {formatAantal(r.aantal)} {r.eenheid} × {formatCents(r.prijsCenten)}
+            {r.kortingPct ? ` − ${r.kortingPct}% korting` : ""} = {formatCents(Math.round(r.aantal * r.prijsCenten * (1 - (r.kortingPct ?? 0) / 100)))} excl. btw
+          </p>
           <div className="grid grid-cols-2 gap-3">
             <Field label="Btw" htmlFor="rg-btw" hint={t.kor ? "KOR: er wordt geen btw berekend." : undefined}>
               <Select id="rg-btw" value={String(r.btw)} disabled={t.kor} onChange={(e) => zet({ btw: Number(e.target.value) })}>
