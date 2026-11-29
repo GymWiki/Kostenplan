@@ -26,7 +26,7 @@ export default async function OnboardingKlaarPage({
   if (!tool) redirect("/onboarding/rekentool");
 
   const aantal = await prisma.product.count({ where: { toolId: tool.id } });
-  if (aantal === 0) redirect("/onboarding/onderdelen");
+  if (aantal === 0) redirect("/onboarding/werkzaamheden");
 
   // Alleen bekende preset-ids tonen — de querystring is gebruikersinvoer.
   const overIds = new Set((over ?? "").split(","));

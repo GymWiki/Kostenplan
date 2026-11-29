@@ -237,7 +237,7 @@ function DeelInhoud({ onSluit, offerteId, inhoud, modus = "offerte", onGaNaar, o
             {klaar && (
               <>
                 <p className="text-sm text-muted-foreground">
-                  Jij verstuurt de {ops?.woord ?? "offerte"} zelf, via je eigen mail, WhatsApp of het deelmenu. Controleer en pas het bericht hieronder aan; de link naar de online {ops?.woord ?? "offerte"} (met de PDF om te downloaden) staat erin.
+                  Kostenplan verstuurt zelf niets: jij stuurt de {ops?.woord ?? "offerte"} via je eigen mail, WhatsApp of het deelmenu. Controleer en pas het bericht hieronder aan; de link naar de online {ops?.woord ?? "offerte"} (met de PDF om te downloaden) staat erin.
                 </p>
                 <label className="flex flex-col gap-1.5 text-sm font-semibold text-foreground">
                   Onderwerp

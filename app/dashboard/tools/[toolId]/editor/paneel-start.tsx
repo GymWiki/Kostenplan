@@ -18,14 +18,16 @@ export function PaneelStart({
   onChecklistKlik,
 }: {
   werkzaamheden: StartWerkzaamheid[];
-  checklist: { id: string; label: string; klaar: boolean; paneel: string }[];
+  checklist: { id: string; label: string; klaar: boolean; paneel: string; optioneel?: boolean }[];
   onKies: (id: string) => void;
   onVerplaats: (id: string, richting: -1 | 1) => void;
   onZichtbaar: (id: string, aan: boolean) => void;
   onToevoegen: () => void;
   onChecklistKlik: (paneel: string) => void;
 }) {
-  const klaar = checklist.filter((c) => c.klaar).length;
+  // Optionele punten staan erbij als tip, maar tellen niet mee.
+  const verplicht = checklist.filter((c) => !c.optioneel);
+  const klaar = verplicht.filter((c) => c.klaar).length;
   return (
     <div className="flex flex-col gap-5">
       <div className="flex items-start gap-3 rounded-xl bg-accent p-4">
@@ -42,7 +44,7 @@ export function PaneelStart({
         <h2 id="checklist-titel" className="mb-2 flex items-baseline justify-between text-sm font-bold text-foreground">
           Voor je live gaat
           <span className="font-normal text-muted-foreground">
-            {klaar} van {checklist.length}
+            {klaar} van {verplicht.length}
           </span>
         </h2>
         <ul className="flex flex-col gap-1.5">
@@ -81,11 +83,15 @@ export function PaneelStart({
                   onClick={() => onKies(w.id)}
                   className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-2 text-left text-sm font-semibold text-foreground"
                 >
-                  <span className={cn("min-w-0 truncate", !w.actief && "text-muted-foreground")}>{w.naam || "Naamloos"}</span>
-                  {w.heeftVoorbeeld && (
-                    <span className="shrink-0 rounded-full border border-example bg-example/20 px-2 py-0.5 text-xs font-semibold">voorbeeld</span>
-                  )}
-                  {!w.actief && <span className="shrink-0 text-xs font-normal text-muted-foreground">Verborgen voor klanten</span>}
+                  <span className="flex min-w-0 flex-col items-start gap-0.5 py-1">
+                    <span className={cn("max-w-full truncate", !w.actief && "text-muted-foreground")}>{w.naam || "Naamloos"}</span>
+                    {(w.heeftVoorbeeld || !w.actief) && (
+                      <span className="flex flex-wrap items-center gap-1.5">
+                        {w.heeftVoorbeeld && <span className="rounded-full border border-example bg-example/20 px-2 py-0.5 text-xs font-semibold">voorbeeld</span>}
+                        {!w.actief && <span className="text-xs font-normal text-muted-foreground">Verborgen voor klanten</span>}
+                      </span>
+                    )}
+                  </span>
                 </button>
                 <Switch checked={w.actief} onChange={(e) => onZichtbaar(w.id, e.target.checked)} aria-label={`Zichtbaar voor klanten: ${w.naam}`} />
                 <button

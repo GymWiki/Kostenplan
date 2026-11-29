@@ -46,7 +46,7 @@ export function useAutosave<T>(
       }
       setStatus("klaar");
     } catch {
-      setFout("Er ging iets mis met de verbinding.");
+      setFout("Er ging iets mis met de verbinding, of je bent uitgelogd. Je wijzigingen staan nog op dit scherm.");
       setStatus("fout");
     } finally {
       bezig.current = false;

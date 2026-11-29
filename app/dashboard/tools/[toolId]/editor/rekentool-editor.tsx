@@ -381,10 +381,10 @@ export function RekentoolEditor(props: EditorProps) {
     { label: "Verwijderen", icon: Trash2, destructive: true, onSelect: () => setVerwijderTool(true) },
   ];
   const checklist = [
-    { id: "logo", label: "Logo ingesteld", klaar: Boolean(branding.logoUrl), paneel: "uiterlijk" },
     { id: "wz", label: "Minstens één onderdeel", klaar: producten.some((p) => p.actief), paneel: producten.length ? "start" : "toevoegen" },
     { id: "prijzen", label: "Geen voorbeeldprijzen meer", klaar: producten.length > 0 && Object.values(waarschuwingen).every((w) => w.soort !== "voorbeeld"), paneel: "start" },
     { id: "web", label: "Staat op je website", klaar: props.toolStatus === "GEPUBLICEERD", paneel: gast ? "account" : "website" },
+    { id: "logo", label: "Logo toevoegen (niet verplicht)", klaar: Boolean(branding.logoUrl), paneel: "uiterlijk", optioneel: true },
   ];
 
   // De tegel van een onderdeel (eigen tekst en maat voor de vanaf-prijs): alleen bij tegels en stappen en niet in de gast-flow.

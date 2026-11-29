@@ -24,6 +24,10 @@ export function OpslaanStatus({
         <Button type="button" size="sm" variant="outline" onClick={onOpnieuw}>
           Opnieuw proberen
         </Button>
+        {/* In een nieuw tabblad, zodat wat je net hebt aangepast niet verloren gaat. */}
+        <a href="/login" target="_blank" rel="noreferrer" className="text-sm font-medium underline">
+          Opnieuw inloggen
+        </a>
       </div>
     );
   }
@@ -31,7 +35,7 @@ export function OpslaanStatus({
     return (
       <span role="status" className="flex items-center gap-1.5 text-sm font-medium text-warning">
         <AlertTriangle className="h-4 w-4" aria-hidden="true" />
-        Nog niet opgeslagen: vul de rode velden in
+        Nog niet opgeslagen: vul eerst de ontbrekende velden in
       </span>
     );
   }

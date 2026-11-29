@@ -27,8 +27,8 @@ export default function OfferteNotFound() {
         <div>
           <p className="text-lg font-semibold text-foreground">Deze offerte bestaat niet (meer)</p>
           <p className="mt-1 max-w-sm text-sm text-muted-foreground">
-            De link klopt niet, of de offerte is ingetrokken. Neem contact op met de ondernemer
-            die &apos;m verstuurd heeft voor een geldige link.
+            De link klopt niet, de offerte is nog niet verstuurd of de offerte is ingetrokken. Neem
+            contact op met de ondernemer die &apos;m verstuurd heeft voor een geldige link.
           </p>
         </div>
       </div>

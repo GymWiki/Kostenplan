@@ -111,7 +111,7 @@ export async function applyOnboardingBrandingAction(formData: FormData) {
   }
 
   revalidatePath(`/dashboard/tools/${tool.id}`);
-  redirect("/onboarding/onderdelen");
+  redirect("/onboarding/werkzaamheden");
 }
 
 export type StartpakketFormState = { error?: string } | null;

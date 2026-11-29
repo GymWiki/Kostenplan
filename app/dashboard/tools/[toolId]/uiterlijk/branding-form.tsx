@@ -101,8 +101,8 @@ export function BrandingForm({
           {!magPersonaliserenUiterlijk && (
             <p className="flex items-center gap-2 rounded-md border border-border bg-secondary/40 px-3 py-2 text-xs text-muted-foreground">
               <Lock className="h-3.5 w-3.5 shrink-0" />
-              Kleuren en lettertype aanpassen kan vanaf het Plus-abonnement. Kies hierboven bij
-              &ldquo;Huidig abonnement&rdquo; alvast Plus of Pro om ze te ontgrendelen.
+              Kleuren en lettertype aanpassen kan vanaf het Plus-abonnement. Kies een pakket onder{" "}
+              <a href="/dashboard/abonnement" className="font-medium underline">Profiel &rsaquo; Abonnement</a> om ze te ontgrendelen.
             </p>
           )}
 

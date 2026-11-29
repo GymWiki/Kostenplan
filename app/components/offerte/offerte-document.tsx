@@ -50,6 +50,8 @@ export type OfferteDocumentProps = {
   // Publieke pagina: de klant vinkt optionele regels aan.
   optioneelKeuze?: { onToggle: (regelId: string) => void; uitgeschakeld?: boolean };
   akkoord?: AkkoordWeergave;
+  // Publieke pagina van een offerte waarop niet meer gereageerd kan worden (verlopen, afgewezen): geen leeg akkoordblok.
+  zonderAkkoordblok?: boolean;
   // Een nog niet verstuurde offerte (concept): de pdf draagt de markering "Concept" zodat hij niet voor een definitieve offerte wordt aangezien.
   concept?: boolean;
   // Ruimte voor een eigen blok onder het akkoordblok (niet gebruikt in de PDF).
@@ -73,7 +75,7 @@ function Wijzigbaar({ sel, bewerk, children, className = "", as: Tag = "div" }: 
   );
 }
 
-export function OfferteDocument({ inhoud, modus = "scherm", gekozenOptioneel = [], bewerk, optioneelKeuze, akkoord, concept = false, className = "" }: OfferteDocumentProps) {
+export function OfferteDocument({ inhoud, modus = "scherm", gekozenOptioneel = [], bewerk, optioneelKeuze, akkoord, zonderAkkoordblok = false, concept = false, className = "" }: OfferteDocumentProps) {
   const a = inhoud.afzender;
   // Een factuur is een offerte-inhoud met factuurgegevens; dezelfde pagina, tabel en totalen.
   const factuur = (inhoud as Partial<FactuurInhoud>).factuur;
@@ -365,9 +367,9 @@ export function OfferteDocument({ inhoud, modus = "scherm", gekozenOptioneel = [
             <div>{[a.contactFunctie, a.handelsnaam].filter(Boolean).join(", ")}</div>
           </div>
         </div>
-        {factuur ? null : <div className={`og-akkoord ${akkoord ? "og-getekend" : ""}`}>
+        {factuur || zonderAkkoordblok ? null : <div className={`og-akkoord ${akkoord ? "og-getekend" : ""}`}>
           <h3>Akkoord opdrachtgever</h3>
-          <p className="og-klein">Ik ga akkoord met deze offerte{eindTotaal > 0 ? ` van ${formatCents(eindTotaal)}` : ""} en de algemene voorwaarden.</p>
+          <p className="og-klein">Ik ga akkoord met deze offerte{eindTotaal > 0 ? ` van ${formatCents(eindTotaal)}${geenBtw ? "" : toonIncl ? " incl. btw" : " excl. btw"}` : ""} en de algemene voorwaarden.</p>
           <div className="velden">
             <div className="veld">
               Naam

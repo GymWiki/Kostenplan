@@ -134,12 +134,15 @@ export function MobieleEditor({
         <span aria-live="polite" className="min-w-0 truncate text-xs text-muted-foreground">
           {statusNode}
         </span>
+        <Button type="button" size="sm" className="shrink-0" onClick={() => setPaneel(gast ? "account" : "website")}>
+          <Globe aria-hidden="true" />
+          {gast ? "Account maken" : "Zet op mijn website"}
+        </Button>
         <DropdownMenu
           ariaLabel="Meer acties voor deze rekentool"
           items={[
             { label: "Volgorde wijzigen", icon: ArrowDownUp, disabled: producten.length < 2, onSelect: () => setVolgordeOpen(true) },
-            { label: gast ? "Account maken" : "Op website zetten", icon: Globe, onSelect: () => setPaneel(gast ? "account" : "website") },
-            ...menu,
+                        ...menu,
           ]}
           className="h-11 w-11"
         />

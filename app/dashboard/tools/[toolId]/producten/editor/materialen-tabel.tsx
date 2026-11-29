@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 import { Input } from "@/app/components/shadcn/input";
 import { UnitInput } from "@/app/components/ui/unit-input";
 import { cn } from "@/app/lib/cn";
@@ -102,7 +103,11 @@ export function MaterialenTabel({
                 <div className="pt-5 sm:order-last sm:pt-0">
                   <button
                     type="button"
-                    onClick={() => onChange(rijen.filter((x) => x.sleutel !== r.sleutel))}
+                    onClick={() => {
+                      const vorige = rijen;
+                      onChange(rijen.filter((x) => x.sleutel !== r.sleutel));
+                      toast(`${r.naam.trim() || `Materiaal ${index + 1}`} verwijderd`, { action: { label: "Ongedaan maken", onClick: () => onChange(vorige) } });
+                    }}
                     disabled={rijen.length <= 1}
                     aria-label={`${r.naam.trim() || `Materiaal ${index + 1}`} verwijderen`}
                     title={rijen.length <= 1 ? "Houd minstens één materiaal" : "Verwijderen"}
