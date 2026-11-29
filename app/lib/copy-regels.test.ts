@@ -28,7 +28,7 @@ function uiTeksten(bestand: string): { regel: number; tekst: string }[] {
     if (tekst) {
       const raw = n.getText();
       const intern =
-        /werkzaamheid:|\/#werkzaamheden/.test(raw) ||
+        /werkzaamheid:|\/#werkzaamheden|\/onboarding\/werkzaamheden/.test(raw) ||
         (ts.isJsxAttribute(n.parent) && ["id", "href"].includes(n.parent.name.getText())) ||
         ts.isLiteralTypeNode(n.parent) ||
         (ts.isPropertyAssignment(n.parent) && n.parent.name === n);

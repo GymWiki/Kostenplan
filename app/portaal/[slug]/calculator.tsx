@@ -511,11 +511,11 @@ export function Calculator({
           )}
           <div className="min-w-0 flex-1">
             {titel ? (
-              <h1 className="truncate text-xl font-semibold text-[var(--brand-primary-foreground)]">{titel}</h1>
+              <h1 className="line-clamp-2 break-words text-xl font-semibold text-[var(--brand-primary-foreground)]">{titel}</h1>
             ) : (
               <>
                 <p className="text-sm font-medium text-[var(--brand-primary-foreground)]">Rekentool van</p>
-                <h1 className="truncate text-xl font-semibold text-[var(--brand-primary-foreground)]">{bedrijfsnaam}</h1>
+                <h1 className="line-clamp-2 break-words text-xl font-semibold text-[var(--brand-primary-foreground)]">{bedrijfsnaam}</h1>
               </>
             )}
           </div>
@@ -1376,10 +1376,10 @@ function Summary({
   }
   // Afstandstoeslag en minimumtarief zijn nooit verborgen: de klant moet zien waar ze in de prijs zitten.
   if (typeof breakdown.afstandskosten !== "number" || breakdown.afstandskosten > 0) {
-    rows.push({ label: afstandskosten != null ? `Voorrijkosten extra afstand (${String(afstandskosten).replace(".", ",")} km)` : "Voorrijkosten extra afstand", value: breakdown.afstandskosten });
+    rows.push({ label: afstandskosten != null ? `Extra voorrijkosten voor de afstand (${String(afstandskosten).replace(".", ",")} km)` : "Extra voorrijkosten voor de afstand", value: breakdown.afstandskosten });
   }
   if (typeof breakdown.aanvulling !== "number" || breakdown.aanvulling > 0) {
-    rows.push({ label: "Aanvulling tot minimumtarief", value: breakdown.aanvulling });
+    rows.push({ label: "Aanvulling tot het minimumbedrag van het bedrijf", value: breakdown.aanvulling });
   }
 
   // Als een kostenpost wél meetelt in het totaal maar zijn eigen regel

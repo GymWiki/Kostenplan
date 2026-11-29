@@ -173,6 +173,11 @@ export function valideerFormaat(g: Partial<OfferteGegevensWaarden>): Record<stri
   if (g.btwId?.trim() && !isGeldigBtwId(g.btwId)) f.btwId = "Een btw-id heeft het formaat NL123456789B01.";
   if (g.iban?.trim() && !isGeldigIban(g.iban)) f.iban = "Dit IBAN klopt niet. Controleer het nummer.";
   if (g.email?.trim() && !isGeldigEmail(g.email)) f.email = "Vul een geldig e-mailadres in.";
+  if (g.telefoon?.trim()) {
+    const cijfers = g.telefoon.replace(/\D/g, "").length;
+    if (!/^[\d\s+()\-.]+$/.test(g.telefoon.trim()) || cijfers < 8 || cijfers > 15) f.telefoon = "Vul een telefoonnummer in, bijvoorbeeld 06 12345678.";
+  }
+  if (g.website?.trim() && !/^(https?:\/\/)?[^\s/.]+(\.[^\s/.]+)+(\/\S*)?$/i.test(g.website.trim())) f.website = "Vul een website in zoals www.jouwbedrijf.nl.";
   if (g.postcode?.trim() && !isGeldigPostcode(g.postcode)) f.postcode = "Een postcode ziet er zo uit: 1234 AB.";
   if (g.geldigheidDagen != null && (!Number.isInteger(g.geldigheidDagen) || g.geldigheidDagen < 1 || g.geldigheidDagen > 365)) f.geldigheidDagen = "Kies tussen 1 en 365 dagen.";
   if (g.factuurBetaaltermijnDagen != null && (!Number.isInteger(g.factuurBetaaltermijnDagen) || g.factuurBetaaltermijnDagen < 0 || g.factuurBetaaltermijnDagen > 120)) f.factuurBetaaltermijnDagen = "Kies tussen 0 en 120 dagen.";

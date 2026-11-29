@@ -80,3 +80,11 @@ describe("tuinplan", () => {
     expect(tuinplanSleutel("abc")).toBe("kp:tuinplan:abc");
   });
 });
+
+describe("actieveProducten met meerdere open onderdelen (tegels met 1–2 onderdelen staan direct open)", () => {
+  it("telt alle open onderdelen mee, ook als ze niet zijn toegevoegd", () => {
+    const ps = [{ id: "a" }, { id: "b" }, { id: "c" }];
+    expect(actieveProducten(ps, "tegels", { toegevoegd: [] }, ["a", "b"]).map((p) => p.id)).toEqual(["a", "b"]);
+    expect(actieveProducten(ps, "tegels", { toegevoegd: ["c"] }, "a").map((p) => p.id)).toEqual(["a", "c"]);
+  });
+});
