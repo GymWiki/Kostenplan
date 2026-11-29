@@ -85,13 +85,14 @@ export function Bewerkbaar({
         if (doelEl.closest("[data-bewerkbaar]") !== e.currentTarget) return;
         e.preventDefault();
         e.stopPropagation();
-        haak.onSelecteer(doel);
+        // Opnieuw klikken op het geselecteerde onderdeel deselecteert het.
+        haak.onSelecteer(gekozen && doel.startsWith("werkzaamheid:") ? "start" : doel);
       }}
       onKeyDown={(e) => {
         if (e.target !== e.currentTarget) return;
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
-          haak.onSelecteer(doel);
+          haak.onSelecteer(gekozen && doel.startsWith("werkzaamheid:") ? "start" : doel);
         }
       }}
       className={cn(
