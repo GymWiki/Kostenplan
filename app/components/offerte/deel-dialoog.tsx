@@ -175,7 +175,10 @@ function DeelInhoud({ onSluit, offerteId, inhoud, modus = "offerte", onGaNaar, o
     </li>
   );
 
-  const knop = "inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-md border border-border bg-transparent px-4 text-sm font-medium text-foreground hover:bg-secondary";
+  const knopBasis = "inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-md border px-4 text-sm font-medium";
+  const knop = `${knopBasis} border-border bg-transparent text-foreground hover:bg-secondary`;
+  // Hoofdknop: eigen kleuren (geen basiskleuren erbij, anders wint bg-transparent en is de witte tekst onzichtbaar).
+  const knopHoofd = `${knopBasis} border-transparent bg-primary text-primary-foreground hover:bg-primary-hover`;
 
   return (
     <Overlay open onClose={onSluit} ariaLabelledBy="ctl-titel" className="flex items-end justify-center p-0 sm:items-center sm:p-4">
@@ -256,7 +259,7 @@ function DeelInhoud({ onSluit, offerteId, inhoud, modus = "offerte", onGaNaar, o
                       <Share2 className="h-4 w-4" aria-hidden="true" /> Delen (met PDF)
                     </Button>
                   )}
-                  <a href={mailHref} onClick={() => setGebruikt("mail")} className={mobiel && kanShare ? knop : `${knop} border-transparent bg-primary text-primary-foreground hover:bg-primary-hover`}>
+                  <a href={mailHref} onClick={() => setGebruikt("mail")} className={mobiel && kanShare ? knop : knopHoofd}>
                     <Mail className="h-4 w-4" aria-hidden="true" /> Mail openen
                   </a>
                   <a href={waHref} target="_blank" rel="noreferrer" onClick={() => setGebruikt("whatsapp")} className={knop}>

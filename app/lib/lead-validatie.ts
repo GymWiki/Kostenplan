@@ -29,6 +29,16 @@ function isGetal(x: unknown): x is number {
   return typeof x === "number" && Number.isFinite(x);
 }
 
+// Een telefoonnummer: cijfers met eventueel + ( ) - . en spaties; 8 tot 15 cijfers. Leeg mag (optioneel).
+export function isGeldigTelefoon(tel: string): boolean {
+  const t = tel.trim();
+  if (t === "") return true;
+  const cijfers = t.replace(/\D/g, "").length;
+  return /^[\d\s+()\-.]+$/.test(t) && cijfers >= 8 && cijfers <= 15;
+}
+
+export const TELEFOON_FOUT = "Vul een telefoonnummer in, bijvoorbeeld 06 12345678, of laat dit leeg.";
+
 export function valideerLead(invoer: LeadInvoerRuw): { ok: true; lead: SchoneLead } | { ok: false; fieldErrors: Record<string, string> } {
   const fieldErrors: Record<string, string> = {};
   const naam = typeof invoer.naam === "string" ? invoer.naam.trim() : "";
@@ -36,7 +46,7 @@ export function valideerLead(invoer: LeadInvoerRuw): { ok: true; lead: SchoneLea
   const email = typeof invoer.email === "string" ? invoer.email.trim() : "";
   if (!EMAIL.test(email) || email.length > 254) fieldErrors.email = "Vul een geldig e-mailadres in";
   const tel = invoer.telefoonnummer == null ? "" : typeof invoer.telefoonnummer === "string" ? invoer.telefoonnummer.trim() : null;
-  if (tel === null || tel.length > 30) fieldErrors.telefoonnummer = "Ongeldig telefoonnummer";
+  if (tel === null || tel.length > 30 || !isGeldigTelefoon(tel)) fieldErrors.telefoonnummer = TELEFOON_FOUT;
   if (typeof invoer.toolId !== "string" || invoer.toolId.length < 1 || invoer.toolId.length > 64) fieldErrors.toolId = "Ongeldige rekentool";
   if (typeof invoer.sleutel !== "string" || !SLEUTEL_PATROON.test(invoer.sleutel)) fieldErrors.sleutel = "Ongeldige aanvraag";
 

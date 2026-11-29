@@ -18,7 +18,8 @@ export function OpslaanStatus({
 }) {
   if (status === "fout") {
     return (
-      <div role="alert" className="flex flex-wrap items-center gap-2 rounded-lg border border-destructive bg-destructive/10 px-3 py-2 text-sm text-foreground">
+      // Vast bovenaan beeld: in de smalle werkbalk werd de melding afgekapt en lag de inloglink onder het voorbeeld.
+      <div role="alert" className="fixed left-1/2 top-4 z-[60] flex w-[min(32rem,calc(100vw-2rem))] -translate-x-1/2 flex-wrap items-center gap-2 rounded-lg border border-destructive bg-card px-3 py-2 text-sm text-foreground shadow-lg">
         <AlertTriangle className="h-4 w-4 shrink-0 text-destructive" aria-hidden="true" />
         <span className="min-w-0 flex-1 font-medium">Opslaan is niet gelukt. {fout}</span>
         <Button type="button" size="sm" variant="outline" onClick={onOpnieuw}>
