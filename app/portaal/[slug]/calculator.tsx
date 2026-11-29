@@ -607,7 +607,7 @@ export function Calculator({
                     vanaf={vanaf}
                     prijsVerborgen={prijsVerborgen}
                     openId={openId}
-                    enkel={inEditor && products.length > 2}
+                    enkel={bewerken && products.length > 2}
                     onOpen={openOnderdeel}
                     onToevoegen={voegToe}
                     onVerwijder={haalWeg}
