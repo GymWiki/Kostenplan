@@ -1,6 +1,7 @@
 "use client";
 
 import { AlertTriangle } from "lucide-react";
+import { useOpener } from "@/app/components/ui/use-opener";
 import { Button } from "@/app/components/shadcn/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/app/components/shadcn/dialog";
 
@@ -27,9 +28,17 @@ export function ConfirmDialog({
   cancelLabel?: string;
   variant?: "destructive" | "primary";
 }) {
+  const opener = useOpener(open);
   return (
     <Dialog open={open} onOpenChange={(aan) => !aan && onClose()}>
-      <DialogContent showCloseButton={false} className="sm:max-w-sm">
+      <DialogContent
+        showCloseButton={false}
+        className="sm:max-w-sm"
+        onCloseAutoFocus={(e) => {
+          e.preventDefault();
+          opener.current?.focus();
+        }}
+      >
         <DialogHeader>
           <span
             className={

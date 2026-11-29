@@ -74,8 +74,9 @@ export function TegelsWeergave(p: TegelsProps) {
   function tegelTekst(product: ProductWithDetails): { tekst: string; toegevoegd: boolean } {
     if (p.enkel) {
       const gekozen = p.openId === product.id;
-      if (gekozen) return { tekst: p.prijsVerborgen || !onderdeelIsGeldig(p.resultaatLive, product.id) ? "" : formatCenten(onderdeelInclCenten(p.resultaatLive, product.id)), toegevoegd: true };
       const eigen = p.wc.onderdelen[product.id]?.tegelTekst;
+      // De geselecteerde kaart toont zijn eigen tegeltekst als de hovenier die heeft ingesteld, anders zijn prijs.
+      if (gekozen) return { tekst: eigen || (p.prijsVerborgen || !onderdeelIsGeldig(p.resultaatLive, product.id) ? "" : formatCenten(onderdeelInclCenten(p.resultaatLive, product.id))), toegevoegd: true };
       if (eigen) return { tekst: eigen, toegevoegd: false };
       const v = p.vanaf[product.id];
       return { tekst: v == null || p.prijsVerborgen ? "" : `vanaf ${formatCenten(v)}`, toegevoegd: false };
