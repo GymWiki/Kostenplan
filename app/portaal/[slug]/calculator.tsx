@@ -1,5 +1,6 @@
 "use client";
 
+import { onderdeelIsGeldig } from "@/app/lib/weergave/bedragen";
 import { renderTemplate } from "@/app/lib/sjabloon/render";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { parseGetal as leesGetal } from "@/app/lib/getal";
@@ -420,7 +421,7 @@ export function Calculator({
       kaal
       kaartenAltijd
       prijsVerborgen={verborgen}
-      eigenPrijs={(onderdeelPerId.get(product.id)?.subtotaalExclCenten ?? 0) / 100}
+      eigenPrijs={onderdeelIsGeldig(resultaatLive, product.id) ? (onderdeelPerId.get(product.id)?.subtotaalExclCenten ?? 0) / 100 : 0}
       qty={onderdeelPerId.get(product.id)?.hoeveelheid ?? 0}
       onQtyChange={(qty) => zetHoeveelheid(product.id, qty)}
       sjabloonInvoer={productSjabloonInvoer[product.id] ?? {}}
@@ -573,7 +574,7 @@ export function Calculator({
                         key={product.id}
                         product={product}
                         prijsVerborgen={prijsVerborgen}
-                        eigenPrijs={(onderdeelPerId.get(product.id)?.subtotaalExclCenten ?? 0) / 100}
+                        eigenPrijs={onderdeelIsGeldig(resultaatLive, product.id) ? (onderdeelPerId.get(product.id)?.subtotaalExclCenten ?? 0) / 100 : 0}
                         qty={onderdeelPerId.get(product.id)?.hoeveelheid ?? 0}
                         onQtyChange={(qty) => zetHoeveelheid(product.id, qty)}
                         sjabloonInvoer={productSjabloonInvoer[product.id] ?? {}}
@@ -1084,6 +1085,8 @@ function SjabloonEenvoudigVeld({
             onChange={onChange}
             placeholder="0"
             className="w-full text-right"
+            // Een lengte of breedte van meer dan 10 km is een typefout.
+            max={/^(m|meter)$/i.test(veld.eenheid ?? "") ? 10_000 : undefined}
           />
           {veld.eenheid && <span className="shrink-0 text-xs text-muted-foreground">{veld.eenheid}</span>}
         </div>
@@ -1321,6 +1324,34 @@ function Summary({
   const [leadNaam, setLeadNaam] = useState("");
   const [leadEmail, setLeadEmail] = useState("");
   const [leadTelefoon, setLeadTelefoon] = useState("");
+  // Gegevens blijven bewaard bij herladen (alleen in deze browser en dit bezoek); na een gelukte aanvraag worden ze gewist.
+  const contactSleutel = `aanvraag-contact:${toolId}`;
+  useEffect(() => {
+    if (testmodus) return;
+    try {
+      const b = JSON.parse(sessionStorage.getItem(contactSleutel) ?? "null");
+      if (b && typeof b === "object") {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- eenmalig herstellen na hydratie
+        setLeadNaam(String(b.naam ?? ""));
+        setLeadEmail(String(b.email ?? ""));
+        setLeadTelefoon(String(b.telefoon ?? ""));
+      }
+    } catch {}
+  }, [contactSleutel, testmodus]);
+  useEffect(() => {
+    if (testmodus) return;
+    try {
+      if (state?.success) sessionStorage.removeItem(contactSleutel);
+      else if (leadNaam || leadEmail || leadTelefoon) sessionStorage.setItem(contactSleutel, JSON.stringify({ naam: leadNaam, email: leadEmail, telefoon: leadTelefoon }));
+    } catch {}
+  }, [contactSleutel, testmodus, leadNaam, leadEmail, leadTelefoon, state?.success]);
+  // Een foutmelding bij een veld verdwijnt zodra je dat veld aanpast.
+  const [aangepast, setAangepast] = useState<{ naam?: boolean; email?: boolean }>({});
+  const [vorigeStaat, setVorigeStaat] = useState(state);
+  if (state !== vorigeStaat) {
+    setVorigeStaat(state);
+    setAangepast({});
+  }
   const gelukt = Boolean(state?.success);
   useEffect(() => {
     if (gelukt) onVerstuurd();
@@ -1421,7 +1452,7 @@ function Summary({
                   voorgrondkleur als de header) i.p.v. de vaste accentkleur,
                   met een duidelijk groter cijfer dan de rest van het
                   overzicht. */}
-              {!prijsVerborgen && (
+              {!prijsVerborgen && !heeftOntbrekendeVerplichteMaterialen && (
               <div
                 className="flex flex-col gap-1 rounded-lg px-4 py-4"
                 style={{ backgroundColor: "var(--brand-primary)" }}
@@ -1442,10 +1473,16 @@ function Summary({
               </div>
               )}
               {minimumTekst && <LocatieBericht soort={aanvraagGeblokkeerd ? "blokkade" : "info"} tekst={minimumTekst} contact={aanvraagGeblokkeerd ? contact : undefined} />}
+              {!prijsVerborgen && heeftOntbrekendeVerplichteMaterialen && (
+                <div className="flex flex-col gap-1 rounded-lg border border-border px-4 py-4">
+                  <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Totaal (incl. btw)</span>
+                  <span className="text-base font-semibold text-foreground">Nog niet compleet</span>
+                </div>
+              )}
               {heeftOntbrekendeVerplichteMaterialen && (
                 <p className="rounded-md bg-warning/10 px-3 py-2 text-xs text-warning">
-                  Kies bij elke onderdeel een verplicht materiaal om een volledige prijsindicatie te
-                  zien{magOfferteAanvragen ? " en een offerte te kunnen aanvragen" : ""}.
+                  Kies bij elk onderdeel een materiaal om je prijsindicatie te zien
+                  {magOfferteAanvragen ? " en een offerte te kunnen aanvragen" : ""}.
                 </p>
               )}
 
@@ -1473,11 +1510,11 @@ function Summary({
                       id="lead-naam"
                       name="naam"
                       value={leadNaam}
-                      onChange={(e) => setLeadNaam(e.target.value)}
+                      onChange={(e) => { setLeadNaam(e.target.value); setAangepast((a) => ({ ...a, naam: true })); }}
                       required
                       autoFocus
                     />
-                    {state?.fieldErrors?.naam && (
+                    {state?.fieldErrors?.naam && !aangepast.naam && (
                       <p className="text-xs text-destructive">{state.fieldErrors.naam}</p>
                     )}
                   </div>
@@ -1488,10 +1525,10 @@ function Summary({
                       name="email"
                       type="email"
                       value={leadEmail}
-                      onChange={(e) => setLeadEmail(e.target.value)}
+                      onChange={(e) => { setLeadEmail(e.target.value); setAangepast((a) => ({ ...a, email: true })); }}
                       required
                     />
-                    {state?.fieldErrors?.email && (
+                    {state?.fieldErrors?.email && !aangepast.email && (
                       <p className="text-xs text-destructive">{state.fieldErrors.email}</p>
                     )}
                   </div>
@@ -1602,10 +1639,12 @@ function parseDecimal(raw: string) {
 function DecimalField({
   value,
   onChange,
+  max = MAX_HOEVEELHEID,
   ...props
 }: {
   value: number;
   onChange: (value: number) => void;
+  max?: number;
 } & Omit<React.ComponentProps<typeof DecimalInput>, "value" | "onChange">) {
   const [text, setText] = useState(value === 0 ? "" : String(value));
   const [prevValue, setPrevValue] = useState(value);
@@ -1631,7 +1670,7 @@ function DecimalField({
       onChange(0);
       return;
     }
-    const r = leesGetal(raw, { soort: "aantal", negatief: false, max: MAX_HOEVEELHEID });
+    const r = leesGetal(raw, { soort: "aantal", negatief: false, max });
     if (r.ok) {
       setFout(null);
       onChange(r.waarde);

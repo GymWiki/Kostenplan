@@ -35,7 +35,7 @@ export function AdresZoeker({
   const [lijst, setLijst] = useState<PdokAdres[]>([]);
   const [open, setOpen] = useState(false);
   const [bezig, setBezig] = useState(false);
-  const [status, setStatus] = useState<"idle" | "gevonden" | "onbekend" | "storing">("idle");
+  const [status, setStatus] = useState<"idle" | "gevonden" | "onbekend" | "storing" | "onleesbaar">("idle");
   const [actief, setActief] = useState(-1);
   const teller = useRef(0);
   const lijstId = useId();
@@ -73,7 +73,7 @@ export function AdresZoeker({
           kies.current({ soort: "onbekend", ruw });
         }
       } else {
-        setStatus(suggesties.ok ? "idle" : "storing");
+        setStatus(!suggesties.ok ? "storing" : suggesties.waarde.length === 0 && !ruw ? "onleesbaar" : "idle");
         kies.current({ soort: "leeg" });
       }
     }, 280);
@@ -128,6 +128,11 @@ export function AdresZoeker({
       <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true">
         {bezig ? <Loader2 className="h-4 w-4 animate-spin" /> : status === "gevonden" ? <Check className="h-4 w-4 text-primary" /> : status === "storing" ? <TriangleAlert className="h-4 w-4 text-warning" /> : null}
       </span>
+      {status === "onleesbaar" && !bezig && (
+        <p role="status" className="mt-1 text-sm text-muted-foreground">
+          Vul je postcode en huisnummer in, bijvoorbeeld 8011 AB 12.
+        </p>
+      )}
       {open && lijst.length > 0 && (
         <ul id={lijstId} role="listbox" aria-label="Adressen" className="absolute left-0 right-0 top-full z-30 mt-1 max-h-64 overflow-auto rounded-lg border border-border bg-card shadow-lg">
           {lijst.map((a, i) => (

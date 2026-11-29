@@ -38,6 +38,7 @@ export function OffertePubliek({ token, inhoud, status, versie, laatsteVersie, n
     try {
       const bewaard = JSON.parse(sessionStorage.getItem(opslagSleutel) ?? "null");
       const geldig = new Set(inhoud.secties.flatMap((s) => s.regels.filter((r) => r.type === "optioneel").map((r) => r.id)));
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- eenmalig herstellen na hydratie
       if (Array.isArray(bewaard)) setGekozen(bewaard.filter((id): id is string => typeof id === "string" && geldig.has(id)));
     } catch {}
     // eslint-disable-next-line react-hooks/exhaustive-deps -- alleen bij openen
