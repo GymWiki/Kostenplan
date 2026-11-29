@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, Download, FileText, Loader2, X } from "lucide-react";
@@ -31,6 +31,17 @@ export function OffertePubliek({ token, inhoud, status, versie, laatsteVersie, n
   const router = useRouter();
   const mobiel = useIsMobiel();
   const [gekozen, setGekozen] = useState<string[]>(akkoord?.gekozenRegelIds ?? []);
+  // De keuze van optionele regels blijft bewaard bij herladen (alleen in deze browser, per offerte en versie).
+  const opslagSleutel = `offerte-keuze:${token}:${versie}`;
+  useEffect(() => {
+    if (akkoord) return;
+    try {
+      const bewaard = JSON.parse(sessionStorage.getItem(opslagSleutel) ?? "null");
+      const geldig = new Set(inhoud.secties.flatMap((s) => s.regels.filter((r) => r.type === "optioneel").map((r) => r.id)));
+      if (Array.isArray(bewaard)) setGekozen(bewaard.filter((id): id is string => typeof id === "string" && geldig.has(id)));
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- alleen bij openen
+  }, []);
   const [dialoog, setDialoog] = useState<null | "akkoord" | "vraag" | "afwijzen">(null);
   const [, start] = useTransition();
   const a = inhoud.afzender;
@@ -38,7 +49,12 @@ export function OffertePubliek({ token, inhoud, status, versie, laatsteVersie, n
   const t = berekenTotalen(inhoud, gekozen);
   const eind = t.toonIncl || t.kor ? t.totaalIncl : t.totaalExcl;
   const kanReageren = (status === "VERSTUURD" || status === "BEKEKEN") && !nieuwer;
-  const toggle = (id: string) => setGekozen((g) => (g.includes(id) ? g.filter((x) => x !== id) : [...g, id]));
+  const toggle = (id: string) =>
+    setGekozen((g) => {
+      const nieuw = g.includes(id) ? g.filter((x) => x !== id) : [...g, id];
+      try { sessionStorage.setItem(opslagSleutel, JSON.stringify(nieuw)); } catch {}
+      return nieuw;
+    });
   const heeftOptioneel = inhoud.secties.some((s) => s.regels.some((r) => r.type === "optioneel"));
   const pdfLink = `/o/${token}/pdf?v=${versie}`;
 
@@ -150,7 +166,7 @@ export function OffertePubliek({ token, inhoud, status, versie, laatsteVersie, n
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_17rem]">
             <div className="overflow-x-auto rounded-lg bg-neutral-200 p-4">
               <VelSchaal marge={32}>
-                <OfferteDocument inhoud={inhoud} gekozenOptioneel={gekozen} optioneelKeuze={kanReageren ? { onToggle: toggle } : undefined} akkoord={akkoord ? { naam: akkoord.naam, tijdstip: new Date(akkoord.tijdstip) } : undefined} />
+                <OfferteDocument inhoud={inhoud} gekozenOptioneel={gekozen} optioneelKeuze={kanReageren ? { onToggle: toggle } : undefined} akkoord={akkoord ? { naam: akkoord.naam, tijdstip: new Date(akkoord.tijdstip) } : undefined} zonderAkkoordblok={!kanReageren && !akkoord} />
               </VelSchaal>
             </div>
             <aside className="flex h-fit flex-col gap-4 lg:sticky lg:top-4">
@@ -293,6 +309,7 @@ function MobieleWeergave({ inhoud, gekozen, onToggle, kanKiezen, kleur }: { inho
           {inhoud.voorwaarden.map((v, i) => (
             <li key={i}>{v}</li>
           ))}
+          {inhoud.voorwaarden.length === 0 && !inhoud.bijlagen[0] && <li className="list-none">Er zijn geen aanvullende voorwaarden vermeld.</li>}
         </ul>
         {inhoud.bijlagen[0] && (
           <p className="mt-2">
@@ -338,7 +355,15 @@ function AkkoordDialoog({ inhoud, versie, token, gekozen, totaal, kor, inclusief
         </label>
         <label className="flex cursor-pointer items-start gap-3 text-sm">
           <input type="checkbox" checked={vinkje} onChange={(e) => setVinkje(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0" style={{ accentColor: kleur }} />
-          <span>Ik ga akkoord met deze offerte en de algemene voorwaarden.</span>
+          <span>
+            Ik ga akkoord met deze offerte en de{" "}
+            {inhoud.bijlagen[0] ? (
+              <a href={inhoud.bijlagen[0].url} target="_blank" rel="noreferrer" className="font-semibold underline">algemene voorwaarden</a>
+            ) : (
+              "algemene voorwaarden"
+            )}
+            .
+          </span>
         </label>
         {fout && (
           <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm font-medium text-red-900">
