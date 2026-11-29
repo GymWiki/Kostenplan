@@ -21,7 +21,7 @@ export const BEDRIJF = {
   btw: "NL005266843B58",
   plaats: "Zwolle",
   land: "NL",
-  email: "pieter@kostenplan.nl",
+  email: "info@kostenplan.nl",
 };
 
 export const eur = (n: number) => `€\u00a0${n.toLocaleString("nl-NL")}`;
