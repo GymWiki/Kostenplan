@@ -208,7 +208,7 @@ export function useFormAutosave(
     const f = formRef.current;
     if (!f) return "";
     return JSON.stringify(
-      [...new FormData(f).entries()].map(([k, v]) => [k, typeof v === "string" ? v : `bestand:${v.name}:${v.size}:${v.lastModified}`])
+      [...new FormData(f).entries()].map(([k, v]) => [k, typeof v === "string" ? v : v.size === 0 ? "" : `bestand:${v.name}:${v.size}:${v.lastModified}`])
     );
   }, [formRef]);
   const [snap, setSnap] = useState("");
