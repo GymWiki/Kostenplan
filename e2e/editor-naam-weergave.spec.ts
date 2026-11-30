@@ -162,7 +162,7 @@ test.describe("ingelogd: weergave vindbaar en wisselen", () => {
       await page.getByRole("radio", { name: "Voorbeeld" }).check({ force: true }).catch(async () => page.getByText("Voorbeeld", { exact: true }).first().click());
     } else {
       await expect(voorbeeld.getByRole("heading", { name: "Stel je project samen" })).toBeVisible({ timeout: 20000 });
-      await page.getByRole("button", { name: "Weergave", exact: true }).click();
+      await page.getByRole("button", { name: "Weergave", exact: true }).first().click();
       await kies(/^Tegels/);
     }
     await adresInVoorbeeld();

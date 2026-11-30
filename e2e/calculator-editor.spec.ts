@@ -80,7 +80,6 @@ test.describe.configure({ mode: "serial" });
     await kies(page, "Plaatsing", /Knop met pop-up/);
     await page.getByLabel("Tekst op de knop").fill("Bereken je tuin");
     await expect.poll(() => sql(`SELECT "weergaveConfig"->>'knopTekst' FROM "Tool" WHERE id = '${toolId}'`), { timeout: 10000 }).toBe("Bereken je tuin");
-    await page.getByRole("button", { name: "Terug naar overzicht" }).click();
     await page.goto(`/dashboard/tools/${toolId}?paneel=website`);
     await rustig(page);
     await expect.poll(() => sql(`SELECT "weergaveConfig"->>'plaatsing' FROM "Tool" WHERE id = '${toolId}'`), { timeout: 10000 }).toBe("popup");
@@ -187,7 +186,59 @@ test.describe("editor: twee tabbladen", () => {
     await expect(prijsVeld(tab2)).toHaveValue(/92/);
     // Terugzetten, zodat andere tests dezelfde prijzen zien.
     await prijsVeld(tab2).fill(beginPrijs);
-    await expect(tab2.getByText("Alles opgeslagen").first()).toBeVisible({ timeout: 15000 });
+    await expect
+      .poll(() => sql(`SELECT m.prijs FROM "MaterialOption" m JOIN "MaterialCategory" c ON c.id = m."materialCategoryId" WHERE c."productId" = '${product}' ORDER BY m."order" LIMIT 1`), { timeout: 15000 })
+      .toBe(String(Number(beginPrijs.replace(",", "."))));
     await tab2.close();
+  });
+});
+
+// Het zijpaneel heeft zes secties met een eigen plek voor elk veld (geen duplicaten) en de sectie staat in de URL.
+test.describe("editor: secties in het zijpaneel", () => {
+  test.use({ gebruiker: "auto" });
+  test.beforeEach(async ({ toolSlot }) => {
+    void toolSlot;
+  });
+
+  test("navigatie tussen Algemeen, Checklist, Weergave, Onderdelen, Prijzen en Uiterlijk; velden staan op één plek; sectie in de URL", async ({ page }, info) => {
+    const mobiel = info.project.name === "mobiel";
+    const s = seed()[mobiel ? "a1" : "a2"];
+    sql(`UPDATE "Tool" SET "weergaveConfig" = '{}'::jsonb WHERE id = '${s.tools.tuinaanleg}'`);
+    await page.goto(`/dashboard/tools/${s.tools.tuinaanleg}`);
+    await rustig(page);
+    const nav = page.getByRole("navigation", { name: /Onderdelen van de rekentool aanpassen/ });
+    await expect(nav).toBeVisible();
+    for (const naam of ["Algemeen", "Checklist", "Weergave", "Onderdelen", "Prijzen", "Uiterlijk"]) await expect(nav.getByRole("button", { name: new RegExp(`^${naam}`) })).toBeVisible();
+    // Op de computer begint de editor op de checklist zolang er iets open staat (op de telefoon op de onderdelen) en de badge telt de open punten.
+    if (!mobiel) await expect(nav.getByRole("button", { name: /^Checklist/ })).toHaveAttribute("aria-current", "page");
+    await expect(nav.getByRole("button", { name: /^Checklist/ })).toContainText(/\d/);
+
+    const paneel = mobiel ? page.getByRole("dialog") : page.getByRole("complementary", { name: "Aanpassen" });
+    // Prijzen: tarieven, vanaf-prijs en prijs na contactgegevens (hier, niet meer bij Weergave).
+    await nav.getByRole("button", { name: /^Prijzen/ }).click();
+    await expect(page).toHaveURL(/sectie=prijzen/);
+    await expect(paneel.getByRole("button", { name: "Mijn tarieven" })).toBeVisible();
+    await expect(paneel.getByText("Prijs pas tonen na de contactgegevens")).toBeVisible();
+    // Weergave: weergavekeuze, kop en plaatsing, zonder de prijsschakelaars.
+    if (mobiel) await paneel.getByRole("button", { name: "Sluiten" }).click();
+    await nav.getByRole("button", { name: /^Weergave/ }).click();
+    await expect(page).toHaveURL(/sectie=weergave/);
+    await expect(paneel.getByRole("radiogroup", { name: "Weergave" })).toBeVisible();
+    await expect(paneel.getByText("Prijs pas tonen na de contactgegevens")).toHaveCount(0);
+    if (mobiel) await paneel.getByRole("button", { name: "Sluiten" }).click();
+    // Algemeen: de naam en (met werkgebied) werkgebied en minimum.
+    await nav.getByRole("button", { name: /^Algemeen/ }).click();
+    await expect(page).toHaveURL(/sectie=algemeen/);
+    await expect(paneel.getByLabel("Naam van je rekentool")).toBeVisible();
+    if (mobiel) await paneel.getByRole("button", { name: "Sluiten" }).click();
+    // Rechtstreeks openen via de URL.
+    await page.goto(`/dashboard/tools/${s.tools.tuinaanleg}?sectie=uiterlijk`);
+    await rustig(page);
+    await expect(page.getByRole("navigation", { name: /Onderdelen van de rekentool aanpassen/ }).getByRole("button", { name: /^Uiterlijk/ })).toHaveAttribute("aria-current", "page");
+    // De knop Weergave in de bovenbalk springt naar de sectie (alleen computer; op de telefoon staat de rij Weergave in de lijst).
+    if (!mobiel) {
+      await page.getByRole("button", { name: "Weergave", exact: true }).first().click();
+      await expect(page).toHaveURL(/sectie=weergave/);
+    }
   });
 });

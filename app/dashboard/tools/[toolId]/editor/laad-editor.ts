@@ -9,11 +9,13 @@ import { blobGeconfigureerd } from "@/app/lib/snapshot/opslag";
 import type { EditorProps } from "./rekentool-editor";
 import { parseWerkgebied } from "@/app/lib/werkgebied/schema";
 
-const GELDIGE_PANELEN = ["uiterlijk", "resultaat", "aanvraag", "weergave", "website", "toevoegen", "aangepast", "account"];
+const GELDIGE_PANELEN = ["uiterlijk", "resultaat", "aanvraag", "weergave", "website", "toevoegen", "aangepast", "account", "algemeen", "checklist", "prijzen"];
+// ?sectie=… (algemeen, checklist, weergave, onderdelen, prijzen, uiterlijk) opent de editor op die sectie; zonder keuze kiest de editor zelf (zie startPaneel "auto").
+const SECTIE_NAAR_PANEEL: Record<string, string> = { algemeen: "algemeen", checklist: "checklist", weergave: "weergave", onderdelen: "start", prijzen: "prijzen", uiterlijk: "uiterlijk" };
 
 // Alle gegevens voor de rekentool-editor van een ingelogde hovenier. (De gast-
 // variant in /probeer heeft geen database en vult de editor zelf, uit de browser.)
-export async function laadEditorProps(toolId: string, paneel: string | undefined): Promise<EditorProps> {
+export async function laadEditorProps(toolId: string, paneel: string | undefined, sectie?: string): Promise<EditorProps> {
   const { user, company, tool } = await requireActiveTool(toolId);
   const tier = effectiveTier(company);
 
@@ -69,7 +71,9 @@ export async function laadEditorProps(toolId: string, paneel: string | undefined
     });
   }
 
-  const startPaneel = paneel && (GELDIGE_PANELEN.includes(paneel) || paneel.startsWith("werkzaamheid:")) ? paneel : "start";
+  const paneelUitSectie = sectie ? SECTIE_NAAR_PANEEL[sectie] : undefined;
+  const startPaneel =
+    paneel && (GELDIGE_PANELEN.includes(paneel) || paneel.startsWith("werkzaamheid:")) ? paneel : (paneelUitSectie ?? "auto");
 
   return {
     toolId,

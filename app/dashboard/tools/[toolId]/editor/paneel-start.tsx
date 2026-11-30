@@ -16,6 +16,7 @@ export function PaneelStart({
   onZichtbaar,
   onToevoegen,
   onChecklistKlik,
+  toon = "alles",
 }: {
   werkzaamheden: StartWerkzaamheid[];
   checklist: { id: string; label: string; klaar: boolean; paneel: string; optioneel?: boolean }[];
@@ -24,12 +25,15 @@ export function PaneelStart({
   onZichtbaar: (id: string, aan: boolean) => void;
   onToevoegen: () => void;
   onChecklistKlik: (paneel: string) => void;
+  // De checklist en de lijst met onderdelen staan in aparte secties van het paneel.
+  toon?: "alles" | "checklist" | "onderdelen";
 }) {
   // Optionele punten staan erbij als tip, maar tellen niet mee.
   const verplicht = checklist.filter((c) => !c.optioneel);
   const klaar = verplicht.filter((c) => c.klaar).length;
   return (
     <div className="flex flex-col gap-5">
+      {toon !== "onderdelen" && (<>
       <div className="flex items-start gap-3 rounded-xl bg-accent p-4">
         <MousePointerClick className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
         <div>
@@ -67,7 +71,9 @@ export function PaneelStart({
           ))}
         </ul>
       </section>
+      </>)}
 
+      {toon !== "checklist" && (
       <section aria-labelledby="wz-lijst-titel">
         <h2 id="wz-lijst-titel" className="mb-2 text-sm font-bold text-foreground">
           Je onderdelen
@@ -124,6 +130,7 @@ export function PaneelStart({
           + Onderdeel toevoegen
         </button>
       </section>
+      )}
     </div>
   );
 }

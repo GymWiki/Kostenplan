@@ -45,9 +45,12 @@ function Schets({ soort }: { soort: Weergave }) {
 const POSITIE_LABEL: Record<KnopPositie, string> = { rechtsonder: "Rechtsonder in beeld", linksonder: "Linksonder in beeld", inline: "In de pagina, op de plek van de code" };
 
 // Blok "Weergave" en "Plaatsing" in het paneel Uiterlijk. De rekentool in het midden wisselt direct mee.
-export function WeergaveBlok({ waarde, onChange, metPlaatsing = true }: { waarde: WeergaveConfig; onChange: (patch: Partial<WeergaveConfig>) => void; metPlaatsing?: boolean }) {
+export function WeergaveBlok({ waarde, onChange, metPlaatsing = true, deel = "alles" }: { waarde: WeergaveConfig; onChange: (patch: Partial<WeergaveConfig>) => void; metPlaatsing?: boolean; deel?: "alles" | "weergave" | "prijzen" }) {
+  const toonWeergave = deel !== "prijzen";
+  const toonPrijzen = deel !== "weergave";
   return (
     <div className="flex flex-col gap-5">
+      {toonWeergave && (<>
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1 text-base font-bold text-foreground">Weergave</legend>
         <p className="-mt-1 text-sm text-muted-foreground">Zo kiest je klant wat hij nodig heeft. Je ziet het direct in het voorbeeld.</p>
@@ -119,7 +122,9 @@ export function WeergaveBlok({ waarde, onChange, metPlaatsing = true }: { waarde
         <p className="text-sm text-muted-foreground">Verandert de plaatsing? Kopieer dan de code onder “Zet op mijn website” opnieuw. De weergave past zich vanzelf aan.</p>
       </fieldset>
       )}
+      </>)}
 
+      {toonPrijzen && (<>
       <fieldset className="flex flex-col divide-y divide-border rounded-lg border border-border px-3">
         <legend className="px-1 text-sm font-bold text-foreground">Prijzen</legend>
         <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 text-sm font-semibold text-foreground">
@@ -135,6 +140,7 @@ export function WeergaveBlok({ waarde, onChange, metPlaatsing = true }: { waarde
         {waarde.vanafInclVoorrij ? "De vanaf-prijs telt de voorrijkosten mee." : "De vanaf-prijs is exclusief voorrijkosten; je klant leest dat bij de tegels."}{" "}
         {waarde.prijsNaContact ? "Let op: klanten haken sneller af als ze hun prijs niet meteen zien." : "Je klant ziet de prijs altijd vóór hij zijn gegevens invult."}
       </p>
+      </>)}
     </div>
   );
 }

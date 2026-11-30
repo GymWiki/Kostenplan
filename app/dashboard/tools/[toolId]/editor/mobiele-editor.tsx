@@ -64,6 +64,7 @@ export function MobieleEditor({
   onNaamGefocust,
   weergaveSamenvatting,
   tipNode,
+  sectieNav,
 }: {
   // De naam van het open onderdeel wijzigen (titel van de sheet), en de cursor in het veld bij een nieuw leeg onderdeel.
   onHernoem: (naam: string) => void;
@@ -72,6 +73,8 @@ export function MobieleEditor({
   // "Tegels · in de pagina": eigen regel in de lijst die het weergave-paneel opent.
   weergaveSamenvatting: string;
   tipNode?: React.ReactNode;
+  // Navigatie naar de secties van het paneel (Algemeen, Checklist, Weergave, Onderdelen, Prijzen, Uiterlijk).
+  sectieNav?: React.ReactNode;
   naam: string;
   toolStatus: string;
   isAangepast: boolean;
@@ -102,7 +105,7 @@ export function MobieleEditor({
   const werkId = paneel.startsWith("werkzaamheid:") ? paneel.slice(13) : null;
   const werkProduct = werkId ? producten.find((p) => p.id === werkId) : undefined;
   const snelProduct = snel ? producten.find((p) => p.id === snel.id) : undefined;
-  const sheetPanelen = ["uiterlijk", "resultaat", "aanvraag", "weergave", "website", "account", "toevoegen", "aangepast"];
+  const sheetPanelen = ["uiterlijk", "resultaat", "aanvraag", "weergave", "website", "account", "toevoegen", "aangepast", "algemeen", "checklist", "prijzen"];
   const sheetOpen = sheetPanelen.includes(paneel);
 
   const rijen = useMemo(
@@ -164,6 +167,7 @@ export function MobieleEditor({
       />
       {meldingNode}
 
+      {modus === "bewerken" && sectieNav}
       {modus === "bewerken" && tipNode}
       {modus === "uitproberen" && (
         <p role="status" className="text-center text-sm text-muted-foreground">
