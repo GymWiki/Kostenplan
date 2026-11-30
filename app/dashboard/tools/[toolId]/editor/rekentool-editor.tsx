@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Copy, Globe, LayoutGrid, Monitor, Pencil, Smartphone, Trash2, X } from "lucide-react";
+import { ArrowLeft, Copy, Globe, Monitor, Pencil, Smartphone, Trash2, X } from "lucide-react";
 import { Badge } from "@/app/components/shadcn/badge";
 import { Logo } from "@/app/components/ui/logo";
 import { Button } from "@/app/components/shadcn/button";
@@ -29,7 +29,7 @@ import { useTarieven } from "../tarieven-context";
 import { scrollFocusEnMarkeer, veldDoel } from "./veld-doelen";
 import { PaneelAlgemeen } from "./paneel-algemeen";
 import { PaneelPrijzen } from "./paneel-prijzen";
-import { SECTIES, SectieNav, paneelVanSectie, sectieVanPaneel } from "./sectie-nav";
+import { MENU, PaneelKop, SECTIES, SectieMenu } from "./sectie-nav";
 import { PaneelStart } from "./paneel-start";
 import { PaneelToevoegen, type AndereRekentool } from "./paneel-toevoegen";
 import {
@@ -109,8 +109,8 @@ function useIsMobiel() {
 const PANEEL_TITEL = (p: string, products: ProductMetRelaties[]) => {
   if (p.startsWith("werkzaamheid:")) return products.find((x) => x.id === p.slice(13))?.naam || "Onderdeel";
   return (
-    { start: "Aan de slag", algemeen: "Algemeen", checklist: "Voor je live gaat", prijzen: "Prijzen", uiterlijk: "Uiterlijk", resultaat: "Resultaat", aanvraag: "Aanvraagformulier", weergave: "Weergave voor je klant", website: "Zet op mijn website", account: "Account maken", toevoegen: "Onderdeel toevoegen", aangepast: "Aangepaste rekentool" } as Record<string, string>
-  )[p] ?? "Aan de slag";
+    { menu: "Aanpassen", start: "Onderdelen", algemeen: "Algemeen", checklist: "Checklist", prijzen: "Prijzen", uiterlijk: "Uiterlijk", resultaat: "Resultaat", aanvraag: "Aanvraagformulier", weergave: "Weergave", website: "Zet op mijn website", account: "Account maken", toevoegen: "Onderdeel toevoegen", aangepast: "Aangepaste rekentool" } as Record<string, string>
+  )[p] ?? "Aanpassen";
 };
 
 // De rekentool-editor: de echte klant-rekentool in het midden (iframe, echte
@@ -129,14 +129,11 @@ export function RekentoolEditor(props: EditorProps) {
   const [naam, setNaam] = useState(props.toolNaam);
   const [producten, setProducten] = useState(props.products);
   const bewerkt = useRef(new Set<string>());
-  // "auto": geen keuze in de URL. De checklist staat vooraan zolang er iets open staat, daarna de onderdelen (gast: altijd de onderdelen).
-  const autoPaneel = useRef(props.startPaneel === "auto");
-  const [paneel, setPaneelState] = useState(() => {
-    if (props.startPaneel !== "auto") return props.startPaneel;
-    if (props.gast) return "start";
-    const klaar = props.products.some((p) => p.actief) && !props.products.some((p) => p.materiaalCategorieen.flatMap((c) => c.materialen.filter((m) => m.actief)).some((m) => m.isVoorbeeld)) && props.toolStatus === "GEPUBLICEERD";
-    return klaar ? "start" : "checklist";
-  });
+  // Geen keuze in de URL (?sectie= of ?paneel=): het hoofdmenu.
+  const [paneel, setPaneelState] = useState(props.startPaneel === "auto" ? MENU : props.startPaneel);
+  const paneelRef = useRef(paneel);
+  // Waar "Terug" heen gaat op de pagina van één onderdeel: de lijst als je daar vandaan kwam, anders het hoofdmenu.
+  const [terugNaar, setTerugNaar] = useState<"start" | "menu">("menu");
   const gast = props.gast;
   // Een gast begint in Uitproberen: meteen een prijs zien.
   const [modus, setModusState] = useState<"bewerken" | "uitproberen">(gast ? "uitproberen" : "bewerken");
@@ -218,26 +215,42 @@ export function RekentoolEditor(props: EditorProps) {
     if (!repo.gast) router.refresh();
   }, [router, repo]);
 
-  // Op een telefoon opent een paneel als sheet: zonder eigen keuze begint de editor daar op de lijst met onderdelen.
-  useEffect(() => {
-    if (isMobiel && autoPaneel.current) setPaneelState((p) => (p === "checklist" ? "start" : p));
-  }, [isMobiel]);
-
-  const setPaneel = useCallback((p: string) => {
-    autoPaneel.current = false;
-    if (p === "account") {
-      setModusState("bewerken");
-    }
-    setPaneelState(p);
-    setOpslag(KLAAR);
-    // De sectie staat in de URL (?sectie=prijzen); een onderdeel of ander paneel (?paneel=werkzaamheid:…, website) houdt zijn eigen parameter.
+  // Pagina's die bij een ander paneel dan een sectie horen kennen hun eigen ?paneel=…; de sectie staat als ?sectie=prijzen.
+  const urlVan = (p: string) => {
     const url = new URL(window.location.href);
     const sectie = SECTIES.find((x) => x.paneel === p);
     url.searchParams.delete("paneel");
     url.searchParams.delete("sectie");
     if (sectie) url.searchParams.set("sectie", sectie.id);
-    else if (p !== "start") url.searchParams.set("paneel", p);
-    window.history.replaceState(null, "", url);
+    else if (p !== MENU) url.searchParams.set("paneel", p);
+    return url;
+  };
+  const setPaneel = useCallback((p: string) => {
+    const vorig = paneelRef.current;
+    if (p === "account") {
+      setModusState("bewerken");
+    }
+    if ((p.startsWith("werkzaamheid:") || p === "toevoegen") && !(vorig.startsWith("werkzaamheid:") || vorig === "toevoegen")) setTerugNaar(vorig === "start" ? "start" : "menu");
+    paneelRef.current = p;
+    setPaneelState(p);
+    setOpslag(KLAAR);
+    // Een andere pagina is een nieuwe stap in de geschiedenis (browser-terug gaat naar de vorige pagina); dezelfde pagina vervangt de stap.
+    window.history[p === vorig ? "replaceState" : "pushState"](null, "", urlVan(p));
+  }, []);
+
+  // Browser-terug/vooruit: de pagina volgt de URL.
+  useEffect(() => {
+    function terug() {
+      const u = new URL(window.location.href);
+      const sectie = SECTIES.find((x) => x.id === u.searchParams.get("sectie"));
+      const pn = u.searchParams.get("paneel");
+      const p = sectie ? sectie.paneel : pn && (pn.startsWith("werkzaamheid:") || ["uiterlijk", "resultaat", "aanvraag", "website", "toevoegen", "aangepast", "account"].includes(pn)) ? pn : MENU;
+      paneelRef.current = p;
+      setPaneelState(p);
+      setOpslag(KLAAR);
+    }
+    window.addEventListener("popstate", terug);
+    return () => window.removeEventListener("popstate", terug);
   }, []);
 
   // --- Gegevens voor de rekentool in het midden
@@ -432,7 +445,8 @@ export function RekentoolEditor(props: EditorProps) {
   ];
 
   const openPunten = checklist.filter((c) => !c.optioneel && !c.klaar).length;
-  const sectieNav = <SectieNav actief={sectieVanPaneel(paneel)} onKies={(sec) => setPaneel(paneelVanSectie(sec))} open={openPunten} />;
+  const verplichtKlaar = `${checklist.filter((c) => !c.optioneel && c.klaar).length} van ${checklist.filter((c) => !c.optioneel).length}`;
+  const menuStatus: Record<string, string> = { checklist: verplichtKlaar, start: String(producten.length), weergave: WEERGAVE_LABEL[weergave.weergave] };
 
   // De tegel van een onderdeel (eigen tekst en maat voor de vanaf-prijs): alleen bij tegels en stappen en niet in de gast-flow.
   const tegelBlok = (p: ProductMetRelaties) =>
@@ -448,7 +462,6 @@ export function RekentoolEditor(props: EditorProps) {
       />
     );
 
-  const weergaveSamenvatting = gast ? WEERGAVE_LABEL[weergave.weergave] : `${WEERGAVE_LABEL[weergave.weergave]} · ${weergave.plaatsing === "popup" ? "knop met pop-up" : "in de pagina"}`;
   const openWeergave = () => {
     if (weergave.tip) wijzigWeergave({ tip: false });
     setModus("bewerken");
@@ -469,17 +482,31 @@ export function RekentoolEditor(props: EditorProps) {
 
   const geselecteerdProduct = paneel.startsWith("werkzaamheid:") ? producten.find((p) => p.id === paneel.slice(13)) : undefined;
 
+  const eigenKop = paneel.startsWith("werkzaamheid:") || paneel === "toevoegen";
+  const kopNode =
+    paneel === MENU ? null : eigenKop ? (
+      <button
+        type="button"
+        onClick={() => setPaneel(terugNaar === "start" ? "start" : MENU)}
+        className="inline-flex min-h-11 w-fit cursor-pointer items-center gap-1 text-sm font-semibold text-foreground hover:underline"
+      >
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" /> {terugNaar === "start" ? "Terug naar onderdelen" : "Terug"}
+      </button>
+    ) : (
+      <PaneelKop titel={PANEEL_TITEL(paneel, producten)} onTerug={() => setPaneel(MENU)} />
+    );
+
   const paneelInhoud = (
     <div key={paneel} className="flex flex-col gap-4">
-      {!["start", "algemeen", "checklist", "weergave", "prijzen", "uiterlijk"].includes(paneel) && (
-        <button
-          type="button"
-          onClick={() => setPaneel("start")}
-          className={cn("inline-flex min-h-11 w-fit cursor-pointer items-center gap-1 text-sm font-semibold text-foreground hover:underline", paneel.startsWith("werkzaamheid:") && "max-md:hidden")}
-        >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Terug naar overzicht
-        </button>
+      {paneel === MENU && (
+        <>
+          <p className="text-sm text-muted-foreground">Klik op een onderdeel van je rekentool of kies hieronder wat je wilt aanpassen.</p>
+          {gratisNode}
+          {tipNode}
+          <SectieMenu onKies={setPaneel} status={menuStatus} open={openPunten} />
+        </>
       )}
+      {kopNode}
       {paneel === "start" && isAangepast && (
         <button
           type="button"
@@ -491,7 +518,7 @@ export function RekentoolEditor(props: EditorProps) {
         </button>
       )}
       {paneel === "checklist" && gratisNode}
-      {(paneel === "start" || paneel === "checklist") && tipNode}
+      {paneel === "checklist" && tipNode}
       {(paneel === "start" || paneel === "checklist") && (
         <PaneelStart
           toon={paneel === "checklist" ? "checklist" : "onderdelen"}
@@ -519,7 +546,7 @@ export function RekentoolEditor(props: EditorProps) {
           hernoemRef={hernoemRef}
         />
       )}
-      {paneel.startsWith("werkzaamheid:") && !geselecteerdProduct && <p role="status" className="text-sm text-muted-foreground">Dit onderdeel is niet gevonden. Mogelijk is het verwijderd; kies hierboven &ldquo;Terug naar overzicht&rdquo;.</p>}
+      {paneel.startsWith("werkzaamheid:") && !geselecteerdProduct && <p role="status" className="text-sm text-muted-foreground">Dit onderdeel is niet gevonden. Mogelijk is het verwijderd; kies hierboven &ldquo;Terug&rdquo;.</p>}
       {paneel === "toevoegen" && (
         <PaneelToevoegen
           toolId={toolId}
@@ -587,8 +614,8 @@ export function RekentoolEditor(props: EditorProps) {
       setWeggaan(true);
       return;
     }
-    if (paneel !== "start") {
-      setPaneel("start");
+    if (paneel !== MENU) {
+      setPaneel(MENU);
       await new Promise((r) => setTimeout(r, 350));
     }
     router.push(href);
@@ -694,7 +721,6 @@ export function RekentoolEditor(props: EditorProps) {
       <>
         <MobieleEditor
           naam={naam}
-          toolStatus={props.toolStatus}
           isAangepast={isAangepast}
           producten={producten}
           waarschuwingen={waarschuwingen}
@@ -702,9 +728,8 @@ export function RekentoolEditor(props: EditorProps) {
           setModus={setModus}
           paneel={paneel}
           setPaneel={setPaneel}
-          sluitPaneel={() => setPaneel("start")}
+          kopNode={kopNode}
           paneelInhoud={paneelInhoud}
-          paneelTitel={PANEEL_TITEL(paneel, producten)}
           statusNode={statusBlok}
           zetZichtbaar={(id, aan) => void zetZichtbaar(id, aan)}
           verplaats={verplaats}
@@ -714,9 +739,6 @@ export function RekentoolEditor(props: EditorProps) {
           onHernoem={(n) => hernoemRef.current?.(n)}
           focusNaamId={focusNaamId}
           onNaamGefocust={naamGefocust}
-          weergaveSamenvatting={weergaveSamenvatting}
-          sectieNav={sectieNav}
-          tipNode={<>{gratisNode}{tipNode}</>}
           meldingNode={
             <>
               {gast && (
@@ -758,7 +780,7 @@ export function RekentoolEditor(props: EditorProps) {
               onVerwijder={() => setVerwijderProduct(product.id)}
               onGekopieerd={nieuwToegevoegd}
               mobiel={mob}
-              onKlaar={() => setPaneel("start")}
+              onKlaar={() => setPaneel(terugNaar === "start" ? "start" : MENU)}
               extra={tegelBlok(product)}
               hernoemRef={hernoemRef}
             />
@@ -854,15 +876,6 @@ export function RekentoolEditor(props: EditorProps) {
             </button>
           ))}
         </div>
-        <Button
-          type="button"
-          variant="outline"
-          aria-pressed={paneel === "weergave"}
-          onClick={openWeergave}
-          className={cn("hidden h-11 shrink-0 md:inline-flex", paneel === "weergave" && "border-primary bg-accent")}
-        >
-          <LayoutGrid className="h-4 w-4" aria-hidden="true" /> Weergave
-        </Button>
         <div role="group" aria-label="Schermgrootte" className="hidden shrink-0 rounded-lg border border-border p-0.5 lg:flex">
           {([["desktop", Monitor, "Computer"], ["mobiel", Smartphone, "Telefoon"]] as const).map(([k, Icoon, label]) => (
             <button
@@ -916,7 +929,6 @@ export function RekentoolEditor(props: EditorProps) {
         {/* Paneel (desktop) */}
         {modus === "bewerken" && (
           <aside aria-label="Aanpassen" className="w-[400px] shrink-0 overflow-y-auto overscroll-contain border-l border-border bg-background p-4">
-            <div className="sticky -top-4 z-10 -mx-4 -mt-4 mb-3 border-b border-border bg-background px-4 pb-2 pt-4">{sectieNav}</div>
             {paneelInhoud}
           </aside>
         )}

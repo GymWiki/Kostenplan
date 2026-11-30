@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import { ArrowDown, ArrowDownUp, ArrowUp, ChevronRight, Globe, Plus, Ruler } from "lucide-react";
-import { Badge } from "@/app/components/shadcn/badge";
 import { Button } from "@/app/components/shadcn/button";
 import { DropdownMenu, type DropdownMenuItem } from "@/app/components/ui/dropdown-menu";
 import { Switch } from "@/app/components/ui/switch";
@@ -39,7 +38,6 @@ export const bedragKort = formatEuroKort;
 // Alle gegevens en acties komen van RekentoolEditor (dezelfde state).
 export function MobieleEditor({
   naam,
-  toolStatus,
   isAangepast,
   producten,
   waarschuwingen,
@@ -47,9 +45,8 @@ export function MobieleEditor({
   setModus,
   paneel,
   setPaneel,
-  sluitPaneel,
+  kopNode,
   paneelInhoud,
-  paneelTitel,
   statusNode,
   zetZichtbaar,
   verplaats,
@@ -62,21 +59,14 @@ export function MobieleEditor({
   onHernoem,
   focusNaamId,
   onNaamGefocust,
-  weergaveSamenvatting,
-  tipNode,
-  sectieNav,
 }: {
   // De naam van het open onderdeel wijzigen (titel van de sheet), en de cursor in het veld bij een nieuw leeg onderdeel.
   onHernoem: (naam: string) => void;
   focusNaamId: string | null;
   onNaamGefocust: () => void;
-  // "Tegels · in de pagina": eigen regel in de lijst die het weergave-paneel opent.
-  weergaveSamenvatting: string;
-  tipNode?: React.ReactNode;
-  // Navigatie naar de secties van het paneel (Algemeen, Checklist, Weergave, Onderdelen, Prijzen, Uiterlijk).
-  sectieNav?: React.ReactNode;
+  // Kop van de open pagina ("← Terug" + titel); leeg in het hoofdmenu.
+  kopNode: React.ReactNode;
   naam: string;
-  toolStatus: string;
   isAangepast: boolean;
   producten: ProductMetRelaties[];
   waarschuwingen: Record<string, Waarschuwing>;
@@ -84,9 +74,7 @@ export function MobieleEditor({
   setModus: (m: "bewerken" | "uitproberen") => void;
   paneel: string;
   setPaneel: (p: string) => void;
-  sluitPaneel: () => void;
   paneelInhoud: React.ReactNode;
-  paneelTitel: string;
   statusNode: React.ReactNode;
   zetZichtbaar: (id: string, aan: boolean) => void;
   verplaats: (id: string, richting: -1 | 1) => void;
@@ -105,8 +93,6 @@ export function MobieleEditor({
   const werkId = paneel.startsWith("werkzaamheid:") ? paneel.slice(13) : null;
   const werkProduct = werkId ? producten.find((p) => p.id === werkId) : undefined;
   const snelProduct = snel ? producten.find((p) => p.id === snel.id) : undefined;
-  const sheetPanelen = ["uiterlijk", "resultaat", "aanvraag", "weergave", "website", "account", "toevoegen", "aangepast", "algemeen", "checklist", "prijzen"];
-  const sheetOpen = sheetPanelen.includes(paneel);
 
   const rijen = useMemo(
     () =>
@@ -167,8 +153,6 @@ export function MobieleEditor({
       />
       {meldingNode}
 
-      {modus === "bewerken" && sectieNav}
-      {modus === "bewerken" && tipNode}
       {modus === "uitproberen" && (
         <p role="status" className="text-center text-sm text-muted-foreground">
           Testmodus: er wordt geen aanvraag verstuurd.
@@ -179,8 +163,9 @@ export function MobieleEditor({
         {voorbeeldGezien && voorbeeld}
       </div>
 
-      {modus === "bewerken" && (
+      {modus === "bewerken" && paneel === "start" && (
         <>
+          {kopNode}
           {isAangepast && (
             <button
               type="button"
@@ -193,8 +178,8 @@ export function MobieleEditor({
           )}
 
           <section aria-labelledby="mk-werk" className="flex flex-col gap-2">
-            <h2 id="mk-werk" className="text-base font-bold text-foreground">
-              Onderdelen
+            <h2 id="mk-werk" className="sr-only">
+              Je onderdelen
             </h2>
             {rijen.length === 0 && <p className="rounded-xl border border-border bg-card p-4 text-base text-foreground">Je hebt nog geen onderdelen. Voeg er een toe.</p>}
             <ul className="flex flex-col gap-3">
@@ -249,50 +234,6 @@ export function MobieleEditor({
             </ul>
           </section>
 
-          <section aria-labelledby="mk-weergave" className="flex flex-col gap-2">
-            <h2 id="mk-weergave" className="sr-only">
-              Weergave voor je klant
-            </h2>
-            <button
-              type="button"
-              onClick={() => setPaneel("weergave")}
-              className="flex min-h-16 w-full cursor-pointer items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 text-left"
-            >
-              <span className="min-w-0 flex-1">
-                <span className="block text-base font-semibold text-foreground">Weergave voor je klant</span>
-                <span className="block truncate text-sm text-muted-foreground">{weergaveSamenvatting}</span>
-              </span>
-              <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
-            </button>
-          </section>
-
-          <section aria-labelledby="mk-rest" className="flex flex-col gap-2">
-            <h2 id="mk-rest" className="text-base font-bold text-foreground">
-              Uiterlijk en formulier
-            </h2>
-            <ul className="overflow-hidden rounded-xl border border-border bg-card">
-              {[
-                ["uiterlijk", "Uiterlijk", "Logo, kleuren en kop"],
-                ["resultaat", "Resultaat", "Wat je klant ziet na de berekening"],
-                ["aanvraag", "Aanvraagformulier", "Velden en bedanktekst"],
-              ].map(([id, titel, uitleg]) => (
-                <li key={id} className="border-b border-border last:border-b-0">
-                  <button type="button" onClick={() => setPaneel(id)} className="flex min-h-16 w-full cursor-pointer items-center gap-3 px-4 py-3 text-left">
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-base font-semibold text-foreground">{titel}</span>
-                      <span className="block truncate text-sm text-muted-foreground">{uitleg}</span>
-                    </span>
-                    <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
-                  </button>
-                </li>
-              ))}
-            </ul>
-            <p className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Badge variant={toolStatus === "GEPUBLICEERD" ? "success" : "secondary"}>{toolStatus === "GEPUBLICEERD" ? "Live" : toolStatus === "GEPAUZEERD" ? "Gepauzeerd" : "Concept"}</Badge>
-              {toolStatus === "GEPUBLICEERD" ? "Wijzigingen staan meteen live." : "Je rekentool staat nog niet op je website."}
-            </p>
-          </section>
-
           <StickyActiebalk>
             <Button type="button" size="lg" className="flex-1" onClick={() => setPaneel("toevoegen")}>
               <Plus className="h-5 w-5" aria-hidden="true" /> Onderdeel
@@ -301,29 +242,27 @@ export function MobieleEditor({
         </>
       )}
 
-      <MobieleSheet
-        open={Boolean(werkProduct) && modus === "bewerken"}
-        onClose={sluitPaneel}
-        titel={werkProduct?.naam ?? ""}
-        titelNode={werkProduct ? <OnderdeelNaam key={werkProduct.id} modus="tik" waarde={werkProduct.naam} onSla={onHernoem} focusBijStart={focusNaamId === werkProduct.id} onGefocust={onNaamGefocust} /> : undefined}
-        icoon={
-          werkProduct ? (
+      {/* Eén onderdeel: een eigen pagina met de naam bovenaan. */}
+      {modus === "bewerken" && werkProduct && (
+        <div className="flex flex-col gap-4">
+          {kopNode}
+          <div className="flex items-center gap-3">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent text-primary">
               {(() => {
                 const Icoon = (werkProduct.icoon && PRODUCT_ICONS[werkProduct.icoon]) || Ruler;
                 return <Icoon className="h-5 w-5" aria-hidden="true" />;
               })()}
             </span>
-          ) : null
-        }
-        beginStand="volledig"
-      >
-        {werkProduct && renderWerkzaamheid(werkProduct, "scherm")}
-      </MobieleSheet>
+            <div className="min-w-0 flex-1">
+              <OnderdeelNaam key={werkProduct.id} modus="tik" waarde={werkProduct.naam} onSla={onHernoem} focusBijStart={focusNaamId === werkProduct.id} onGefocust={onNaamGefocust} />
+            </div>
+          </div>
+          {renderWerkzaamheid(werkProduct, "scherm")}
+        </div>
+      )}
 
-      <MobieleSheet open={sheetOpen && modus === "bewerken"} onClose={sluitPaneel} titel={paneelTitel} beginStand="volledig">
-        {paneelInhoud}
-      </MobieleSheet>
+      {/* Hoofdmenu en alle andere pagina's (de kop zit in de inhoud). */}
+      {modus === "bewerken" && paneel !== "start" && !werkProduct && paneelInhoud}
 
       <MobieleSheet
         open={Boolean(snelProduct)}

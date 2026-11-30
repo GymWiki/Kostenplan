@@ -200,46 +200,80 @@ test.describe("editor: secties in het zijpaneel", () => {
     void toolSlot;
   });
 
-  test("navigatie tussen Algemeen, Checklist, Weergave, Onderdelen, Prijzen en Uiterlijk; velden staan op één plek; sectie in de URL", async ({ page }, info) => {
+  test("hoofdmenu → pagina → terug voor elke sectie; geen horizontale tabs; sectie in de URL; refresh en browser-terug", async ({ page }, info) => {
     const mobiel = info.project.name === "mobiel";
     const s = seed()[mobiel ? "a1" : "a2"];
     sql(`UPDATE "Tool" SET "weergaveConfig" = '{}'::jsonb WHERE id = '${s.tools.tuinaanleg}'`);
     await page.goto(`/dashboard/tools/${s.tools.tuinaanleg}`);
     await rustig(page);
-    const nav = page.getByRole("navigation", { name: /Onderdelen van de rekentool aanpassen/ });
-    await expect(nav).toBeVisible();
-    for (const naam of ["Algemeen", "Checklist", "Weergave", "Onderdelen", "Prijzen", "Uiterlijk"]) await expect(nav.getByRole("button", { name: new RegExp(`^${naam}`) })).toBeVisible();
-    // Op de computer begint de editor op de checklist zolang er iets open staat (op de telefoon op de onderdelen) en de badge telt de open punten.
-    if (!mobiel) await expect(nav.getByRole("button", { name: /^Checklist/ })).toHaveAttribute("aria-current", "page");
-    await expect(nav.getByRole("button", { name: /^Checklist/ })).toContainText(/\d/);
+    const menu = page.getByRole("navigation", { name: /Onderdelen van de rekentool aanpassen/ });
+    const terug = page.getByRole("button", { name: "Terug", exact: true });
+    const kop = (naam: string) => page.getByRole("heading", { level: 2, name: naam, exact: true }).first();
+    const geenHorizontaalScrollen = async () => expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
-    const paneel = mobiel ? page.getByRole("dialog") : page.getByRole("complementary", { name: "Aanpassen" });
-    // Prijzen: tarieven, vanaf-prijs en prijs na contactgegevens (hier, niet meer bij Weergave).
-    await nav.getByRole("button", { name: /^Prijzen/ }).click();
-    await expect(page).toHaveURL(/sectie=prijzen/);
-    await expect(paneel.getByRole("button", { name: "Mijn tarieven" })).toBeVisible();
-    await expect(paneel.getByText("Prijs pas tonen na de contactgegevens")).toBeVisible();
+    // Startweergave: het hoofdmenu met alle secties als knoppen onder elkaar; zonder sectie of paneel in de URL.
+    await expect(menu).toBeVisible();
+    for (const naam of ["Algemeen", "Checklist", "Weergave", "Onderdelen", "Prijzen", "Uiterlijk", "Resultaat", "Aanvraagformulier"]) await expect(menu.getByRole("button", { name: new RegExp(`^${naam}`) })).toBeVisible();
+    await expect(menu.getByRole("button", { name: /^Checklist/ })).toContainText(/\d/);
+    await expect(page).not.toHaveURL(/sectie=|paneel=/);
+    // De knoppen staan onder elkaar op volle breedte en er is geen horizontale scrollbalk of tab.
+    const boxen = await Promise.all(["Algemeen", "Prijzen", "Uiterlijk"].map((n) => menu.getByRole("button", { name: new RegExp(`^${n}`) }).boundingBox()));
+    expect(boxen[1]!.y).toBeGreaterThan(boxen[0]!.y);
+    expect(boxen[2]!.y).toBeGreaterThan(boxen[1]!.y);
+    expect(Math.abs(boxen[0]!.width - boxen[2]!.width)).toBeLessThan(2);
+    await geenHorizontaalScrollen();
+    await expect(page.locator("header").getByRole("button", { name: /^Weergave/ })).toHaveCount(0); // geen Weergave-knop meer in de bovenbalk
+
+    const bezoek = async (rij: RegExp, sectie: string, titel: string, controle: () => Promise<void>) => {
+      await menu.getByRole("button", { name: rij }).click();
+      await expect(page).toHaveURL(new RegExp(`sectie=${sectie}`));
+      await expect(kop(titel)).toBeVisible();
+      await expect(menu).toHaveCount(0);
+      await controle();
+      await geenHorizontaalScrollen();
+      await terug.click();
+      await expect(menu).toBeVisible();
+      await expect(page).not.toHaveURL(/sectie=|paneel=/);
+    };
+    await bezoek(/^Algemeen/, "algemeen", "Algemeen", () => expect(page.getByLabel("Naam van je rekentool")).toBeVisible());
+    await bezoek(/^Checklist/, "checklist", "Checklist", () => expect(page.getByText("Voor je live gaat")).toBeVisible());
     // Weergave: weergavekeuze, kop en plaatsing, zonder de prijsschakelaars.
-    if (mobiel) await paneel.getByRole("button", { name: "Sluiten" }).click();
-    await nav.getByRole("button", { name: /^Weergave/ }).click();
-    await expect(page).toHaveURL(/sectie=weergave/);
-    await expect(paneel.getByRole("radiogroup", { name: "Weergave" })).toBeVisible();
-    await expect(paneel.getByText("Prijs pas tonen na de contactgegevens")).toHaveCount(0);
-    if (mobiel) await paneel.getByRole("button", { name: "Sluiten" }).click();
-    // Algemeen: de naam en (met werkgebied) werkgebied en minimum.
-    await nav.getByRole("button", { name: /^Algemeen/ }).click();
-    await expect(page).toHaveURL(/sectie=algemeen/);
-    await expect(paneel.getByLabel("Naam van je rekentool")).toBeVisible();
-    if (mobiel) await paneel.getByRole("button", { name: "Sluiten" }).click();
-    // Rechtstreeks openen via de URL.
+    await bezoek(/^Weergave/, "weergave", "Weergave", async () => {
+      await expect(page.getByRole("radiogroup", { name: "Weergave" })).toBeVisible();
+      await expect(page.getByText("Prijs pas tonen na de contactgegevens")).toHaveCount(0);
+    });
+    await bezoek(/^Onderdelen/, "onderdelen", "Onderdelen", () => expect(page.getByRole("button", { name: /Onderdeel/ }).first()).toBeVisible());
+    // Prijzen: tarieven, vanaf-prijs en prijs na contactgegevens.
+    await bezoek(/^Prijzen/, "prijzen", "Prijzen", async () => {
+      await expect(page.getByRole("button", { name: "Mijn tarieven" })).toBeVisible();
+      await expect(page.getByText("Prijs pas tonen na de contactgegevens")).toBeVisible();
+    });
+    await bezoek(/^Uiterlijk/, "uiterlijk", "Uiterlijk", () => expect(page.locator("#customTitel")).toBeVisible());
+    // Resultaat en Aanvraagformulier hebben hun eigen pagina (?paneel=…) en ook daar gaat Terug naar het menu.
+    for (const [rij, titel] of [[/^Resultaat/, "Resultaat"], [/^Aanvraagformulier/, "Aanvraagformulier"]] as const) {
+      await menu.getByRole("button", { name: rij }).click();
+      await expect(kop(titel)).toBeVisible();
+      await terug.click();
+      await expect(menu).toBeVisible();
+    }
+
+    // Browser-terug gaat van een pagina naar het menu.
+    await menu.getByRole("button", { name: /^Algemeen/ }).click();
+    await expect(kop("Algemeen")).toBeVisible();
+    await page.goBack();
+    await expect(menu).toBeVisible();
+
+    // Refresh op een sectie blijft op die sectie; rechtstreeks openen via de URL kan ook.
     await page.goto(`/dashboard/tools/${s.tools.tuinaanleg}?sectie=uiterlijk`);
     await rustig(page);
-    await expect(page.getByRole("navigation", { name: /Onderdelen van de rekentool aanpassen/ }).getByRole("button", { name: /^Uiterlijk/ })).toHaveAttribute("aria-current", "page");
-    // De knop Weergave in de bovenbalk springt naar de sectie (alleen computer; op de telefoon staat de rij Weergave in de lijst).
-    if (!mobiel) {
-      await page.getByRole("button", { name: "Weergave", exact: true }).first().click();
-      await expect(page).toHaveURL(/sectie=weergave/);
-    }
+    await expect(kop("Uiterlijk")).toBeVisible();
+    await expect(menu).toHaveCount(0);
+    await page.reload();
+    await rustig(page);
+    await expect(kop("Uiterlijk")).toBeVisible();
+    await expect(page).toHaveURL(/sectie=uiterlijk/);
+    await terug.click();
+    await expect(menu).toBeVisible();
   });
 });
 
@@ -259,11 +293,12 @@ test.describe("editor: klik in het voorbeeld opent het veld", () => {
     await pdokNep(page.context());
     const voorbeeld = page.frameLocator('iframe[title^="Voorbeeld van"]');
     await expect(voorbeeld.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 20000 });
-    const nav = page.getByRole("navigation", { name: /Onderdelen van de rekentool aanpassen/ });
+    const menu = page.getByRole("navigation", { name: /Onderdelen van de rekentool aanpassen/ });
+    const kop = (naam: string) => page.getByRole("heading", { level: 2, name: naam, exact: true }).first();
 
     // Titel in de kop → Uiterlijk, veld "Custom titel".
     await voorbeeld.getByRole("heading", { level: 1 }).click();
-    await expect(nav.getByRole("button", { name: /^Uiterlijk/ })).toHaveAttribute("aria-current", "page");
+    await expect(kop("Uiterlijk")).toBeVisible();
     await expect(page.locator("#customTitel")).toBeFocused();
     await expect(page.locator('[data-edit-field="titel"]')).toHaveClass(/kp-edit-highlight/);
     await expect(page).toHaveURL(/sectie=uiterlijk/);
@@ -279,12 +314,14 @@ test.describe("editor: klik in het voorbeeld opent het veld", () => {
       await voorbeeld.getByRole("option").first().click({ timeout: 3000 });
     }).toPass({ timeout: 30000 });
     await voorbeeld.getByRole("heading", { name: "Waar kunnen we je mee helpen?" }).click();
-    await expect(nav.getByRole("button", { name: /^Weergave/ })).toHaveAttribute("aria-current", "page");
+    await expect(kop("Weergave")).toBeVisible();
     await expect(page.locator("#weergave-kop")).toBeFocused();
 
     // Naam van een onderdeel op de tegel → dat onderdeel, naamveld.
     await voorbeeld.locator("button[aria-expanded]").filter({ hasText: /^Schutting/ }).getByText("Schutting", { exact: true }).click();
-    await expect(nav.getByRole("button", { name: /^Onderdelen/ })).toHaveAttribute("aria-current", "page");
     await expect(page.locator('[data-edit-field="onderdeel-naam"]')).toBeFocused();
+    // Vanuit het voorbeeld geopend: Terug gaat naar het hoofdmenu.
+    await page.getByRole("button", { name: "Terug", exact: true }).click();
+    await expect(menu).toBeVisible();
   });
 });

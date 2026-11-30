@@ -36,7 +36,7 @@ const productNaam = (toolId: string, naam: string) => sql(`SELECT count(*) FROM 
 // Opent het onderdeel in de editor: mobiel via de lijst (sheet), desktop via het paneel.
 async function openOnderdeel(page: Page, project: string, toolId: string, naam: string, id: string) {
   if (isMobiel(project)) {
-    await page.goto(`/dashboard/tools/${toolId}`);
+    await page.goto(`/dashboard/tools/${toolId}?sectie=onderdelen`);
     await rustig(page);
     await page.getByRole("button", { name: new RegExp(`^${naam}`) }).first().click();
     await expect(naamKnop(page)).toBeVisible();
@@ -57,7 +57,10 @@ test.describe("ingelogd: naam van een onderdeel", () => {
     sql(`DELETE FROM "Product" WHERE "toolId" = '${t}' AND naam IN ('Nieuw onderdeel', '${naam}')`);
     await page.goto(`/dashboard/tools/${t}`);
     await rustig(page);
-    if (isMobiel(project)) await page.getByRole("button", { name: "Onderdeel", exact: true }).click();
+    if (isMobiel(project)) {
+      await page.getByRole("navigation", { name: /Onderdelen van de rekentool aanpassen/ }).getByRole("button", { name: /^Onderdelen/ }).click();
+      await page.getByRole("button", { name: "Onderdeel", exact: true }).click();
+    }
     else await page.goto(`/dashboard/tools/${t}?paneel=toevoegen`);
     await page.getByRole("button", { name: /Iets anders/ }).click();
 
@@ -76,7 +79,12 @@ test.describe("ingelogd: naam van een onderdeel", () => {
 
     await page.reload();
     await rustig(page);
-    if (isMobiel(project)) await expect(page.getByRole("button", { name: new RegExp(`^${naam}`) }).first()).toBeVisible();
+    if (isMobiel(project)) {
+      // Na herladen staat de pagina van het onderdeel er nog; via Terug en het menu naar de lijst.
+      await page.getByRole("button", { name: "Terug", exact: true }).click();
+      await page.getByRole("navigation", { name: /Onderdelen van de rekentool aanpassen/ }).getByRole("button", { name: /^Onderdelen/ }).click();
+      await expect(page.getByRole("button", { name: new RegExp(`^${naam}`) }).first()).toBeVisible();
+    }
     else await page.goto(`/dashboard/tools/${t}`);
     sql(`DELETE FROM "Product" WHERE "toolId" = '${t}' AND naam = '${naam}'`);
   });
@@ -110,7 +118,12 @@ test.describe("ingelogd: naam van een onderdeel", () => {
     await expect.poll(() => productNaam(t, "Houten schutting"), { timeout: 15000 }).toBe("1");
     await page.reload();
     await rustig(page);
-    if (isMobiel(project)) await expect(page.getByRole("button", { name: /^Houten schutting/ }).first()).toBeVisible();
+    if (isMobiel(project)) {
+      // Na herladen staat de pagina van het onderdeel er nog; via Terug en het menu naar de lijst.
+      await page.getByRole("button", { name: "Terug", exact: true }).click();
+      await page.getByRole("navigation", { name: /Onderdelen van de rekentool aanpassen/ }).getByRole("button", { name: /^Onderdelen/ }).click();
+      await expect(page.getByRole("button", { name: /^Houten schutting/ }).first()).toBeVisible();
+    }
     else await expect(naamVeld(page)).toHaveValue("Houten schutting");
     sql(`UPDATE "Product" SET naam = 'Schutting' WHERE id = '${id}'`);
   });
@@ -152,17 +165,15 @@ test.describe("ingelogd: weergave vindbaar en wisselen", () => {
     const kies = (w: RegExp) => page.getByRole("radiogroup", { name: "Weergave" }).locator("label").filter({ hasText: w }).click();
 
     if (isMobiel(project)) {
-      // Eigen regel onder de onderdelen, met samenvatting; opent het paneel rechtstreeks.
-      const rij = page.getByRole("button", { name: /Weergave voor je klant/ });
-      await expect(rij).toContainText("Alles op één pagina · in de pagina");
-      await rij.click();
+      // Een rij in het hoofdmenu; opent de pagina rechtstreeks, Terug brengt je weer in het menu.
+      await page.getByRole("navigation", { name: /Onderdelen van de rekentool aanpassen/ }).getByRole("button", { name: /^Weergave/ }).click();
       await kies(/^Tegels/);
-      await page.getByRole("dialog").getByRole("button", { name: "Sluiten" }).click();
-      await expect(page.getByRole("button", { name: /Weergave voor je klant/ })).toContainText("Tegels · in de pagina");
+      await page.getByRole("button", { name: "Terug", exact: true }).click();
+      await expect(page.getByRole("navigation", { name: /Onderdelen van de rekentool aanpassen/ }).getByRole("button", { name: /^Weergave/ })).toContainText("Tegels");
       await page.getByRole("radio", { name: "Voorbeeld" }).check({ force: true }).catch(async () => page.getByText("Voorbeeld", { exact: true }).first().click());
     } else {
       await expect(voorbeeld.getByRole("heading", { name: "Stel je project samen" })).toBeVisible({ timeout: 20000 });
-      await page.getByRole("button", { name: "Weergave", exact: true }).first().click();
+      await page.getByRole("navigation", { name: /Onderdelen van de rekentool aanpassen/ }).getByRole("button", { name: /^Weergave/ }).click();
       await kies(/^Tegels/);
     }
     await adresInVoorbeeld();
@@ -229,7 +240,7 @@ test.describe("gast (/probeer/editor)", () => {
     const naarBewerken = async () => {
       await page.getByRole(mobiel ? "radio" : "button", { name: "Bewerken", exact: true }).click();
     };
-    await expect(page.getByRole(mobiel ? "radio" : "button", { name: mobiel ? "Bewerken" : "Weergave", exact: true })).toBeVisible({ timeout: 20000 });
+    await expect(page.getByRole(mobiel ? "radio" : "button", { name: "Bewerken", exact: true })).toBeVisible({ timeout: 20000 });
     if (mobiel) await naarBewerken();
     const draftInBrowser = () => page.evaluate((s) => JSON.parse(window.localStorage.getItem(s) ?? "null"), DRAFT_SLEUTEL);
 
@@ -265,14 +276,10 @@ test.describe("gast (/probeer/editor)", () => {
 
     // Weergave: vindbaar en wisselen; het voorbeeld volgt direct.
     await page.goto("/probeer/editor");
-    if (mobiel) {
-      await naarBewerken();
-      const rij = page.getByRole("button", { name: /Weergave voor je klant/ });
-      await expect(rij).toContainText("Tegels");
-      await rij.click();
-    } else {
-      await page.getByRole("button", { name: "Weergave", exact: true }).click();
-    }
+    await naarBewerken();
+    // De gast begint op de onderdelen; via Terug en het hoofdmenu naar Weergave.
+    await page.getByRole("button", { name: "Terug", exact: true }).click();
+    await page.getByRole("navigation", { name: /Onderdelen van de rekentool aanpassen/ }).getByRole("button", { name: /^Weergave/ }).click();
     await page.getByRole("radiogroup", { name: "Weergave" }).locator("label").filter({ hasText: /^Stappen/ }).click();
     await expect.poll(async () => (await draftInBrowser())?.weergave?.weergave, { timeout: 10000 }).toBe("stappen");
     if (!mobiel) await expect(voorbeeld.getByRole("progressbar")).toBeVisible({ timeout: 15000 });
