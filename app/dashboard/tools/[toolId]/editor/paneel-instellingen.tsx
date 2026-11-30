@@ -136,16 +136,20 @@ export function PaneelUiterlijk({
   branding,
   tier,
   email,
+  onStatus,
+  onWijzig,
 }: {
   toolId: string;
   branding: Branding;
   tier: SubscriptionTier;
   email: string;
+  onStatus: StatusMelder;
+  onWijzig: (patch: Partial<Branding>) => void;
 }) {
   return (
     <div className="flex flex-col gap-4">
       <Kop titel="Uiterlijk" uitleg="Logo, kleuren en teksten bovenin je rekentool." />
-      <BrandingForm toolId={toolId} branding={branding} subscriptionTier={tier} email={email} />
+      <BrandingForm toolId={toolId} branding={branding} subscriptionTier={tier} email={email} onStatus={onStatus} onWijzig={onWijzig} />
     </div>
   );
 }
@@ -165,7 +169,9 @@ export function PaneelWebsite({
   magEmbedden,
   magPubliceren,
   limiet,
+  onStatus,
 }: {
+  onStatus?: StatusMelder;
   // Voor de code per plek op de site; zonder dit blijft de code van de server staan.
   embedOpties?: EmbedCodeOpties | null;
   weergave?: WeergaveConfig;
@@ -216,7 +222,7 @@ export function PaneelWebsite({
         {magEmbedden && code ? (
           <>
             <EmbedTutorialTabs embedCode={code} iframeCode={iframe} heeftContact={heeftContact} />
-            {!popup && <EmbedSettingsForm toolId={toolId} embedConfig={embedConfig} />}
+            {!popup && <EmbedSettingsForm toolId={toolId} embedConfig={embedConfig} onStatus={onStatus} />}
             {embedOpties && producten && <EmbedVarianten toolId={toolId} opties={embedOpties} producten={producten} live={status === "GEPUBLICEERD"} />}
           </>
         ) : (

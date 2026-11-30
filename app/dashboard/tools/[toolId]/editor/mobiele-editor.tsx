@@ -24,6 +24,7 @@ import { berekenKostenOpbouw, prijsRange } from "@/app/lib/werkzaamheid-kosten";
 import { formatEuroKort } from "@/app/lib/pricing/format";
 import { useTarieven } from "../tarieven-context";
 import { OnderdeelNaam } from "./onderdeel-naam";
+import { autosaveVangnet } from "../producten/editor/use-autosave";
 import type { Waarschuwing } from "@/app/portaal/[slug]/bewerkbaar";
 
 export type SnelSoort = "prijzen" | "tempo";
@@ -244,7 +245,7 @@ export function MobieleEditor({
 
       {/* Eén onderdeel: een eigen pagina met de naam bovenaan. */}
       {modus === "bewerken" && werkProduct && (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-4" {...autosaveVangnet}>
           {kopNode}
           <div className="flex items-center gap-3">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent text-primary">

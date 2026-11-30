@@ -13,7 +13,9 @@ import { arbeidTariefVoorStapEenheid } from "@/app/lib/calculate";
 import { STAP_WOORD } from "@/app/lib/werkzaamheid";
 import type { UrenConfig } from "@/app/lib/werktempo";
 import type { CostSettings } from "@/app/generated/prisma/client";
-import { Alert, AlertDescription } from "@/app/components/shadcn/alert";
+import { OpslaanStatus } from "./producten/editor/opslaan-status";
+import { autosaveVangnet, useAutosave } from "./producten/editor/use-autosave";
+import { parseGetal } from "@/app/lib/sjablonen";
 
 // De tarieven van deze rekentool (al opgelost met de bedrijfsstandaarden),
 // gedeeld door het overzicht, de wizard en het bewerkscherm, zodat een
@@ -67,8 +69,8 @@ export function TarievenProvider({
         costSettings={costSettings}
         tarief={tarief}
         onOpgeslagen={(t) => {
+          // Het scherm blijft open: elke wijziging wordt automatisch opgeslagen en werkt meteen door in de rekentool.
           setCostSettings((c) => ({ ...c, ...t }));
-          setOpen(false);
           router.refresh();
         }}
       />
@@ -112,52 +114,50 @@ function TarievenSheet({
   const [tariefTekst, setTariefTekst] = useState(String(tarief));
   const [voorrij, setVoorrij] = useState(String(costSettings.voorrijTarief));
   const [transport, setTransport] = useState(String(costSettings.transportTarief));
-  const [fout, setFout] = useState<string | null>(null);
-  const [bezig, setBezig] = useState(false);
-
-  async function opslaan(e: React.FormEvent) {
-    e.preventDefault();
-    setBezig(true);
-    setFout(null);
-    const r = await repo.slaTarievenOp(toolId, { tarief: tariefTekst, voorrij, transport });
-    setBezig(false);
-    if (r.ok) {
+  // Een bedrag dat leeg of negatief is wordt niet opgeslagen: het vorige bedrag blijft staan.
+  const veldFout = (t: string) => {
+    const n = parseGetal(t, NaN);
+    return t.trim() === "" || Number.isNaN(n) || n < 0 ? "Vul een bedrag in (0 mag ook). Tot dan blijft het vorige bedrag staan." : undefined;
+  };
+  const fouten = { tarief: veldFout(tariefTekst), voorrij: veldFout(voorrij), transport: veldFout(transport) };
+  const geldig = !fouten.tarief && !fouten.voorrij && !fouten.transport;
+  const autosave = useAutosave(
+    JSON.stringify({ tarief: tariefTekst, voorrij, transport }),
+    async (w) => {
+      const r = await repo.slaTarievenOp(toolId, JSON.parse(w));
+      if (!r.ok) return { ok: false, error: r.error };
       const { arbeidTariefUur, arbeidTariefDagdeel, arbeidTariefDag, voorrijTarief, transportTarief } = r.tarieven;
       onOpgeslagen({ arbeidTariefUur, arbeidTariefDagdeel, arbeidTariefDag, voorrijTarief, transportTarief });
-    } else {
-      setFout(r.error);
-    }
-  }
+      return { ok: true };
+    },
+    { uitgeschakeld: !geldig }
+  );
 
   const werk = { dagdeel: "een ochtend of middag", dag: "een dag", uur: "een uur" }[stap.enkelvoud];
 
   return (
     <Sheet open={open} onClose={onClose} title="Mijn tarieven" description="Eén keer instellen, geldt voor al je onderdelen.">
-      <form onSubmit={opslaan} className="flex flex-col gap-4">
-        {fout && (
-          <Alert variant="destructive"><AlertDescription>
-            {fout}
-          </AlertDescription></Alert>
-        )}
+      <div className="flex flex-col gap-4" onBlurCapture={autosaveVangnet.onBlurCapture}>
         <Field
           label={`Tarief per ${stap.enkelvoud}`}
           htmlFor="tarief-arbeid"
+          error={fouten.tarief}
           hint={`Wat je de klant rekent voor ${werk} werk, inclusief marge.`}
         >
-          <UnitInput id="tarief-arbeid" prefix="€" value={tariefTekst} onChange={(e) => setTariefTekst(e.target.value)} />
+          <UnitInput id="tarief-arbeid" prefix="€" value={tariefTekst} onChange={(e) => setTariefTekst(e.target.value)} aria-invalid={fouten.tarief ? true : undefined} />
         </Field>
         <div className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2">
-          <Field label="Voorrijkosten" htmlFor="tarief-voorrij" hint="Wordt per onderdeel gerekend dat je klant kiest.">
-            <UnitInput id="tarief-voorrij" prefix="€" value={voorrij} onChange={(e) => setVoorrij(e.target.value)} />
+          <Field label="Voorrijkosten" htmlFor="tarief-voorrij" error={fouten.voorrij} hint="Wordt per onderdeel gerekend dat je klant kiest.">
+            <UnitInput id="tarief-voorrij" prefix="€" value={voorrij} onChange={(e) => setVoorrij(e.target.value)} aria-invalid={fouten.voorrij ? true : undefined} />
           </Field>
-          <Field label="Transport" htmlFor="tarief-transport" hint="Wordt per onderdeel gerekend dat je klant kiest.">
-            <UnitInput id="tarief-transport" prefix="€" value={transport} onChange={(e) => setTransport(e.target.value)} />
+          <Field label="Transport" htmlFor="tarief-transport" error={fouten.transport} hint="Wordt per onderdeel gerekend dat je klant kiest.">
+            <UnitInput id="tarief-transport" prefix="€" value={transport} onChange={(e) => setTransport(e.target.value)} aria-invalid={fouten.transport ? true : undefined} />
           </Field>
         </div>
-        <Button type="submit" size="lg" disabled={bezig} className="w-full">
-          {bezig ? "Opslaan…" : "Opslaan"}
-        </Button>
-      </form>
+        <div aria-live="polite">
+          <OpslaanStatus status={autosave.status} ongeldig={!geldig} fout={autosave.fout} onOpnieuw={autosave.opnieuw} />
+        </div>
+      </div>
     </Sheet>
   );
 }
