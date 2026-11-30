@@ -382,6 +382,7 @@ export async function duplicateToolAction(formData: FormData) {
             create: product.materiaalCategorieen.map((categorie) => ({
               naam: categorie.naam,
               verplicht: categorie.verplicht,
+              displayMode: categorie.displayMode,
               order: categorie.order,
               materialen: {
                 create: categorie.materialen.map((materiaal) => ({

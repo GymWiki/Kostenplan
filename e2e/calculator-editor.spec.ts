@@ -153,12 +153,12 @@ test.describe("editor: Voorbeeld/Uitproberen met tegels", () => {
 // tabblad niet stil overschrijven (breaktest F4). Een eigen opvolgende opslag in hetzelfde tabblad blijft gewoon werken.
 test.describe("editor: twee tabbladen", () => {
   test.use({ gebruiker: "auto" });
+  // Eerst overslaan, dan pas het slot nemen: op de telefoon hoeft deze test niet op het slot te wachten.
+  test.beforeEach(({}, info) => test.skip(info.project.name === "mobiel", "de mobiele editor opent onderdelen in een sheet (zelfde opslag, zelfde server-controle)"));
   test.beforeEach(async ({ toolSlot }) => {
     void toolSlot;
   });
   test.describe.configure({ mode: "serial" });
-
-  test.beforeEach(({}, info) => test.skip(info.project.name === "mobiel", "de mobiele editor opent onderdelen in een sheet (zelfde opslag, zelfde server-controle)"));
 
   test("een verouderd tabblad meldt het conflict in plaats van te overschrijven", async ({ page, context }, info) => {
     const s = seed()[info.project.name === "mobiel" ? "a1" : "a2"];
@@ -246,10 +246,10 @@ test.describe("editor: secties in het zijpaneel", () => {
 // Klik-om-te-bewerken: een element in het voorbeeld opent het juiste veld in het zijpaneel, ook als het paneel op een andere sectie stond.
 test.describe("editor: klik in het voorbeeld opent het veld", () => {
   test.use({ gebruiker: "a2" });
+  test.beforeEach(({}, info) => test.skip(info.project.name === "mobiel", "op de telefoon staat het voorbeeld alleen in de modus Voorbeeld; daar bewerk je via de lijst"));
   test.beforeEach(async ({ toolSlot }) => {
     void toolSlot;
   });
-  test.beforeEach(({}, info) => test.skip(info.project.name === "mobiel", "op de telefoon staat het voorbeeld alleen in de modus Voorbeeld; daar bewerk je via de lijst"));
 
   test("titel, introtekst, kop en onderdeel in het voorbeeld → focus op het juiste veld", async ({ page }) => {
     const s = seed().a2;

@@ -162,6 +162,7 @@ export async function kopieerWerkzaamheidAction(
         create: bron.materiaalCategorieen.map((c) => ({
           naam: c.naam,
           verplicht: c.verplicht,
+          displayMode: c.displayMode,
           order: c.order,
           materialen: {
             create: c.materialen.map((m) => ({

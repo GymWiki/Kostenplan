@@ -16,7 +16,7 @@ import { StappenWeergave, StappenVoortgang } from "./weergaven/stappen";
 import { OverzichtWeergave } from "./weergaven/overzicht";
 import { useSmalScherm, useZichtbaarGebied } from "./weergaven/host-viewport";
 import Link from "next/link";
-import { Minus, Plus, Printer, Mail, Phone, Image as ImageIcon, Check } from "lucide-react";
+import { Minus, Plus, Printer, Mail, Phone, Image as ImageIcon } from "lucide-react";
 import { bedragTop, type Bedrag, type BreakdownRange } from "@/app/lib/calculate";
 import { configVanProducten } from "@/app/lib/pricing/adapters";
 import { berekenPrijs } from "@/app/lib/pricing/engine";
@@ -40,6 +40,8 @@ import { Card, CardContent } from "@/app/components/shadcn/card";
 import { Logo } from "@/app/components/ui/logo";
 import { DecimalInput, Input } from "@/app/components/shadcn/input";
 import { Label } from "@/app/components/shadcn/label";
+import { OptionGroupInput } from "./option-group-input";
+import { effectieveGroepWeergave } from "@/app/lib/werkzaamheid";
 import { NativeSelect } from "@/app/components/shadcn/native-select";
 import { Button } from "@/app/components/shadcn/button";
 import { ThemeToggle } from "@/app/components/ui/theme-toggle";
@@ -879,76 +881,22 @@ export function ProductCard({
                       </span>
                     )}
                   </Label>
-                  {hasFotos || kaartenAltijd ? (
-                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                      {category.materialen.map((material) => {
-                        const isSelected = materialSelections[category.id] === material.id;
-                        return (
-                          <button
-                            key={material.id}
-                            type="button"
-                            onClick={() => onMaterialSelect(category.id, material.id)}
-                            {...doel(`materiaal:${product.id}:${material.id}`)}
-                            aria-pressed={isSelected}
-                            className={cn(
-                              "flex flex-col items-center gap-1.5 rounded-md border-2 p-2 text-center transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-                              isSelected
-                                ? "border-[var(--brand-primary)] bg-[var(--brand-primary)]/10"
-                                : "border-border bg-card hover:border-[var(--brand-primary)]/40 hover:bg-secondary"
-                            )}
-                          >
-                            <div className="relative">
-                              {material.foto ? (
-                                // eslint-disable-next-line @next/next/no-img-element -- external Supabase Storage URL, not a local asset
-                                <img
-                                  src={material.foto}
-                                  alt=""
-                                  width={64}
-                                  height={64}
-                                  className="h-16 w-16 rounded-md object-cover"
-                                />
-                              ) : (
-                                <span className="flex h-16 w-16 items-center justify-center rounded-md bg-[var(--brand-primary)]/10 text-foreground">
-                                  {ProductIcon ? (
-                                    <ProductIcon className="h-6 w-6" />
-                                  ) : (
-                                    <ImageIcon className="h-6 w-6" />
-                                  )}
-                                </span>
-                              )}
-                              {isSelected && (
-                                <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-[var(--brand-primary)] text-[var(--brand-primary-foreground)] ring-2 ring-card">
-                                  <Check className="h-3 w-3" />
-                                </span>
-                              )}
-                            </div>
-                            <span className="text-xs font-medium text-foreground">
-                              {material.naam}
-                            </span>
-                            <span className="text-xs text-muted-foreground">
-                              {formatCurrencyRange(materiaalPrijsWeergave(material))} /{" "}
-                              {klantEenheidLabel(product.eenheid)}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  ) : (
-                    <Select
-                      id={`materiaal-${category.id}`}
-                      value={materialSelections[category.id] ?? ""}
-                      onChange={(e) => onMaterialSelect(category.id, e.target.value)}
-                      className={ontbreektVerplichteKeuze ? "border-destructive" : undefined}
-                    >
-                      <option value="">Kies {category.naam.toLowerCase()}</option>
-                      {category.materialen.map((material) => (
-                        <option key={material.id} value={material.id}>
-                          {material.naam} — {formatCurrencyRange(materiaalPrijsWeergave(material))}{" "}
-                          / {klantEenheidLabel(product.eenheid)}
-                        </option>
-                      ))}
-                    </Select>
-                  )}
+                  <OptionGroupInput
+                    id={`materiaal-${category.id}`}
+                    label={category.naam}
+                    mode={effectieveGroepWeergave(category.displayMode, { heeftFotos: hasFotos, kaartenAltijd })}
+                    opties={category.materialen.map((material) => ({
+                      id: material.id,
+                      naam: material.naam,
+                      prijsTekst: `${formatCurrencyRange(materiaalPrijsWeergave(material))} / ${klantEenheidLabel(product.eenheid)}`,
+                      foto: material.foto,
+                      icoon: ProductIcon ? <ProductIcon className="h-6 w-6" /> : <ImageIcon className="h-6 w-6" />,
+                      attrs: doel(`materiaal:${product.id}:${material.id}`),
+                    }))}
+                    waarde={materialSelections[category.id]}
+                    onChange={(materiaalId) => onMaterialSelect(category.id, materiaalId)}
+                    ongeldig={Boolean(ontbreektVerplichteKeuze)}
+                  />
                 </div>
               );
             })}

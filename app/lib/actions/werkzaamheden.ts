@@ -80,10 +80,12 @@ export async function saveWerkzaamheidAction(
     let categorie = product.materiaalCategorieen[0];
     if (!categorie) {
       const nieuw = await tx.materialCategory.create({
-        data: { productId: product.id, naam: "Materiaal", verplicht: true, order: 0 },
+        data: { productId: product.id, naam: "Materiaal", verplicht: true, order: 0, displayMode: draft.groepWeergave ?? null },
         include: { materialen: true },
       });
       categorie = nieuw;
+    } else if (draft.groepWeergave !== undefined && draft.groepWeergave !== categorie.displayMode) {
+      await tx.materialCategory.update({ where: { id: categorie.id }, data: { displayMode: draft.groepWeergave } });
     }
 
     const bestaande = new Set(categorie.materialen.map((m) => m.id));

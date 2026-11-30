@@ -738,6 +738,9 @@ model MaterialCategory {
   // aanvragen. Zonder dit blijft een prijsindicatie mogelijk terwijl
   // materiaalkosten stil op €0 blijven staan omdat er niets is gekozen.
   verplicht Boolean @default(false)
+  // Hoe de klant uit deze groep kiest: "cards" (kaarten), "list" (lijst met keuzerondjes) of "dropdown" (keuzelijst).
+  // Leeg (bestaande groepen) = zoals voorheen: kaarten als er foto's zijn, anders een keuzelijst.
+  displayMode String?
 
   materialen MaterialOption[]
 

@@ -118,6 +118,19 @@ export type ExtraRij = {
   altijd: boolean;
 };
 
+// Hoe de klant uit de keuzegroep (de materialen) kiest.
+export type GroepWeergave = "cards" | "list" | "dropdown";
+export const GROEP_WEERGAVEN: GroepWeergave[] = ["cards", "list", "dropdown"];
+export const GROEP_WEERGAVE_LABEL: Record<GroepWeergave, string> = { cards: "Kaarten", list: "Lijst", dropdown: "Dropdown" };
+export const isGroepWeergave = (w: unknown): w is GroepWeergave => typeof w === "string" && (GROEP_WEERGAVEN as string[]).includes(w);
+
+// Wat de klant ziet: de gekozen weergave, en zolang er geen keuze is gemaakt (bestaande groepen) zoals voorheen:
+// kaarten als er foto's zijn of de rekentool in een venster staat, anders een keuzelijst.
+export function effectieveGroepWeergave(displayMode: string | null | undefined, opties: { heeftFotos: boolean; kaartenAltijd?: boolean }): GroepWeergave {
+  if (isGroepWeergave(displayMode)) return displayMode;
+  return opties.heeftFotos || opties.kaartenAltijd ? "cards" : "dropdown";
+}
+
 export type WerkzaamheidDraft = {
   naam: string;
   methode: Methode | null;
@@ -131,6 +144,8 @@ export type WerkzaamheidDraft = {
   materialen: MateriaalRij[];
   // Optioneel: ontbreekt = extra's niet aanraken bij opslaan.
   extras?: ExtraRij[];
+  // Weergave van de keuzegroep voor de klant. Ontbreekt (undefined) = niet aanraken; null = zoals voorheen (zie effectieveGroepWeergave).
+  groepWeergave?: GroepWeergave | null;
 };
 
 export type ProductMetRelaties = Product & {
@@ -184,6 +199,7 @@ export function draftVanProduct(product: ProductMetRelaties): WerkzaamheidDraft 
     transportPerDag: product.transportPerDag,
     bandbreedte: (eerste?.materialen ?? []).some((m) => m.prijsType === "BANDBREEDTE"),
     werktempoPerMateriaal: (eerste?.materialen ?? []).some((m) => m.productiviteitOverride != null),
+    groepWeergave: isGroepWeergave(eerste?.displayMode) ? eerste.displayMode : null,
     materialen,
     extras: product.extraOpties.map<ExtraRij>((e) => ({
       sleutel: e.id,
@@ -289,6 +305,7 @@ export function draftBasis(d: WerkzaamheidDraft): string {
     transportPerDag: d.transportPerDag,
     bandbreedte: d.bandbreedte,
     werktempoPerMateriaal: d.werktempoPerMateriaal,
+    groepWeergave: d.groepWeergave ?? null,
     materialen: op(d.materialen).map((m) => [m.id ?? m.sleutel, m.naam, m.prijs, m.prijsMin, m.prijsMax, m.productiviteitOverride, m.isVoorbeeld]),
     extras: op(d.extras ?? []).map((e) => [e.id ?? e.sleutel, e.naam, e.prijs, e.type, e.altijd]),
   });
@@ -430,6 +447,7 @@ export function bouwPreviewProduct({
     naam: eersteCategorie?.naam ?? "Materiaal",
     order: 0,
     verplicht: eersteCategorie?.verplicht ?? true,
+    displayMode: draft.groepWeergave !== undefined ? draft.groepWeergave : (eersteCategorie?.displayMode ?? null),
     createdAt: eersteCategorie?.createdAt ?? nu,
     // Alleen actieve opties zijn voor de klant zichtbaar.
     materialen: materialen.filter((m) => m.actief),
