@@ -802,7 +802,7 @@ export function RekentoolEditor(props: EditorProps) {
 
 
   return (
-    <div className={cn("flex min-h-[32rem] flex-col", gast ? "h-dvh" : "-mx-4 -my-6 h-[calc(100dvh-4rem)] md:-mx-8 md:-my-8")}>
+    <div data-editor-root className={cn("flex min-h-0 flex-col", gast ? "h-dvh" : "min-h-0 flex-1")}>
       {gast && (
         <div role="status" className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 bg-accent px-4 py-2 text-sm text-foreground">
           <p className="min-w-0 flex-1">
@@ -928,7 +928,7 @@ export function RekentoolEditor(props: EditorProps) {
 
         {/* Paneel (desktop) */}
         {modus === "bewerken" && (
-          <aside aria-label="Aanpassen" className="w-[400px] shrink-0 overflow-y-auto overscroll-contain border-l border-border bg-background p-4">
+          <aside aria-label="Aanpassen" className="relative w-[400px] shrink-0 overflow-y-auto overscroll-contain border-l border-border bg-background p-4">
             {paneelInhoud}
           </aside>
         )}
