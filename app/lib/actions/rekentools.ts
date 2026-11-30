@@ -130,10 +130,19 @@ export async function kopieerWerkzaamheidAction(
     return { ok: false, error: `Je hebt de limiet van ${limiet} onderdelen voor het Gratis-pakket bereikt.` };
   }
   const order = await prisma.product.count({ where: { toolId: doelToolId } });
+  // Dupliceren binnen dezelfde rekentool: de kopie krijgt een eigen naam ("Schutting (kopie)", "(kopie 2)"…), anders zie je
+  // niet welke welke is. Naar een andere rekentool houdt de kopie zijn naam.
+  let kopieNaam = bron.naam;
+  if (bron.toolId === doelToolId) {
+    const namen = new Set((await prisma.product.findMany({ where: { toolId: doelToolId }, select: { naam: true } })).map((p) => p.naam));
+    const basis = bron.naam.replace(/ \(kopie( \d+)?\)$/, "").slice(0, 100);
+    kopieNaam = `${basis} (kopie)`;
+    for (let n = 2; namen.has(kopieNaam); n++) kopieNaam = `${basis} (kopie ${n})`;
+  }
   const kopie = await prisma.product.create({
     data: {
       toolId: doelToolId,
-      naam: bron.naam,
+      naam: kopieNaam,
       omschrijving: bron.omschrijving,
       eenheid: bron.eenheid,
       sjabloon: bron.sjabloon,

@@ -471,7 +471,7 @@ export function RekentoolEditor(props: EditorProps) {
           hernoemRef={hernoemRef}
         />
       )}
-      {paneel.startsWith("werkzaamheid:") && !geselecteerdProduct && <p className="text-sm text-muted-foreground">Laden…</p>}
+      {paneel.startsWith("werkzaamheid:") && !geselecteerdProduct && <p role="status" className="text-sm text-muted-foreground">Dit onderdeel is niet gevonden. Mogelijk is het verwijderd; kies hierboven &ldquo;Terug naar overzicht&rdquo;.</p>}
       {paneel === "toevoegen" && (
         <PaneelToevoegen
           toolId={toolId}
