@@ -58,12 +58,11 @@ export function EmbedSettingsForm({
                 <option value="VAST">Vaste breedte</option>
               </Select>
             </div>
-            {breedte === "VAST" && (
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="vasteBreedtePx">Vaste breedte (px)</Label>
-                <DecimalInput id="vasteBreedtePx" name="vasteBreedtePx" defaultValue={embedConfig.vasteBreedtePx} />
-              </div>
-            )}
+            {/* Blijft in het formulier (verborgen bij volledige breedte): de server leest het veld altijd mee. */}
+            <div className={breedte === "VAST" ? "flex flex-col gap-1.5" : "hidden"}>
+              <Label htmlFor="vasteBreedtePx">Vaste breedte (px)</Label>
+              <DecimalInput id="vasteBreedtePx" name="vasteBreedtePx" defaultValue={embedConfig.vasteBreedtePx} />
+            </div>
           </div>
 
           <div className="flex flex-col gap-1.5">
