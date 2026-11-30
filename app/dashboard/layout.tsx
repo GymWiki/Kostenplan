@@ -30,11 +30,11 @@ export default async function DashboardLayout({
 
   return (
     <KopProvider>
-    <div data-admin-theme className={`flex min-h-screen bg-background text-foreground ${adminFontClasses}`}>
-      <aside className="hidden w-64 shrink-0 border-r border-border md:flex">
+    <div data-admin-theme className={`flex min-h-screen bg-background text-foreground md:has-[[data-editor-root]]:h-dvh md:has-[[data-editor-root]]:overflow-hidden ${adminFontClasses}`}>
+      <aside className="hidden w-64 shrink-0 overflow-y-auto border-r border-border md:flex">
         <Sidebar />
       </aside>
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <MobieleKop />
         <Topbar
           bedrijfsnaam={company.naam}
@@ -47,8 +47,8 @@ export default async function DashboardLayout({
             i.p.v. per pagina, dekt elke bestaande en toekomstige pagina
             automatisch; instellingenpagina's die zelf al een nauwere
             max-w-2xl gebruiken nestelen daar gewoon binnen. */}
-        <main id="main-content" className="flex-1 px-4 py-4 pb-24 md:px-8 md:py-8 md:pb-8">
-          <div className="mx-auto max-w-[1800px]">{children}</div>
+        <main id="main-content" className="min-h-0 flex-1 px-4 py-4 pb-24 md:px-8 md:py-8 md:pb-8 md:has-[[data-editor-root]]:p-0! md:has-[[data-editor-root]]:flex md:has-[[data-editor-root]]:flex-col md:has-[[data-editor-root]]:overflow-hidden">
+          <div className="mx-auto max-w-[1800px] md:has-[[data-editor-root]]:flex md:has-[[data-editor-root]]:min-h-0 md:has-[[data-editor-root]]:w-full md:has-[[data-editor-root]]:flex-1 md:has-[[data-editor-root]]:flex-col">{children}</div>
         </main>
       </div>
       <Tabbalk nieuweLeads={nieuweLeads} profielWaarschuwing={profielWaarschuwing} />
