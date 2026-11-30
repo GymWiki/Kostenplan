@@ -10,7 +10,7 @@ import type { EditorProps } from "./rekentool-editor";
 import { parseWerkgebied } from "@/app/lib/werkgebied/schema";
 
 const GELDIGE_PANELEN = ["uiterlijk", "resultaat", "aanvraag", "weergave", "website", "toevoegen", "aangepast", "account", "algemeen", "checklist", "prijzen"];
-// ?sectie=… (algemeen, checklist, weergave, onderdelen, prijzen, uiterlijk) opent de editor op die sectie; zonder keuze kiest de editor zelf (zie startPaneel "auto").
+// ?sectie=… (algemeen, checklist, weergave, onderdelen, prijzen, uiterlijk) opent de editor op die sectie; zonder keuze opent het hoofdmenu (startPaneel "menu").
 const SECTIE_NAAR_PANEEL: Record<string, string> = { algemeen: "algemeen", checklist: "checklist", weergave: "weergave", onderdelen: "start", prijzen: "prijzen", uiterlijk: "uiterlijk" };
 
 // Alle gegevens voor de rekentool-editor van een ingelogde hovenier. (De gast-
@@ -73,7 +73,7 @@ export async function laadEditorProps(toolId: string, paneel: string | undefined
 
   const paneelUitSectie = sectie ? SECTIE_NAAR_PANEEL[sectie] : undefined;
   const startPaneel =
-    paneel && (GELDIGE_PANELEN.includes(paneel) || paneel.startsWith("werkzaamheid:")) ? paneel : (paneelUitSectie ?? "auto");
+    paneel && (GELDIGE_PANELEN.includes(paneel) || paneel.startsWith("werkzaamheid:")) ? paneel : (paneelUitSectie ?? "menu");
 
   return {
     toolId,
