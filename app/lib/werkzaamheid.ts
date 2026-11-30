@@ -116,6 +116,8 @@ export type ExtraRij = {
   prijs: string;
   type: "PER_EENHEID" | "PER_STUK";
   altijd: boolean;
+  // Hoeveel van de hoeveelheid van het onderdeel (in zijn eenheid) deze optie per stuk vervangt, als tekst ("1,2"). Leeg of 0 = niets.
+  vervangt?: string;
 };
 
 // Hoe de klant uit de keuzegroep (de materialen) kiest.
@@ -208,6 +210,7 @@ export function draftVanProduct(product: ProductMetRelaties): WerkzaamheidDraft 
       prijs: formatGetalInvoer(e.prijs),
       type: e.type,
       altijd: e.altijd,
+      vervangt: e.vervangtHoeveelheid ? formatGetalInvoer(e.vervangtHoeveelheid) : "",
     })),
   };
 }
@@ -244,6 +247,8 @@ export type RijFout = { sleutel: string; veld: "naam" | "prijs" | "prijsMin" | "
 export const MAX_MATERIAALPRIJS = 100_000;
 // Een werktempo (per uur, dagdeel of dag) boven dit getal is een typefout; zonder grens kon een waarde als 1e+20 het onderdeel blokkeren.
 export const MAX_WERKTEMPO = 100_000;
+// Hoeveel een extra optie per stuk van de hoeveelheid mag vervangen.
+export const MAX_VERVANGT = 100_000;
 
 export function valideerMaterialen(d: WerkzaamheidDraft): RijFout[] {
   const fouten: RijFout[] = [];
@@ -276,7 +281,7 @@ export function valideerMaterialen(d: WerkzaamheidDraft): RijFout[] {
   return fouten;
 }
 
-export type ExtraFout = { sleutel: string; veld: "naam" | "prijs"; melding: string };
+export type ExtraFout = { sleutel: string; veld: "naam" | "prijs" | "vervangt"; melding: string };
 
 export function valideerExtras(d: WerkzaamheidDraft): ExtraFout[] {
   const fouten: ExtraFout[] = [];
@@ -287,6 +292,11 @@ export function valideerExtras(d: WerkzaamheidDraft): ExtraFout[] {
     const prijs = parseGetal(e.prijs, NaN);
     if (Number.isNaN(prijs) || prijs < 0) {
       fouten.push({ sleutel: e.sleutel, veld: "prijs", melding: "Vul een bedrag in (0 mag ook)." });
+    }
+    if ((e.vervangt ?? "").trim() !== "") {
+      const v = parseGetal(e.vervangt ?? "", NaN);
+      if (Number.isNaN(v) || v < 0) fouten.push({ sleutel: e.sleutel, veld: "vervangt", melding: "Vul een getal in, bijvoorbeeld 1,2 (leeg of 0 = geen effect)." });
+      else if (v > MAX_VERVANGT) fouten.push({ sleutel: e.sleutel, veld: "vervangt", melding: "Dit is erg veel. Controleer of je het goed hebt ingevuld." });
     }
   }
   return fouten;
@@ -307,7 +317,7 @@ export function draftBasis(d: WerkzaamheidDraft): string {
     werktempoPerMateriaal: d.werktempoPerMateriaal,
     groepWeergave: d.groepWeergave ?? null,
     materialen: op(d.materialen).map((m) => [m.id ?? m.sleutel, m.naam, m.prijs, m.prijsMin, m.prijsMax, m.productiviteitOverride, m.isVoorbeeld]),
-    extras: op(d.extras ?? []).map((e) => [e.id ?? e.sleutel, e.naam, e.prijs, e.type, e.altijd]),
+    extras: op(d.extras ?? []).map((e) => [e.id ?? e.sleutel, e.naam, e.prijs, e.type, e.altijd, e.vervangt ?? ""]),
   });
 }
 
@@ -377,6 +387,7 @@ function previewExtras(draft: WerkzaamheidDraft, origineel: ProductMetRelaties |
       prijs: parseGetal(r.prijs, 0),
       type: r.type,
       altijd: r.altijd,
+      vervangtHoeveelheid: parseGetal(r.vervangt ?? "", 0) > 0 ? parseGetal(r.vervangt ?? "", 0) : null,
       foto: bestaand?.foto ?? null,
       actief: bestaand?.actief ?? true,
       order: i,

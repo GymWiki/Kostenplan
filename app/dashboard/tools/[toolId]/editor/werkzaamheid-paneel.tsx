@@ -610,7 +610,7 @@ export function WerkzaamheidPaneel({
 }
 
 function nieuweExtra(altijd: boolean): ExtraRij {
-  return { sleutel: nieuweSleutel(), naam: "", prijs: "", type: altijd ? "PER_STUK" : "PER_EENHEID", altijd };
+  return { sleutel: nieuweSleutel(), naam: "", prijs: "", type: altijd ? "PER_STUK" : "PER_EENHEID", altijd, vervangt: "" };
 }
 
 function BlokKaart({ blok, onVerwijder, children }: { blok: Blok; onVerwijder: () => void; children: React.ReactNode }) {
@@ -645,7 +645,7 @@ function ExtraRijen({
 }: {
   altijd: boolean;
   rijen: ExtraRij[];
-  fouten: { sleutel: string; veld: "naam" | "prijs"; melding: string }[];
+  fouten: { sleutel: string; veld: "naam" | "prijs" | "vervangt"; melding: string }[];
   onChange: (rijen: ExtraRij[]) => void;
   eenheidKort: string;
 }) {
@@ -656,6 +656,7 @@ function ExtraRijen({
       {eigen.map((r) => {
         const naamFout = fouten.find((f) => f.sleutel === r.sleutel && f.veld === "naam");
         const prijsFout = fouten.find((f) => f.sleutel === r.sleutel && f.veld === "prijs");
+        const vervangtFout = fouten.find((f) => f.sleutel === r.sleutel && f.veld === "vervangt");
         return (
           <div key={r.sleutel} className="flex flex-col gap-2 rounded-lg border border-border p-3">
             <Field label={altijd ? "Naam van de toeslag" : "Vraag aan de klant"} htmlFor={`x-${r.sleutel}-naam`} error={naamFout?.melding}>
@@ -682,6 +683,16 @@ function ExtraRijen({
                 </select>
               </Field>
             </div>
+            {!altijd && (
+              <Field
+                label="Vervangt hoeveelheid hoofdproduct"
+                htmlFor={`x-${r.sleutel}-vervangt`}
+                error={vervangtFout?.melding}
+                hint={`Optioneel. Bijvoorbeeld: een poort vervangt 1,2 ${eenheidKort} per stuk. Leeg of 0 = geen effect.`}
+              >
+                <UnitInput id={`x-${r.sleutel}-vervangt`} data-edit-field={`extra-vervangt:${r.id ?? r.sleutel}`} suffix={`${eenheidKort} per stuk`} value={r.vervangt ?? ""} placeholder="0" onChange={(e) => update(r.sleutel, { vervangt: e.target.value })} />
+              </Field>
+            )}
             <Button type="button" variant="ghost" size="sm" className="self-end" onClick={() => onChange(rijen.filter((x) => x.sleutel !== r.sleutel))}>
               <Trash2 className="h-4 w-4" aria-hidden="true" /> Verwijderen
             </Button>

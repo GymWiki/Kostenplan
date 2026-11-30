@@ -806,6 +806,9 @@ model ExtraOption {
   // Toeslag: telt altijd mee (niet door de klant te kiezen). Vast bedrag
   // (PER_STUK) of per eenheid van de hoeveelheid (PER_EENHEID).
   altijd       Boolean         @default(false)
+  // Vervangt een deel van de hoeveelheid van het onderdeel (in de eenheid van het onderdeel) per gekozen stuk, bijv. een poort die
+  // 1,2 m schutting vervangt. Leeg of 0 = geen effect. Zie app/lib/pricing/hoeveelheid.ts.
+  vervangtHoeveelheid Float?
   actief       Boolean         @default(true)
   order        Int             @default(0)
 

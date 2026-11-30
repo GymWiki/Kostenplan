@@ -41,7 +41,9 @@ import { Logo } from "@/app/components/ui/logo";
 import { DecimalInput, Input } from "@/app/components/shadcn/input";
 import { Label } from "@/app/components/shadcn/label";
 import { OptionGroupInput } from "./option-group-input";
-import { effectieveGroepWeergave } from "@/app/lib/werkzaamheid";
+import { vervangenUitleg } from "@/app/lib/pricing/hoeveelheid";
+import type { Vervanger } from "@/app/lib/pricing/hoeveelheid";
+import { effectieveGroepWeergave, kortEenheid } from "@/app/lib/werkzaamheid";
 import { NativeSelect } from "@/app/components/shadcn/native-select";
 import { Button } from "@/app/components/shadcn/button";
 import { ThemeToggle } from "@/app/components/ui/theme-toggle";
@@ -430,6 +432,7 @@ export function Calculator({
       kaartenAltijd
       prijsVerborgen={verborgen}
       eigenPrijs={onderdeelIsGeldig(resultaatLive, product.id) ? (onderdeelPerId.get(product.id)?.subtotaalExclCenten ?? 0) / 100 : 0}
+      vervangenTekst={vervangenTekstVan(onderdeelPerId.get(product.id), kortEenheid(product.eenheid))}
       qty={onderdeelPerId.get(product.id)?.hoeveelheid ?? 0}
       onQtyChange={(qty) => zetHoeveelheid(product.id, qty)}
       sjabloonInvoer={productSjabloonInvoer[product.id] ?? {}}
@@ -587,6 +590,7 @@ export function Calculator({
                         product={product}
                         prijsVerborgen={prijsVerborgen}
                         eigenPrijs={onderdeelIsGeldig(resultaatLive, product.id) ? (onderdeelPerId.get(product.id)?.subtotaalExclCenten ?? 0) / 100 : 0}
+      vervangenTekst={vervangenTekstVan(onderdeelPerId.get(product.id), kortEenheid(product.eenheid))}
                         qty={onderdeelPerId.get(product.id)?.hoeveelheid ?? 0}
                         onQtyChange={(qty) => zetHoeveelheid(product.id, qty)}
                         sjabloonInvoer={productSjabloonInvoer[product.id] ?? {}}
@@ -768,6 +772,11 @@ function materiaalPrijsWeergave(material: MaterialOption): Bedrag {
   return material.prijs;
 }
 
+// Onder de invoer: wat gekozen extra opties van de hoeveelheid afhalen ("7 m − 2 × Metalen tussenstuk (1,8 m) = 3,4 m"); null als er niets wordt vervangen.
+function vervangenTekstVan(o: { hoeveelheid: number; effectieveHoeveelheid: number; vervangen: Vervanger[] } | undefined, eenheid: string): string | null {
+  return o ? vervangenUitleg(o.hoeveelheid, eenheid, { effectief: o.effectieveHoeveelheid, vervangen: o.vervangen }) : null;
+}
+
 export function ProductCard({
   product,
   eigenPrijs,
@@ -783,7 +792,10 @@ export function ProductCard({
   kaal = false,
   kaartenAltijd = false,
   prijsVerborgen = false,
+  vervangenTekst = null,
 }: {
+  // Wat gekozen extra opties van de hoeveelheid vervangen, voor onder de invoer.
+  vervangenTekst?: string | null;
   // In een venster of paneel (tegels, stappen): zonder eigen kaartrand, materiaal altijd als keuzekaarten.
   kaal?: boolean;
   kaartenAltijd?: boolean;
@@ -863,6 +875,12 @@ export function ProductCard({
           <div className="border-t border-border pt-4">
             <SjabloonInvoer product={product} invoer={sjabloonInvoer} onInvoerChange={onSjabloonInvoerChange} />
           </div>
+        )}
+
+        {vervangenTekst && (
+          <p role="status" className="rounded-md bg-secondary/60 px-3 py-2 text-sm tabular-nums text-foreground">
+            {vervangenTekst}
+          </p>
         )}
 
         {active && (categoriesWithOptions.length > 0 || keuzeExtras.length > 0) && (

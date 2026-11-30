@@ -60,6 +60,7 @@ const extraSchema = z.object({
   prijs: getalTekst,
   type: z.enum(["PER_EENHEID", "PER_STUK"]),
   altijd: z.boolean(),
+  vervangt: getalTekst.optional(),
 });
 
 export const werkzaamheidDraftSchema = z.object({

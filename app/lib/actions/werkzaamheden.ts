@@ -116,7 +116,8 @@ export async function saveWerkzaamheidAction(
       const wegExtras = [...bestaandeExtras].filter((id) => !behoudenExtras.has(id));
       if (wegExtras.length > 0) await tx.extraOption.deleteMany({ where: { id: { in: wegExtras }, productId: product.id } });
       for (const [i, e] of draft.extras.entries()) {
-        const data = { naam: e.naam.trim(), prijs: parseGetal(e.prijs, 0), type: e.type, altijd: e.altijd, order: i };
+        const vervangt = parseGetal(e.vervangt ?? "", 0);
+        const data = { naam: e.naam.trim(), prijs: parseGetal(e.prijs, 0), type: e.type, altijd: e.altijd, vervangtHoeveelheid: vervangt > 0 ? vervangt : null, order: i };
         if (e.id && bestaandeExtras.has(e.id)) {
           await tx.extraOption.update({ where: { id: e.id }, data });
           ids[e.sleutel] = e.id;

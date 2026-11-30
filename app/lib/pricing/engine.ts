@@ -1,6 +1,7 @@
 import { berekenHoeveelheidVoorSjabloon, coerceVeldWaarden, klantVeldenVoorSjabloon, type SjabloonRegelResultaat } from "@/app/lib/sjablonen";
 import { ceilStap, MAX_BEDRAG_CENTEN, rondCenten, schoonGetal } from "./rond";
 import { regelTotaal, totalenVanRegels, type BtwGroep } from "./totalen";
+import { effectieveHoeveelheid, type Vervanger } from "./hoeveelheid";
 import { aanvullingTotMinimum, beoordeelLocatie, beoordeelMinimum, type LocatieBeoordeling } from "./locatie";
 import { urenPerEenheid, type UrenConfig } from "@/app/lib/werktempo";
 import type { ArbeidEenheid, PricingCategorie, PricingConfig, PricingInput, PricingMateriaal, PricingOnderdeel, PricingOnderdeelInvoer } from "./schema";
@@ -80,6 +81,10 @@ export type OnderdeelUitkomst = {
   naam: string;
   eenheid: string;
   hoeveelheid: number;
+  // De hoeveelheid waarover per eenheid is gerekend: de hoeveelheid min wat gekozen extra opties vervangen (zie hoeveelheid.ts).
+  effectieveHoeveelheid: number;
+  // Opties die een deel van de hoeveelheid vervangen (leeg als er niets wordt vervangen).
+  vervangen: Vervanger[];
   regels: PrijsRegel[];
   // Som van de regels van dit onderdeel (excl. btw), in centen.
   subtotaalExclCenten: number;
@@ -233,8 +238,13 @@ function rekenKern(config: PricingConfig, invoer: PricingInput, richting: Richti
   for (const od of config.onderdelen) {
     const inv = invoer.onderdelen[od.id];
     if (!inv) continue;
-    const { qty, artikelen } = leesHoeveelheid(od, inv, waarschuwingen);
-    if (qty <= 0 && artikelen.length === 0) continue;
+    const { qty: ingevoerd, artikelen } = leesHoeveelheid(od, inv, waarschuwingen);
+    if (ingevoerd <= 0 && artikelen.length === 0) continue;
+    // Gekozen extra opties kunnen een deel van de hoeveelheid vervangen (een poort in een schutting): per eenheid rekenen we over de rest.
+    const { effectief: qty, vervangen } = effectieveHoeveelheid(
+      ingevoerd,
+      od.extras.map((e) => ({ naam: e.naam, aantal: e.altijd ? 1 : schoonGetal(inv.extras[e.id]).waarde, vervangt: e.vervangt ?? 0 }))
+    );
 
     const regels: PrijsRegel[] = [];
     let primaireOptie: PricingMateriaal | undefined;
@@ -255,6 +265,8 @@ function rekenKern(config: PricingConfig, invoer: PricingInput, richting: Richti
       const prijs = materiaalPrijs(keuze, richting, waarschuwingen, od.id);
       const effectief = keuze.stapgrootte && keuze.stapgrootte > 0 ? ceilStap(qty / keuze.stapgrootte) * keuze.stapgrootte : qty;
       if (prijs <= 0) waarschuwingen.push({ code: "ontbrekende-prijs", onderdeelId: od.id, bericht: `${keuze.naam} (${od.naam}) heeft nog geen prijs.` });
+      // Alles vervangen door extra opties (bijv. een poort): geen materiaalregel van 0.
+      if (effectief <= 0) return;
       regels.push(regel({ id: `${od.id}:materiaal:${cat.id}`, onderdeelId: od.id, soort: "materiaal", omschrijving: keuze.naam, categorie: cat.naam, aantal: effectief, eenheid: od.eenheid, prijsPerEenheidCenten: prijs, bedrag: effectief * prijs }));
     });
 
@@ -332,7 +344,9 @@ function rekenKern(config: PricingConfig, invoer: PricingInput, richting: Richti
       id: od.id,
       naam: od.naam,
       eenheid: od.eenheid,
-      hoeveelheid: qty,
+      hoeveelheid: ingevoerd,
+      effectieveHoeveelheid: qty,
+      vervangen,
       regels,
       subtotaalExclCenten: regels.reduce((s, r) => s + r.bedragExclCenten, 0),
       kosten,

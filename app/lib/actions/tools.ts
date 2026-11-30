@@ -408,6 +408,7 @@ export async function duplicateToolAction(formData: FormData) {
               prijs: extra.prijs,
               type: extra.type,
               altijd: extra.altijd,
+              vervangtHoeveelheid: extra.vervangtHoeveelheid,
               foto: extra.foto,
               actief: extra.actief,
               order: extra.order,

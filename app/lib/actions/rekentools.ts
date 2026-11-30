@@ -188,6 +188,7 @@ export async function kopieerWerkzaamheidAction(
           prijs: e.prijs,
           type: e.type,
           altijd: e.altijd,
+          vervangtHoeveelheid: e.vervangtHoeveelheid,
           foto: e.foto,
           actief: e.actief,
           order: e.order,
