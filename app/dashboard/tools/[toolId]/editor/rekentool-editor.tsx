@@ -24,7 +24,7 @@ import type { NaarVoorbeeld, VanVoorbeeld } from "@/app/voorbeeld/[toolId]/voorb
 import type { Waarschuwing } from "@/app/portaal/[slug]/bewerkbaar";
 import { useEditorRepository } from "./repository";
 import { OpslaanStatus } from "../producten/editor/opslaan-status";
-import { useAutosave, type AutosaveStatus } from "../producten/editor/use-autosave";
+import { autosaveVangnet, useAutosave, type AutosaveStatus } from "../producten/editor/use-autosave";
 import { useTarieven } from "../tarieven-context";
 import { scrollFocusEnMarkeer, veldDoel } from "./veld-doelen";
 import { PaneelAlgemeen } from "./paneel-algemeen";
@@ -121,7 +121,11 @@ const PANEEL_TITEL = (p: string, products: ProductMetRelaties[]) => {
 let onthoudenFocusNaamId: string | null = null;
 
 export function RekentoolEditor(props: EditorProps) {
-  const { toolId, branding, tier, email, website, anderen, isAangepast } = props;
+  const { toolId, tier, email, website, anderen, isAangepast } = props;
+  // Wat de hovenier in Uiterlijk intikt staat meteen in het voorbeeld, ook voordat het is opgeslagen.
+  const [brandingPatch, setBrandingPatch] = useState<Partial<Branding>>({});
+  const branding = useMemo(() => ({ ...props.branding, ...brandingPatch }), [props.branding, brandingPatch]);
+  const wijzigBranding = useCallback((patch: Partial<Branding>) => setBrandingPatch((p) => ({ ...p, ...patch })), []);
   const router = useRouter();
   const { costSettings: tarieven } = useTarieven();
   const isMobiel = useIsMobiel();
@@ -497,7 +501,7 @@ export function RekentoolEditor(props: EditorProps) {
     );
 
   const paneelInhoud = (
-    <div key={paneel} className="flex flex-col gap-4">
+    <div key={paneel} className="flex flex-col gap-4" {...autosaveVangnet}>
       {paneel === MENU && (
         <>
           <p className="text-sm text-muted-foreground">Klik op een onderdeel van je rekentool of kies hieronder wat je wilt aanpassen.</p>
@@ -556,7 +560,7 @@ export function RekentoolEditor(props: EditorProps) {
           onToegevoegd={nieuwToegevoegd}
         />
       )}
-      {paneel === "uiterlijk" && (gast ? gast.uiterlijkPaneel : <PaneelUiterlijk toolId={toolId} branding={branding} tier={tier} email={email} />)}
+      {paneel === "uiterlijk" && (gast ? gast.uiterlijkPaneel : <PaneelUiterlijk toolId={toolId} branding={branding} tier={tier} email={email} onStatus={setOpslag} onWijzig={wijzigBranding} />)}
       {paneel === "weergave" && (
         <div className="flex flex-col gap-4">
           <div>
@@ -567,7 +571,7 @@ export function RekentoolEditor(props: EditorProps) {
         </div>
       )}
       {paneel === "algemeen" && (
-        <PaneelAlgemeen naam={naam} onHernoem={hernoemNaar} heeftWerkgebied={!gast && Boolean(props.werkgebied)} onWerkgebied={() => setWerkgebiedOpen(true)} />
+        <PaneelAlgemeen naam={naam} onHernoem={hernoemNaar} onStatus={setOpslag} heeftWerkgebied={!gast && Boolean(props.werkgebied)} onWerkgebied={() => setWerkgebiedOpen(true)} />
       )}
       {paneel === "prijzen" && <PaneelPrijzen toolId={toolId} waarde={weergave} onChange={wijzigWeergave} gast={Boolean(gast)} />}
       {paneel === "resultaat" && !gast && <PaneelResultaat toolId={toolId} start={resultaat} onStatus={setOpslag} onWijzig={setResultaat} />}
@@ -584,6 +588,7 @@ export function RekentoolEditor(props: EditorProps) {
       {paneel === "account" && gast && gast.accountPaneel}
       {paneel === "website" && !gast && (
         <PaneelWebsite
+          onStatus={setOpslag}
           toolId={toolId}
           toolNaam={naam}
           status={props.toolStatus}

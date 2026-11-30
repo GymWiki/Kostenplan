@@ -1,9 +1,8 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Lock } from "lucide-react";
 import { updateBrandingAction } from "@/app/lib/actions/branding";
-import { Button } from "@/app/components/shadcn/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/app/components/shadcn/card";
 import { Input } from "@/app/components/shadcn/input";
 import { Label } from "@/app/components/shadcn/label";
@@ -14,6 +13,7 @@ import { PhotoInput } from "@/app/components/ui/photo-input";
 import { cn } from "@/app/lib/cn";
 import { lettertypeOpties } from "@/app/lib/fonts";
 import { contrastAgainstWhite } from "@/app/lib/color";
+import { useFormAutosave, type AutosaveStatus } from "../producten/editor/use-autosave";
 import { AutoBranding, type AutoBrandingResult } from "./auto-branding";
 import type { Branding, Lettertype, SubscriptionTier } from "@/app/generated/prisma/client";
 
@@ -22,13 +22,33 @@ export function BrandingForm({
   branding,
   subscriptionTier,
   email,
+  onStatus,
+  onWijzig,
 }: {
   toolId: string;
   branding: Branding;
   subscriptionTier: SubscriptionTier;
   email: string;
+  // Status van het automatisch opslaan, voor de balk bovenaan de editor.
+  onStatus?: (s: { status: AutosaveStatus; fout: string | null; ongeldig: boolean; opnieuw: () => void }) => void;
+  // De velden die het voorbeeld toont, meteen bij elke wijziging (los van het opslaan).
+  onWijzig?: (patch: Partial<Branding>) => void;
 }) {
-  const [state, formAction, pending] = useActionState(updateBrandingAction.bind(null, toolId), null);
+  // Alle velden slaan automatisch op; een veld dat niet klopt wordt niet bewaard (de laatste geldige waarde blijft staan)
+  // en krijgt een melding.
+  const formRef = useRef<HTMLFormElement>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const auto = useFormAutosave(formRef, async (data) => {
+    const r = await updateBrandingAction(toolId, null, data);
+    setFieldErrors(r?.fieldErrors ?? {});
+    if (r?.error) return { ok: false, error: r.error };
+    return { ok: true };
+  });
+  const ongeldig = Object.keys(fieldErrors).length > 0;
+  const { status, fout: opslagFout, opnieuw } = auto;
+  useEffect(() => {
+    onStatus?.({ status, fout: opslagFout, ongeldig, opnieuw });
+  }, [status, opslagFout, ongeldig, opnieuw, onStatus]);
   const [toonTelefoonnummer, setToonTelefoonnummer] = useState(branding.toonTelefoonnummer);
 
   // Gecontroleerd (i.p.v. de eerdere defaultValue/eigen-state-per-veld
@@ -50,6 +70,11 @@ export function BrandingForm({
   const [extractedLogoUrl, setExtractedLogoUrl] = useState<string | null>(null);
 
   const magPersonaliserenUiterlijk = subscriptionTier !== "GRATIS";
+  const fout = (naam: string) => (fieldErrors[naam] ? <p role="alert" className="text-sm font-medium text-destructive">{fieldErrors[naam]} Tot dan blijft de vorige waarde staan.</p> : null);
+
+  useEffect(() => {
+    onWijzig?.({ primaireKleur, achtergrondKleur, lettertype, customTitel: customTitel || null, welkomstTekst: welkomstTekst || null, toonTelefoonnummer });
+  }, [primaireKleur, achtergrondKleur, lettertype, customTitel, welkomstTekst, toonTelefoonnummer, onWijzig]);
 
   function handleApply(result: AutoBrandingResult) {
     if (result.primaireKleur) setPrimaireKleur(result.primaireKleur);
@@ -60,17 +85,7 @@ export function BrandingForm({
   }
 
   return (
-    <form action={formAction} className="flex flex-col gap-5">
-      {state?.error && (
-        <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive" aria-live="polite">
-          {state.error}
-        </p>
-      )}
-      {state?.success && (
-        <p className="rounded-md bg-accent px-3 py-2 text-sm text-accent-foreground" aria-live="polite">
-          Branding opgeslagen.
-        </p>
-      )}
+    <form ref={formRef} onChange={auto.onChange} onSubmit={(e) => e.preventDefault()} className="flex flex-col gap-5">
 
       <AutoBranding onApply={handleApply} magPersonaliserenUiterlijk={magPersonaliserenUiterlijk} />
 
@@ -119,6 +134,7 @@ export function BrandingForm({
               name="primaireKleur"
               value={primaireKleur}
               onChange={setPrimaireKleur}
+              fout={fieldErrors.primaireKleur}
               helper="Gebruikt voor knoppen, de header en acties — met witte tekst erop."
               warnLightAgainstWhite
             />
@@ -127,6 +143,7 @@ export function BrandingForm({
               name="achtergrondKleur"
               value={achtergrondKleur}
               onChange={setAchtergrondKleur}
+              fout={fieldErrors.achtergrondKleur}
               helper="De paginaondergrond van je rekentool."
             />
           </div>
@@ -169,7 +186,9 @@ export function BrandingForm({
               placeholder="Bereken je project met {bedrijfsnaam}…"
               value={customTitel}
               onChange={(e) => setCustomTitel(e.target.value)}
+              aria-invalid={fieldErrors.customTitel ? true : undefined}
             />
+            {fout("customTitel")}
             <p className="text-xs text-muted-foreground">
               Gebruik <code className="text-foreground">{"{bedrijfsnaam}"}</code> om automatisch
               je bedrijfsnaam in te vullen. Leeg = standaardtitel.
@@ -185,7 +204,9 @@ export function BrandingForm({
               placeholder="Fijn dat je een offerte overweegt! Stel hieronder je project samen.…"
               value={welkomstTekst}
               onChange={(e) => setWelkomstTekst(e.target.value)}
+              aria-invalid={fieldErrors.welkomstTekst ? true : undefined}
             />
+            {fout("welkomstTekst")}
           </div>
 
           <div className="flex flex-col gap-1.5">
@@ -195,7 +216,9 @@ export function BrandingForm({
               name="bedankTekst"
               required
               defaultValue={branding.bedankTekst}
+              aria-invalid={fieldErrors.bedankTekst ? true : undefined}
             />
+            {fout("bedankTekst")}
             <p className="text-xs text-muted-foreground">
               Verschijnt zodra een klant op &ldquo;Offerte aanvragen&rdquo; klikt.
             </p>
@@ -243,8 +266,10 @@ export function BrandingForm({
                 autoComplete="tel"
                 placeholder="06 12345678…"
                 defaultValue={branding.telefoonnummer ?? ""}
+                aria-invalid={fieldErrors.telefoonnummer ? true : undefined}
               />
             )}
+            {fout("telefoonnummer")}
           </div>
 
           <div className="flex flex-col gap-1.5">
@@ -296,16 +321,14 @@ export function BrandingForm({
               maxLength={3}
               defaultValue={branding.offerteGeldigheidsdagen}
               className="max-w-32"
+              aria-invalid={fieldErrors.offerteGeldigheidsdagen ? true : undefined}
             />
+            {fout("offerteGeldigheidsdagen")}
           </div>
         </CardContent>
       </Card>
 
-      <div className="flex justify-end">
-        <Button type="submit" disabled={pending}>
-          {pending ? "Opslaan…" : "Branding opslaan"}
-        </Button>
-      </div>
+      <p className="text-sm text-muted-foreground">Wijzigingen worden automatisch opgeslagen.</p>
     </form>
   );
 }
@@ -317,7 +340,9 @@ function ColorField({
   onChange,
   helper,
   warnLightAgainstWhite = false,
+  fout,
 }: {
+  fout?: string;
   label: string;
   name: string;
   value: string;
@@ -350,6 +375,7 @@ function ColorField({
         />
       </div>
       <p className="text-xs text-muted-foreground">{helper}</p>
+      {fout && <p role="alert" className="text-sm font-medium text-destructive">{fout} Tot dan blijft de vorige waarde staan.</p>}
       {laagContrast && (
         <p className="text-xs text-warning">
           Deze kleur is vrij licht — de witte tekst in de header en knoppen kan lastig leesbaar

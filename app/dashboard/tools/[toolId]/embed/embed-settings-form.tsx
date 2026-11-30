@@ -1,8 +1,9 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useFormAutosave, type AutosaveStatus } from "../producten/editor/use-autosave";
 import { updateEmbedConfigAction } from "@/app/lib/actions/tools";
-import { Button } from "@/app/components/shadcn/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/app/components/shadcn/card";
 import { DecimalInput } from "@/app/components/shadcn/input";
 import { Label } from "@/app/components/shadcn/label";
@@ -16,11 +17,27 @@ import type { ToolEmbedConfig } from "@/app/lib/tools";
 export function EmbedSettingsForm({
   toolId,
   embedConfig,
+  onStatus,
 }: {
   toolId: string;
   embedConfig: ToolEmbedConfig;
+  onStatus?: (s: { status: AutosaveStatus; fout: string | null; ongeldig: boolean; opnieuw: () => void }) => void;
 }) {
-  const [state, formAction, pending] = useActionState(updateEmbedConfigAction.bind(null, toolId), null);
+  const router = useRouter();
+  const formRef = useRef<HTMLFormElement>(null);
+  const [veldFout, setVeldFout] = useState<string | null>(null);
+  // Automatisch opslaan; een waarde die niet klopt wordt niet bewaard en krijgt een melding.
+  const auto = useFormAutosave(formRef, async (data) => {
+    const r = await updateEmbedConfigAction(toolId, null, data);
+    setVeldFout(r?.error ?? null);
+    // De embedcode eronder volgt de nieuwe instellingen.
+    if (r?.success) router.refresh();
+    return { ok: true };
+  });
+  const { status, fout: opslagFout, opnieuw } = auto;
+  useEffect(() => {
+    onStatus?.({ status, fout: opslagFout, ongeldig: veldFout !== null, opnieuw });
+  }, [status, opslagFout, veldFout, opnieuw, onStatus]);
   const [breedte, setBreedte] = useState(embedConfig.breedte);
 
   return (
@@ -30,8 +47,8 @@ export function EmbedSettingsForm({
         <CardDescription>Hoe de ingesloten rekentool eruitziet op de website van je klant.</CardDescription>
       </CardHeader>
       <CardContent>
-        <form action={formAction} className="flex flex-col gap-4">
-          {state?.error && <p className="text-sm text-destructive">{state.error}</p>}
+        <form ref={formRef} onChange={auto.onChange} onSubmit={(e) => e.preventDefault()} className="flex flex-col gap-4">
+          {veldFout && <p role="alert" className="text-sm font-medium text-destructive">{veldFout} Tot dan blijft de vorige instelling staan.</p>}
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="flex flex-col gap-1.5">
@@ -75,11 +92,7 @@ export function EmbedSettingsForm({
             <Switch name="transparanteAchtergrond" defaultChecked={embedConfig.transparanteAchtergrond} />
           </label>
 
-          <div className="flex justify-end">
-            <Button type="submit" size="sm" disabled={pending}>
-              {pending ? "Opslaan…" : "Instellingen opslaan"}
-            </Button>
-          </div>
+          <p className="text-sm text-muted-foreground">Wijzigingen worden automatisch opgeslagen.</p>
         </form>
       </CardContent>
     </Card>
