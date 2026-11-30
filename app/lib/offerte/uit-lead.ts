@@ -168,7 +168,7 @@ function bouwUitOudeSnapshot(snapshot: LeadSnapshot, opties: BouwOpties): Offert
     if (regels.length > 0) secties.push({ id: nieuwId("s"), titel: onderwerpVoor(snapshot.regels.map((l) => l.naam)), regels });
     waarschuwingen.push("Deze aanvraag bevat geen uitsplitsing per onderdeel. De regels komen uit de totalen per kostensoort. Controleer de prijzen.");
     if (snapshot.bandbreedte) waarschuwingen.push("De klant zag een prijs van–tot. In deze offerte is het midden van die bandbreedte gebruikt. Controleer de prijzen.");
-    return { secties, onderwerp: onderwerpVoor(snapshot.regels.map((l: LeadSnapshotLine) => l.naam)), totaalRekentoolInclCenten: cent(snapshot.totaal), waarschuwingen, bandbreedte: Boolean(snapshot.bandbreedte) };
+    return { secties, onderwerp: onderwerpVoor(snapshot.regels.map((l: LeadSnapshotLine) => l.naam)), totaalRekentoolInclCenten: cent(snapshot.totaalMax ?? snapshot.totaal), waarschuwingen, bandbreedte: Boolean(snapshot.bandbreedte) };
   }
 
   for (const lijn of snapshot.regels) {
@@ -244,7 +244,7 @@ function bouwUitOudeSnapshot(snapshot: LeadSnapshot, opties: BouwOpties): Offert
   return {
     secties,
     onderwerp: onderwerpVoor(snapshot.regels.map((l: LeadSnapshotLine) => l.naam)),
-    totaalRekentoolInclCenten: cent(snapshot.totaal),
+    totaalRekentoolInclCenten: cent(snapshot.totaalMax ?? snapshot.totaal),
     waarschuwingen,
     bandbreedte: Boolean(snapshot.bandbreedte),
   };
