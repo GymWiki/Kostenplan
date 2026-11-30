@@ -36,7 +36,7 @@ const productNaam = (toolId: string, naam: string) => sql(`SELECT count(*) FROM 
 // Opent het onderdeel in de editor: mobiel via de lijst (sheet), desktop via het paneel.
 async function openOnderdeel(page: Page, project: string, toolId: string, naam: string, id: string) {
   if (isMobiel(project)) {
-    await page.goto(`/dashboard/tools/${toolId}`);
+    await page.goto(`/dashboard/tools/${toolId}?sectie=onderdelen`);
     await rustig(page);
     await page.getByRole("button", { name: new RegExp(`^${naam}`) }).first().click();
     await expect(naamKnop(page)).toBeVisible();
@@ -57,7 +57,10 @@ test.describe("ingelogd: naam van een onderdeel", () => {
     sql(`DELETE FROM "Product" WHERE "toolId" = '${t}' AND naam IN ('Nieuw onderdeel', '${naam}')`);
     await page.goto(`/dashboard/tools/${t}`);
     await rustig(page);
-    if (isMobiel(project)) await page.getByRole("button", { name: "Onderdeel", exact: true }).click();
+    if (isMobiel(project)) {
+      await page.getByRole("navigation", { name: /Onderdelen van de rekentool aanpassen/ }).getByRole("button", { name: /^Onderdelen/ }).click();
+      await page.getByRole("button", { name: "Onderdeel", exact: true }).click();
+    }
     else await page.goto(`/dashboard/tools/${t}?paneel=toevoegen`);
     await page.getByRole("button", { name: /Iets anders/ }).click();
 
@@ -76,7 +79,12 @@ test.describe("ingelogd: naam van een onderdeel", () => {
 
     await page.reload();
     await rustig(page);
-    if (isMobiel(project)) await expect(page.getByRole("button", { name: new RegExp(`^${naam}`) }).first()).toBeVisible();
+    if (isMobiel(project)) {
+      // Na herladen staat de pagina van het onderdeel er nog; via Terug en het menu naar de lijst.
+      await page.getByRole("button", { name: "Terug", exact: true }).click();
+      await page.getByRole("navigation", { name: /Onderdelen van de rekentool aanpassen/ }).getByRole("button", { name: /^Onderdelen/ }).click();
+      await expect(page.getByRole("button", { name: new RegExp(`^${naam}`) }).first()).toBeVisible();
+    }
     else await page.goto(`/dashboard/tools/${t}`);
     sql(`DELETE FROM "Product" WHERE "toolId" = '${t}' AND naam = '${naam}'`);
   });
@@ -263,7 +271,7 @@ test.describe("gast (/probeer/editor)", () => {
 
     // Weergave: vindbaar en wisselen; het voorbeeld volgt direct.
     await page.goto("/probeer/editor");
-    if (mobiel) await naarBewerken();
+    await naarBewerken();
     // De gast begint op de onderdelen; via Terug en het hoofdmenu naar Weergave.
     await page.getByRole("button", { name: "Terug", exact: true }).click();
     await page.getByRole("navigation", { name: /Onderdelen van de rekentool aanpassen/ }).getByRole("button", { name: /^Weergave/ }).click();

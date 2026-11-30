@@ -87,7 +87,7 @@ test.describe("werktempo-eenheid", () => {
     const mobiel = info.project.name === "mobiel";
     const tempoVoor = Number(sql(`SELECT productiviteit FROM "Product" WHERE id='${schuttingId}'`));
     expect(tempoVoor).toBeGreaterThan(0);
-    await page.goto(mobiel ? `/dashboard/tools/${toolId}` : `/dashboard/tools/${toolId}?paneel=${encodeURIComponent(`werkzaamheid:${schuttingId}`)}`);
+    await page.goto(mobiel ? `/dashboard/tools/${toolId}?sectie=onderdelen` : `/dashboard/tools/${toolId}?paneel=${encodeURIComponent(`werkzaamheid:${schuttingId}`)}`);
     await rustig(page);
     await openTempo(page, mobiel);
     const keuze = page.getByLabel("Rekenen met");
@@ -124,7 +124,7 @@ test.describe("werktempo-eenheid", () => {
     await goudPrijs(page, info.project.name);
 
     // Terugzetten naar standaard rekent terug naar dagdelen.
-    await page.goto(mobiel ? `/dashboard/tools/${toolId}` : `/dashboard/tools/${toolId}?paneel=${encodeURIComponent(`werkzaamheid:${schuttingId}`)}`);
+    await page.goto(mobiel ? `/dashboard/tools/${toolId}?sectie=onderdelen` : `/dashboard/tools/${toolId}?paneel=${encodeURIComponent(`werkzaamheid:${schuttingId}`)}`);
     await rustig(page);
     await openTempo(page, mobiel);
     await page.getByRole("button", { name: "Terugzetten naar standaard" }).click();
