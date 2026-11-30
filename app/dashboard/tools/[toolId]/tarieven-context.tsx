@@ -147,10 +147,10 @@ function TarievenSheet({
           <UnitInput id="tarief-arbeid" prefix="€" value={tariefTekst} onChange={(e) => setTariefTekst(e.target.value)} />
         </Field>
         <div className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2">
-          <Field label="Voorrijkosten" htmlFor="tarief-voorrij" hint="Eén keer per klus.">
+          <Field label="Voorrijkosten" htmlFor="tarief-voorrij" hint="Wordt per onderdeel gerekend dat je klant kiest.">
             <UnitInput id="tarief-voorrij" prefix="€" value={voorrij} onChange={(e) => setVoorrij(e.target.value)} />
           </Field>
-          <Field label="Transport" htmlFor="tarief-transport" hint="Eén keer per klus.">
+          <Field label="Transport" htmlFor="tarief-transport" hint="Wordt per onderdeel gerekend dat je klant kiest.">
             <UnitInput id="tarief-transport" prefix="€" value={transport} onChange={(e) => setTransport(e.target.value)} />
           </Field>
         </div>

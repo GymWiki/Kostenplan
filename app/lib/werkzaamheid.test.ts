@@ -205,3 +205,15 @@ describe("bandbreedte aan en uit", () => {
     expect(zetBandbreedte(d, false)).toBe(d);
   });
 });
+
+import { valideerDraft } from "./werkzaamheid-db";
+describe("werktempo en tekens (breaktest F2/F8)", () => {
+  const basis = { ...draft({}), naam: "Test", productiviteit: "10" };
+  it("weigert een absurd hoog werktempo met een duidelijke melding", () => {
+    expect(valideerDraft({ ...basis, productiviteit: "99999999999999999999" })).toMatch(/werktempo is erg hoog/);
+    expect(valideerDraft({ ...basis, productiviteit: "10" })).toBeNull();
+  });
+  it("weigert een NUL-teken in een naam", () => {
+    expect(valideerDraft({ ...basis, naam: "a\u0000b" })).toMatch(/ongeldig teken/);
+  });
+});

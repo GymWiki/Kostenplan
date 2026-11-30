@@ -15,6 +15,7 @@ export const maxDuration = 60;
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { company } = await requireActiveCompany();
   const { id } = await params;
+  if (!/^[A-Za-z0-9_-]{1,64}$/.test(id)) return new NextResponse("Niet gevonden", { status: 404 });
   const url = new URL(req.url);
   const o = await prismaBasis.offerteV2.findFirst({ where: { id, companyId: company.id }, select: { id: true, huidigeVersie: true } });
   if (!o) return new NextResponse("Niet gevonden", { status: 404 });

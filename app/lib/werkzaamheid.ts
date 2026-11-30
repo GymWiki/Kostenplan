@@ -226,6 +226,8 @@ export type RijFout = { sleutel: string; veld: "naam" | "prijs" | "prijsMin" | "
 
 // Een materiaalprijs boven dit bedrag per eenheid is vrijwel zeker een tikfout (een extra nul).
 export const MAX_MATERIAALPRIJS = 100_000;
+// Een werktempo (per uur, dagdeel of dag) boven dit getal is een typefout; zonder grens kon een waarde als 1e+20 het onderdeel blokkeren.
+export const MAX_WERKTEMPO = 100_000;
 
 export function valideerMaterialen(d: WerkzaamheidDraft): RijFout[] {
   const fouten: RijFout[] = [];
@@ -247,8 +249,11 @@ export function valideerMaterialen(d: WerkzaamheidDraft): RijFout[] {
       check("prijs", r.prijs);
     }
     if (d.werktempoPerMateriaal && r.productiviteitOverride.trim() !== "") {
-      if (!(parseGetal(r.productiviteitOverride, NaN) > 0)) {
+      const tempo = parseGetal(r.productiviteitOverride, NaN);
+      if (!(tempo > 0)) {
         fouten.push({ sleutel: r.sleutel, veld: "tempo", melding: "Vul een getal groter dan 0 in." });
+      } else if (tempo > MAX_WERKTEMPO) {
+        fouten.push({ sleutel: r.sleutel, veld: "tempo", melding: `Dit werktempo is erg hoog (meer dan ${MAX_WERKTEMPO.toLocaleString("nl-NL")}). Controleer of je het goed hebt ingevuld.` });
       }
     }
   }

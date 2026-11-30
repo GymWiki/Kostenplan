@@ -1449,6 +1449,7 @@ function Summary({
                           {formatCurrencyRange(breakdown.subtotaal)}
                         </span>
                       </div>
+                      {costSettings.btwPercentage > 0 && (
                       <div className="flex items-center justify-between">
                         <span className="text-muted-foreground">
                           Btw ({costSettings.btwPercentage}%)
@@ -1457,6 +1458,7 @@ function Summary({
                           {formatCurrencyRange(breakdown.btw)}
                         </span>
                       </div>
+                      )}
                     </>
                   )}
                 </div>
@@ -1473,7 +1475,7 @@ function Summary({
                 style={{ backgroundColor: "var(--brand-primary)" }}
               >
                 <span className="text-xs font-medium uppercase tracking-wide text-[var(--brand-primary-foreground)]">
-                  Totaal (incl. btw)
+                  {costSettings.btwPercentage > 0 ? "Totaal (incl. btw)" : "Totaal"}
                 </span>
                 <span className="text-3xl font-bold leading-tight tracking-tight tabular-nums text-[var(--brand-primary-foreground)]">
                   {formatCurrencyRange(breakdown.totaal)}

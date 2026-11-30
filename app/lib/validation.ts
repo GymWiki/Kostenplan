@@ -49,15 +49,15 @@ export const registerSchema = z.object({
 });
 
 export const companySchema = z.object({
-  naam: z.string().trim().min(2, "Vul een bedrijfsnaam in").max(80),
+  naam: z.string().trim().min(2, "Vul een bedrijfsnaam in").max(80, "Gebruik maximaal 80 tekens."),
 });
 
 export const onboardingToolSchema = z.object({
-  naam: z.string().trim().min(2, "Vul een naam voor je rekentool in").max(80),
+  naam: z.string().trim().min(2, "Vul een naam voor je rekentool in").max(80, "Gebruik maximaal 80 tekens."),
 });
 
 export const toolSchema = z.object({
-  naam: z.string().trim().min(2, "Vul een naam in").max(80),
+  naam: z.string().trim().min(2, "Vul een naam in").max(80, "Gebruik maximaal 80 tekens."),
   icoon: optionalIconName,
 });
 
@@ -68,8 +68,8 @@ export const toolResultaatConfigSchema = z.object({
     ["OFFERTE_AANVRAGEN", "AANVRAAG_VERSTUREN", "CONTACT_OPNEMEN", "BEL_MIJ", "WHATSAPP", "AFSPRAAK_MAKEN"],
     "Kies een actietype"
   ),
-  ctaTekst: z.string().trim().max(60).optional().or(z.literal("")),
-  toelichting: z.string().trim().max(300).optional().or(z.literal("")),
+  ctaTekst: z.string().trim().max(60, "Gebruik maximaal 60 tekens.").optional().or(z.literal("")),
+  toelichting: z.string().trim().max(300, "Gebruik maximaal 300 tekens.").optional().or(z.literal("")),
 });
 
 export const toolEmbedConfigSchema = z.object({
@@ -90,9 +90,9 @@ export const toolLeadFormConfigSchema = z.object({
 });
 
 export const companyDetailsSchema = z.object({
-  naam: z.string().trim().min(2, "Vul een bedrijfsnaam in").max(80),
-  kvkNummer: z.string().trim().max(20).optional(),
-  adres: z.string().trim().max(200).optional(),
+  naam: z.string().trim().min(2, "Vul een bedrijfsnaam in").max(80, "Gebruik maximaal 80 tekens."),
+  kvkNummer: z.string().trim().max(20, "Gebruik maximaal 20 tekens.").optional(),
+  adres: z.string().trim().max(200, "Gebruik maximaal 200 tekens.").optional(),
 });
 
 export const deleteCompanySchema = z.object({
@@ -105,7 +105,7 @@ export const pauseSubscriptionSchema = z.object({
 
 export const cancelSubscriptionSchema = z.object({
   reden: z.enum(["TE_DUUR", "GEBRUIK_TE_WEINIG", "MIST_FUNCTIE", "ANDERS"]).optional(),
-  toelichting: z.string().trim().max(500).optional(),
+  toelichting: z.string().trim().max(500, "Gebruik maximaal 500 tekens.").optional(),
 });
 
 export const changePasswordSchema = z.object({
@@ -200,9 +200,9 @@ function parseJsonPreprocess(val: unknown, fallback: unknown) {
 
 export const productSchema = z
   .object({
-    naam: z.string().trim().min(1, "Vul een naam in").max(120),
-    omschrijving: z.string().trim().max(500).optional().or(z.literal("")),
-    eenheid: z.string().trim().min(1).max(20),
+    naam: z.string().trim().min(1, "Vul een naam in").max(120, "Gebruik maximaal 120 tekens."),
+    omschrijving: z.string().trim().max(500, "Gebruik maximaal 500 tekens.").optional().or(z.literal("")),
+    eenheid: z.string().trim().min(1).max(20, "Gebruik maximaal 20 tekens."),
     sjabloon: z.enum(PRODUCT_SJABLONEN, "Kies een sjabloon"),
     sjabloonConfig: z.preprocess(
       (val) => parseJsonPreprocess(val, {}),
@@ -232,13 +232,13 @@ export const productSchema = z
   });
 
 export const materialCategorySchema = z.object({
-  naam: z.string().trim().min(1, "Vul een naam in").max(60),
+  naam: z.string().trim().min(1, "Vul een naam in").max(60, "Gebruik maximaal 60 tekens."),
   verplicht: z.coerce.boolean().default(false),
 });
 
 export const materialOptionSchema = z
   .object({
-    naam: z.string().trim().min(1, "Vul een naam in").max(120),
+    naam: z.string().trim().min(1, "Vul een naam in").max(120, "Gebruik maximaal 120 tekens."),
     // Volledige verkoopprijs per eenheid, inclusief marge — geen meerprijs
     // bovenop een aparte basisprijs meer.
     prijs: z.preprocess(normalizeDecimalInput, z.coerce.number().min(0)),
@@ -259,8 +259,8 @@ export const materialOptionSchema = z
   );
 
 export const extraOptionSchema = z.object({
-  naam: z.string().trim().min(1, "Vul een naam in").max(120),
-  omschrijving: z.string().trim().max(500).optional().or(z.literal("")),
+  naam: z.string().trim().min(1, "Vul een naam in").max(120, "Gebruik maximaal 120 tekens."),
+  omschrijving: z.string().trim().max(500, "Gebruik maximaal 500 tekens.").optional().or(z.literal("")),
   prijs: z.preprocess(normalizeDecimalInput, z.coerce.number().min(0)),
   type: z.enum(["PER_EENHEID", "PER_STUK"]),
   actief: z.boolean(),
@@ -275,20 +275,20 @@ export const brandingSchema = z.object({
   primaireKleur: hexColor,
   achtergrondKleur: hexColor,
   lettertype: z.enum(["MODERN", "KLASSIEK", "VRIENDELIJK", "STOER"], "Kies een lettertype"),
-  customTitel: z.string().trim().max(120).optional().or(z.literal("")),
-  welkomstTekst: z.string().trim().max(500).optional().or(z.literal("")),
-  bedankTekst: z.string().trim().min(1, "Vul een bedanktekst in").max(500),
+  customTitel: z.string().trim().max(120, "Gebruik maximaal 120 tekens.").optional().or(z.literal("")),
+  welkomstTekst: z.string().trim().max(500, "Gebruik maximaal 500 tekens.").optional().or(z.literal("")),
+  bedankTekst: z.string().trim().min(1, "Vul een bedanktekst in").max(500, "Gebruik maximaal 500 tekens."),
   toonTelefoonnummer: z.boolean(),
-  telefoonnummer: z.string().trim().max(30).optional().or(z.literal("")),
+  telefoonnummer: z.string().trim().max(30, "Gebruik maximaal 30 tekens.").optional().or(z.literal("")),
   toonEmail: z.boolean(),
   contactPositie: z.enum(["BOVENAAN", "ONDERAAN"], "Kies een positie"),
-  offerteIntroTekst: z.string().trim().max(2000).optional().or(z.literal("")),
-  offerteVoorwaardenTekst: z.string().trim().max(4000).optional().or(z.literal("")),
+  offerteIntroTekst: z.string().trim().max(2000, "Gebruik maximaal 2000 tekens.").optional().or(z.literal("")),
+  offerteVoorwaardenTekst: z.string().trim().max(4000, "Gebruik maximaal 4000 tekens.").optional().or(z.literal("")),
   offerteGeldigheidsdagen: z.coerce.number().int().min(1).max(365),
 });
 
 export const brandingExtractSchema = z.object({
-  url: z.string().trim().min(1, "Vul een website-URL in").max(2048),
+  url: z.string().trim().min(1, "Vul een website-URL in").max(2048, "Gebruik maximaal 2048 tekens."),
 });
 
 // Losse, kleinere schema dan brandingSchema — de onboarding-stap past alleen
@@ -297,9 +297,9 @@ export const brandingExtractSchema = z.object({
 export const onboardingBrandingSchema = z.object({
   primaireKleur: hexColor.optional().or(z.literal("")),
   lettertype: z.enum(["MODERN", "KLASSIEK", "VRIENDELIJK", "STOER"]).optional().or(z.literal("")),
-  logoUrl: z.string().trim().max(2048).optional().or(z.literal("")),
-  customTitel: z.string().trim().max(120).optional().or(z.literal("")),
-  welkomstTekst: z.string().trim().max(500).optional().or(z.literal("")),
+  logoUrl: z.string().trim().max(2048, "Gebruik maximaal 2048 tekens.").optional().or(z.literal("")),
+  customTitel: z.string().trim().max(120, "Gebruik maximaal 120 tekens.").optional().or(z.literal("")),
+  welkomstTekst: z.string().trim().max(500, "Gebruik maximaal 500 tekens.").optional().or(z.literal("")),
 });
 
 export const checkoutSchema = z.object({
@@ -316,15 +316,15 @@ const leadSnapshotLineSchema = z.object({
   extras: z.array(z.string()).optional(),
   prijs: z.number().optional(),
   onderdeel: z.string().optional(),
-  productId: z.string().max(40).optional(),
+  productId: z.string().max(40, "Gebruik maximaal 40 tekens.").optional(),
   opbouw: z
     .object({
-      materiaal: z.array(z.object({ naam: z.string().max(200), hoeveelheid: z.number(), eenheid: z.string().max(20).optional(), prijsPerEenheid: z.number(), bedrag: z.number() })).max(50).optional(),
+      materiaal: z.array(z.object({ naam: z.string().max(200, "Gebruik maximaal 200 tekens."), hoeveelheid: z.number(), eenheid: z.string().max(20, "Gebruik maximaal 20 tekens.").optional(), prijsPerEenheid: z.number(), bedrag: z.number() })).max(50, "Gebruik maximaal 50 tekens.").optional(),
       artikelen: z.object({ bedrag: z.number() }).optional(),
       arbeid: z.object({ tijd: z.number(), eenheid: z.enum(["uur", "dagdeel", "dag"]), tarief: z.number(), bedrag: z.number() }).optional(),
       transport: z.object({ bedrag: z.number(), meeschalend: z.boolean(), dagen: z.number().optional() }).optional(),
       voorrijkosten: z.object({ bedrag: z.number(), meeschalend: z.boolean() }).optional(),
-      extras: z.array(z.object({ naam: z.string().max(200), aantal: z.number(), bedrag: z.number() })).max(50).optional(),
+      extras: z.array(z.object({ naam: z.string().max(200, "Gebruik maximaal 200 tekens."), aantal: z.number(), bedrag: z.number() })).max(50, "Gebruik maximaal 50 tekens.").optional(),
     })
     .optional(),
 });
@@ -335,7 +335,7 @@ const leadSnapshotLineSchema = z.object({
 // de snapshot zoals hij is, gemarkeerd als niet nagerekend.
 const leadRekenkernSchema = z.object({
   versie: z.literal(1),
-  configHash: z.string().max(64),
+  configHash: z.string().max(64, "Gebruik maximaal 64 tekens."),
   invoer: pricingInputSchema.refine((i) => Object.keys(i.onderdelen).length <= 200, "Te veel onderdelen"),
   resultaat: z.looseObject({ totaalInclCenten: z.number(), bandbreedte: z.unknown().optional() }),
   bron: z.enum(["server", "client"]).optional(),
@@ -357,11 +357,11 @@ export const leadSnapshotSchema = z.object({
   // Door de browser meegestuurd, door de server opnieuw vastgesteld (lead-aanmaken.ts).
   locatie: z
     .object({
-      postcode: z.string().max(12),
-      huisnummer: z.string().max(12),
-      toevoeging: z.string().max(12).default(""),
-      straat: z.string().max(120).default(""),
-      plaats: z.string().max(120).default(""),
+      postcode: z.string().max(12, "Gebruik maximaal 12 tekens."),
+      huisnummer: z.string().max(12, "Gebruik maximaal 12 tekens."),
+      toevoeging: z.string().max(12, "Gebruik maximaal 12 tekens.").default(""),
+      straat: z.string().max(120, "Gebruik maximaal 120 tekens.").default(""),
+      plaats: z.string().max(120, "Gebruik maximaal 120 tekens.").default(""),
       lat: z.number().nullable().default(null),
       lon: z.number().nullable().default(null),
       afstandKm: z.number().nullable().default(null),
@@ -374,7 +374,7 @@ export const leadSnapshotSchema = z.object({
   modulair: z
     .object({
       versie: z.literal(1),
-      configHash: z.string().max(64),
+      configHash: z.string().max(64, "Gebruik maximaal 64 tekens."),
       waarden: z.record(z.string(), z.unknown()).refine((w) => Object.keys(w).length <= 500, "Te veel velden"),
       bron: z.enum(["server", "client"]).optional(),
       afwijking: z.object({ klantCenten: z.number(), serverCenten: z.number() }).optional(),
@@ -383,20 +383,20 @@ export const leadSnapshotSchema = z.object({
 });
 
 export const leadContactSchema = z.object({
-  naam: z.string().trim().min(1, "Vul je naam in").max(120),
+  naam: z.string().trim().min(1, "Vul je naam in").max(120, "Gebruik maximaal 120 tekens."),
   email: z.string().trim().email("Vul een geldig e-mailadres in"),
-  telefoonnummer: z.string().trim().max(30).optional().or(z.literal("")),
+  telefoonnummer: z.string().trim().max(30, "Gebruik maximaal 30 tekens.").optional().or(z.literal("")),
 });
 
 export const leadNoteSchema = z.object({
-  tekst: z.string().trim().min(1, "Vul een notitie in").max(2000),
+  tekst: z.string().trim().min(1, "Vul een notitie in").max(2000, "Gebruik maximaal 2000 tekens."),
 });
 
 const offerteRegelSchema = z.object({
   id: z.string().min(1),
-  omschrijving: z.string().trim().min(1, "Vul een omschrijving in").max(300),
+  omschrijving: z.string().trim().min(1, "Vul een omschrijving in").max(300, "Gebruik maximaal 300 tekens."),
   aantal: z.number().nonnegative(),
-  eenheid: z.string().trim().min(1).max(30),
+  eenheid: z.string().trim().min(1).max(30, "Gebruik maximaal 30 tekens."),
   prijsPerEenheid: z.number(),
 });
 
@@ -404,14 +404,14 @@ const offerteRegelSchema = z.object({
 // — client-side vrij bewerkbare array, server ziet alleen toe op de vorm.
 export const offerteUpdateSchema = z.object({
   regels: z.array(offerteRegelSchema).min(1, "Voeg minimaal één regel toe"),
-  introTekst: z.string().trim().max(2000).optional().or(z.literal("")),
-  voorwaardenTekst: z.string().trim().max(4000).optional().or(z.literal("")),
+  introTekst: z.string().trim().max(2000, "Gebruik maximaal 2000 tekens.").optional().or(z.literal("")),
+  voorwaardenTekst: z.string().trim().max(4000, "Gebruik maximaal 4000 tekens.").optional().or(z.literal("")),
   geldigTot: z.string().trim().min(1, "Kies een geldigheidsdatum"),
 });
 
 export const offerteReactieSchema = z.object({
   beslissing: z.enum(["GEACCEPTEERD", "AFGEWEZEN"], "Ongeldige keuze"),
-  opmerking: z.string().trim().max(1000).optional().or(z.literal("")),
+  opmerking: z.string().trim().max(1000, "Gebruik maximaal 1000 tekens.").optional().or(z.literal("")),
 });
 
 export const leadStatusSchema = z.object({
@@ -422,5 +422,5 @@ export const leadStatusSchema = z.object({
 });
 
 export const externAfgehandeldNotitieSchema = z.object({
-  notitie: z.string().trim().max(1000).optional().or(z.literal("")),
+  notitie: z.string().trim().max(1000, "Gebruik maximaal 1000 tekens.").optional().or(z.literal("")),
 });
