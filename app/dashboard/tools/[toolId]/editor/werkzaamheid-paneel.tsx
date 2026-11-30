@@ -24,6 +24,7 @@ import {
   arbeidVraag,
   bouwPreviewProduct,
   draftIsGeldig,
+  draftBasis,
   draftVanProduct,
   kortEenheid,
   valideerExtras,
@@ -114,6 +115,8 @@ export function WerkzaamheidPaneel({
   const geldig = draftIsGeldig(draft);
 
   const idMap = useRef<Record<string, string>>({});
+  // De inhoud waar onze wijzigingen op voortbouwen; de server weigert een opslag als het onderdeel intussen elders is gewijzigd.
+  const basisRef = useRef<string>(draftBasis(draftVanProduct(origineel)));
   const autosave = useAutosave(
     draft,
     async (d) => {
@@ -122,9 +125,10 @@ export function WerkzaamheidPaneel({
         materialen: d.materialen.map((r) => ({ ...r, id: r.id ?? idMap.current[r.sleutel] })),
         extras: d.extras?.map((e) => ({ ...e, id: e.id ?? idMap.current[e.sleutel] })),
       };
-      const r = await repo.slaWerkzaamheidOp(product.id, payload);
+      const r = await repo.slaWerkzaamheidOp(product.id, payload, basisRef.current);
       if (r.ok) {
         idMap.current = { ...idMap.current, ...r.ids };
+        if (r.basis) basisRef.current = r.basis;
         return { ok: true };
       }
       return r;

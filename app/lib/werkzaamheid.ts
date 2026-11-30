@@ -276,6 +276,26 @@ export function valideerExtras(d: WerkzaamheidDraft): ExtraFout[] {
   return fouten;
 }
 
+// De inhoud van een onderdeel zoals die samen met een opslag wordt vergeleken: wie een onderdeel opent onthoudt dit, en de server
+// weigert een opslag als de inhoud intussen elders (ander tabblad of apparaat) is gewijzigd. Zichtbaarheid en volgorde horen er
+// bewust niet in (die wijzig je los), en de volgorde van de regels maakt niet uit.
+export function draftBasis(d: WerkzaamheidDraft): string {
+  const op = <T extends { id?: string; sleutel: string }>(l: T[]) => [...l].sort((a, b) => (a.id ?? a.sleutel).localeCompare(b.id ?? b.sleutel));
+  return JSON.stringify({
+    naam: d.naam,
+    methode: d.methode,
+    productiviteit: d.productiviteit,
+    werktempoEenheid: d.werktempoEenheid ?? null,
+    transportPerDag: d.transportPerDag,
+    bandbreedte: d.bandbreedte,
+    werktempoPerMateriaal: d.werktempoPerMateriaal,
+    materialen: op(d.materialen).map((m) => [m.id ?? m.sleutel, m.naam, m.prijs, m.prijsMin, m.prijsMax, m.productiviteitOverride, m.isVoorbeeld]),
+    extras: op(d.extras ?? []).map((e) => [e.id ?? e.sleutel, e.naam, e.prijs, e.type, e.altijd]),
+  });
+}
+
+export const CONFLICT_MELDING = "Dit onderdeel is intussen in een ander venster of op een ander apparaat gewijzigd. Ververs de pagina om de nieuwste versie te zien; wat je hier nog hebt aangepast gaat dan verloren.";
+
 // Kan opgeslagen worden? (minstens één materiaal, geen foutieve regels, naam)
 export function draftIsGeldig(d: WerkzaamheidDraft): boolean {
   return (

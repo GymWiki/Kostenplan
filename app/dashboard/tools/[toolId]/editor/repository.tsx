@@ -24,7 +24,7 @@ import type { ProductMetRelaties, WerkzaamheidDraft } from "@/app/lib/werkzaamhe
 export interface EditorRepository {
   // Gast: alles blijft in de browser; delen die iets versturen of publiek tonen zijn vergrendeld.
   readonly gast: boolean;
-  slaWerkzaamheidOp(productId: string, draft: WerkzaamheidDraft): Promise<OpslaanResultaat>;
+  slaWerkzaamheidOp(productId: string, draft: WerkzaamheidDraft, basis?: string): Promise<OpslaanResultaat>;
   maakWerkzaamheid(toolId: string, draft: WerkzaamheidDraft, presetId: string | null): Promise<AanmaakResultaat>;
   zetActief(productId: string, actief: boolean): Promise<{ ok: boolean }>;
   verwijderWerkzaamheid(productId: string): Promise<{ ok: boolean }>;
@@ -43,7 +43,7 @@ export interface EditorRepository {
 
 export const serverRepository: EditorRepository = {
   gast: false,
-  slaWerkzaamheidOp: (id, draft) => saveWerkzaamheidAction(id, draft),
+  slaWerkzaamheidOp: (id, draft, basis) => saveWerkzaamheidAction(id, draft, basis),
   maakWerkzaamheid: (toolId, draft, presetId) => createWerkzaamheidAction(toolId, draft, presetId),
   zetActief: (id, actief) => setWerkzaamheidActiefAction(id, actief),
   verwijderWerkzaamheid: (id) => deleteWerkzaamheidAction(id),
