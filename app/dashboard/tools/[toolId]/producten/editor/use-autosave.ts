@@ -44,6 +44,7 @@ async function bewaarOpAchtergrond(doe: () => Promise<{ ok: boolean }>) {
 }
 
 const MAX_POGINGEN = 5;
+const TIME_OUT_MS = 12000;
 
 // Debounced autosave (standaard ±800 ms) met statusindicator en opnieuw-proberen.
 // `waarde` is de volledige formulierstate; `opslaan` krijgt de nieuwste
@@ -89,7 +90,11 @@ export function useAutosave<T>(
     try {
       while (nieuwste.current !== laatstOpgeslagen.current) {
         const teSlaan = nieuwste.current;
-        const resultaat = await opslaanRef.current(teSlaan);
+        // Een verbinding die blijft hangen telt als een fout (anders blijft de status eeuwig op "Opslaan…").
+        const resultaat = await Promise.race([
+          opslaanRef.current(teSlaan),
+          new Promise<never>((_, afwijzen) => setTimeout(() => afwijzen(new Error("time-out")), TIME_OUT_MS)),
+        ]);
         if (!resultaat.ok) {
           setFout(resultaat.error);
           setStatus("fout");

@@ -72,7 +72,7 @@ test("Uiterlijk: tekst, schakelaar en keuzelijst bewaard; snel typen en meteen t
     await rustig(page);
     await expect(page.locator("#customTitel")).toHaveValue("Snelle titel");
   } finally {
-    sql(`UPDATE "Branding" SET "customTitel"=${oud.titel ? `'${oud.titel.replace(/'/g, "''")}'` : "NULL"}, "bedankTekst"='${oud.bedankt.replace(/'/g, "''")}', "contactPositie"='${oud.positie}', "toonEmail"=${oud.email} WHERE "toolId"='${t}'`);
+    sql(`UPDATE "Branding" SET "customTitel"=${oud.titel ? `'${oud.titel.replace(/'/g, "''")}'` : "NULL"}, "bedankTekst"='${oud.bedankt.replace(/'/g, "''")}', "contactPositie"='${oud.positie}', "toonEmail"='${oud.email}' WHERE "toolId"='${t}'`);
   }
 });
 
@@ -81,6 +81,8 @@ test("Prijzen: tarieven bewaard; een negatief bedrag niet", async ({ page }, inf
   const t = s.tools.tuinaanleg;
   const voorrij = () => sql(`SELECT "voorrijTarief" FROM "CostSettings" WHERE "toolId"='${t}'`);
   const oud = voorrij();
+  // Het opslaan van tarieven past ook de bedrijfsstandaard aan; die zetten we na afloop terug.
+  const oudBedrijf = sql(`SELECT coalesce("standaardVoorrijTarief"::text,'') FROM "Company" WHERE id=(SELECT "companyId" FROM "Tool" WHERE id='${t}')`);
   try {
     await page.goto(`/dashboard/tools/${t}?sectie=prijzen`);
     await rustig(page);
@@ -88,14 +90,16 @@ test("Prijzen: tarieven bewaard; een negatief bedrag niet", async ({ page }, inf
     const veld = page.locator("#tarief-voorrij");
     await expect(veld).toBeVisible();
     await expect(page.getByRole("button", { name: /^Opslaan$/ })).toHaveCount(0);
-    await veld.fill("41");
-    await expect.poll(() => Number(voorrij()), { timeout: 10000 }).toBe(41);
+    const nieuw = (await veld.inputValue()) === "41" ? "43" : "41";
+    await veld.fill(nieuw);
+    await expect.poll(() => Number(voorrij()), { timeout: 10000 }).toBe(Number(nieuw));
     await veld.fill("-5");
     await expect(page.getByText(/Vul een bedrag in/).first()).toBeVisible();
     await page.waitForTimeout(1500);
-    expect(Number(voorrij())).toBe(41);
+    expect(Number(voorrij())).toBe(Number(nieuw));
   } finally {
     sql(`UPDATE "CostSettings" SET "voorrijTarief"=${oud} WHERE "toolId"='${t}'`);
+    sql(`UPDATE "Company" SET "standaardVoorrijTarief"=${oudBedrijf || "NULL"} WHERE id=(SELECT "companyId" FROM "Tool" WHERE id='${t}')`);
   }
 });
 
@@ -116,7 +120,7 @@ test("Resultaat: schakelaar direct bewaard, twee snelle klikken eindigen op de l
     await sw.click();
     await expect.poll(kol, { timeout: 6000 }).toBe(oud);
   } finally {
-    sql(`UPDATE "CostSettings" SET "arbeidZichtbaar"=${oud} WHERE "toolId"='${t}'`);
+    sql(`UPDATE "CostSettings" SET "arbeidZichtbaar"='${oud}' WHERE "toolId"='${t}'`);
   }
 });
 
