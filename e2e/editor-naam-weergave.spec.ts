@@ -118,7 +118,12 @@ test.describe("ingelogd: naam van een onderdeel", () => {
     await expect.poll(() => productNaam(t, "Houten schutting"), { timeout: 15000 }).toBe("1");
     await page.reload();
     await rustig(page);
-    if (isMobiel(project)) await expect(page.getByRole("button", { name: /^Houten schutting/ }).first()).toBeVisible();
+    if (isMobiel(project)) {
+      // Na herladen staat de pagina van het onderdeel er nog; via Terug en het menu naar de lijst.
+      await page.getByRole("button", { name: "Terug", exact: true }).click();
+      await page.getByRole("navigation", { name: /Onderdelen van de rekentool aanpassen/ }).getByRole("button", { name: /^Onderdelen/ }).click();
+      await expect(page.getByRole("button", { name: /^Houten schutting/ }).first()).toBeVisible();
+    }
     else await expect(naamVeld(page)).toHaveValue("Houten schutting");
     sql(`UPDATE "Product" SET naam = 'Schutting' WHERE id = '${id}'`);
   });
