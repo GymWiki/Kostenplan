@@ -38,7 +38,7 @@ function useStatusMelding(autosave: { status: AutosaveStatus; fout: string | nul
 function Kop({ titel, uitleg }: { titel: string; uitleg: string }) {
   return (
     <div>
-      <h2 className="text-lg font-bold text-foreground">{titel}</h2>
+      <h2 className="sr-only">{titel}</h2>
       <p className="text-sm text-muted-foreground">{uitleg}</p>
     </div>
   );

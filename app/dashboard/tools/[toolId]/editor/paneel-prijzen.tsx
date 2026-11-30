@@ -11,7 +11,7 @@ export function PaneelPrijzen({ toolId, waarde, onChange, gast }: { toolId: stri
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <h2 className="text-lg font-bold text-foreground">Prijzen</h2>
+        <h2 className="sr-only">Prijzen</h2>
         <p className="text-sm text-muted-foreground">Wat je klant rekent en hoe hij de prijs te zien krijgt.</p>
       </div>
       <section aria-labelledby="prijzen-tarieven" className="flex flex-col gap-2 rounded-xl border border-border bg-card p-3">

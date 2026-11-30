@@ -26,7 +26,7 @@ export function PaneelAlgemeen({
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <h2 className="text-lg font-bold text-foreground">Algemeen</h2>
+        <h2 className="sr-only">Algemeen</h2>
         <p className="text-sm text-muted-foreground">De naam van je rekentool{heeftWerkgebied ? ", je werkgebied en het minimumbedrag" : ""}.</p>
       </div>
       <form

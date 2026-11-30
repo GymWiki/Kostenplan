@@ -208,7 +208,7 @@ test.describe("editor: secties in het zijpaneel", () => {
     await rustig(page);
     const menu = page.getByRole("navigation", { name: /Onderdelen van de rekentool aanpassen/ });
     const terug = page.getByRole("button", { name: "Terug", exact: true });
-    const kop = (naam: string) => page.getByRole("heading", { level: 2, name: naam, exact: true });
+    const kop = (naam: string) => page.getByRole("heading", { level: 2, name: naam, exact: true }).first();
     const geenHorizontaalScrollen = async () => expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
     // Startweergave: het hoofdmenu met alle secties als knoppen onder elkaar; zonder sectie of paneel in de URL.
@@ -294,7 +294,7 @@ test.describe("editor: klik in het voorbeeld opent het veld", () => {
     const voorbeeld = page.frameLocator('iframe[title^="Voorbeeld van"]');
     await expect(voorbeeld.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 20000 });
     const menu = page.getByRole("navigation", { name: /Onderdelen van de rekentool aanpassen/ });
-    const kop = (naam: string) => page.getByRole("heading", { level: 2, name: naam, exact: true });
+    const kop = (naam: string) => page.getByRole("heading", { level: 2, name: naam, exact: true }).first();
 
     // Titel in de kop → Uiterlijk, veld "Custom titel".
     await voorbeeld.getByRole("heading", { level: 1 }).click();
