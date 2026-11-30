@@ -50,7 +50,7 @@ import { cn } from "@/app/lib/cn";
 import { fontFamilyFor, brandingFontVariables } from "@/app/lib/fonts";
 import { accessibleTextColor } from "@/app/lib/color";
 import { UitgesteldMelding, useLeadVersturen } from "./lead-versturen";
-import { Bewerkbaar, EditorProvider, WerkzaamheidToevoegen, useEditorHaak, type EditorHaken } from "./bewerkbaar";
+import { useEditDoel, Bewerkbaar, EditorProvider, WerkzaamheidToevoegen, useEditorHaak, type EditorHaken } from "./bewerkbaar";
 import { recordPublicAnalyticsEventAction, type PubliekEvent } from "@/app/lib/actions/analytics";
 import type { LeadSnapshot } from "@/app/lib/leads";
 import { bouwLeadSnapshot } from "@/app/lib/lead-snapshot";
@@ -172,6 +172,8 @@ export function Calculator({
   popup = false,
 }: Props) {
   const inEditor = Boolean(editor);
+  // Calculator levert de editor-context zelf aan zijn kinderen, dus hier komt hij uit de prop (zie useEditDoel voor de kinderen).
+  const doel = (veld: string) => (editor && editor.modus === "bewerken" ? { "data-edit-target": veld } : {});
   const wc = weergave ?? STANDAARD_WEERGAVE_CONFIG;
   // Eén onderdeel: direct de configurator, geen raster en geen kiesstap (dat doet de tegelweergave).
   const weergaveSoort = products.length === 1 && wc.weergave === "stappen" ? "tegels" : wc.weergave;
@@ -497,6 +499,7 @@ export function Calculator({
       <header
         className="border-b border-border"
         style={{ backgroundColor: "var(--brand-primary)" }}
+        {...doel("kleuren")}
       >
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-6 sm:px-6">
           {branding?.logoUrl ? (
@@ -505,17 +508,20 @@ export function Calculator({
               src={branding.logoUrl}
               alt={bedrijfsnaam}
               className="h-11 w-auto max-w-[10rem] shrink-0 object-contain"
+              {...doel("logo")}
             />
           ) : (
-            <Logo className="h-11 w-11 rounded-xl p-1.5" />
+            <span className="shrink-0" {...doel("logo")}>
+              <Logo className="h-11 w-11 rounded-xl p-1.5" />
+            </span>
           )}
           <div className="min-w-0 flex-1">
             {titel ? (
-              <h1 className="line-clamp-2 break-words text-xl font-semibold text-[var(--brand-primary-foreground)]">{titel}</h1>
+              <h1 className="line-clamp-2 break-words text-xl font-semibold text-[var(--brand-primary-foreground)]" {...doel("titel")}>{titel}</h1>
             ) : (
               <>
                 <p className="text-sm font-medium text-[var(--brand-primary-foreground)]">Rekentool van</p>
-                <h1 className="line-clamp-2 break-words text-xl font-semibold text-[var(--brand-primary-foreground)]">{bedrijfsnaam}</h1>
+                <h1 className="line-clamp-2 break-words text-xl font-semibold text-[var(--brand-primary-foreground)]" {...doel("titel")}>{bedrijfsnaam}</h1>
               </>
             )}
           </div>
@@ -544,10 +550,10 @@ export function Calculator({
               {!(gescheiden && scherm === "overzicht") && (
               <Bewerkbaar doel="uiterlijk-tekst" label="Introtekst">
               <div>
-                <h2 className="text-lg font-semibold text-foreground">
+                <h2 className="text-lg font-semibold text-foreground" {...doel("intro")}>
                   Stel je project samen
                 </h2>
-                <p className="mt-1 text-sm text-muted-foreground">
+                <p className="mt-1 text-sm text-muted-foreground" {...doel("intro")}>
                   {welkomstTekst ??
                     (gescheiden
                       ? "Kies wat je nodig hebt en vul de maten in. Je ziet direct een schatting van de kosten."
@@ -794,6 +800,7 @@ export function ProductCard({
   extraSelections: Record<string, number>;
   onExtraChange: (extraOptionId: string, aantal: number) => void;
 }) {
+  const doel = useEditDoel();
   const isEnkeleHoeveelheid = product.sjabloon === "ENKELE_HOEVEELHEID";
   const active = isEnkeleHoeveelheid ? qty > 0 : qty > 0 || regelsBedrag > 0;
   // Categorieën met precies 1 optie hebben niets te kiezen — die optie telt
@@ -827,7 +834,7 @@ export function ProductCard({
               </span>
             )}
             <div className="min-w-0">
-              <p className="font-medium text-foreground">{product.naam}</p>
+              <p className="font-medium text-foreground" {...doel(`onderdeel-naam:${product.id}`)}>{product.naam}</p>
               {product.omschrijving && (
                 <p className="mt-0.5 text-sm text-muted-foreground">{product.omschrijving}</p>
               )}
@@ -881,6 +888,7 @@ export function ProductCard({
                             key={material.id}
                             type="button"
                             onClick={() => onMaterialSelect(category.id, material.id)}
+                            {...doel(`materiaal:${product.id}:${material.id}`)}
                             aria-pressed={isSelected}
                             className={cn(
                               "flex flex-col items-center gap-1.5 rounded-md border-2 p-2 text-center transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
@@ -1318,6 +1326,7 @@ function Summary({
   magOfferteAanvragen: boolean;
   heeftOntbrekendeVerplichteMaterialen: boolean;
 }) {
+  const doel = useEditDoel();
   const [formOpen, setFormOpen] = useState(prijsVerborgen);
   const kaartRef = useRef<HTMLDivElement>(null);
   const testmodus = useEditorHaak() !== null;
@@ -1611,6 +1620,7 @@ function Summary({
                         onAanvraagGestart();
                       }}
                       disabled={heeftOntbrekendeVerplichteMaterialen}
+                      {...doel("cta")}
                     >
                       <Mail className="h-4 w-4" />
                       {ctaTekst ?? "Offerte aanvragen"}

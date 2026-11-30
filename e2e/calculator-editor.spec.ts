@@ -242,3 +242,49 @@ test.describe("editor: secties in het zijpaneel", () => {
     }
   });
 });
+
+// Klik-om-te-bewerken: een element in het voorbeeld opent het juiste veld in het zijpaneel, ook als het paneel op een andere sectie stond.
+test.describe("editor: klik in het voorbeeld opent het veld", () => {
+  test.use({ gebruiker: "a2" });
+  test.beforeEach(async ({ toolSlot }) => {
+    void toolSlot;
+  });
+  test.beforeEach(({}, info) => test.skip(info.project.name === "mobiel", "op de telefoon staat het voorbeeld alleen in de modus Voorbeeld; daar bewerk je via de lijst"));
+
+  test("titel, introtekst, kop en onderdeel in het voorbeeld → focus op het juiste veld", async ({ page }) => {
+    const s = seed().a2;
+    sql(`UPDATE "Tool" SET "weergaveConfig" = '{"weergave":"tegels"}'::jsonb WHERE id = '${s.tools.tuinaanleg}'`);
+    await page.goto(`/dashboard/tools/${s.tools.tuinaanleg}?sectie=prijzen`);
+    await rustig(page);
+    await pdokNep(page.context());
+    const voorbeeld = page.frameLocator('iframe[title^="Voorbeeld van"]');
+    await expect(voorbeeld.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 20000 });
+    const nav = page.getByRole("navigation", { name: /Onderdelen van de rekentool aanpassen/ });
+
+    // Titel in de kop → Uiterlijk, veld "Custom titel".
+    await voorbeeld.getByRole("heading", { level: 1 }).click();
+    await expect(nav.getByRole("button", { name: /^Uiterlijk/ })).toHaveAttribute("aria-current", "page");
+    await expect(page.locator("#customTitel")).toBeFocused();
+    await expect(page.locator('[data-edit-field="titel"]')).toHaveClass(/kp-edit-highlight/);
+    await expect(page).toHaveURL(/sectie=uiterlijk/);
+
+    // Introtekst → Welkomsttekst (zelfde sectie, ander veld).
+    await voorbeeld.getByRole("heading", { name: "Stel je project samen" }).click();
+    await expect(page.locator("#welkomstTekst")).toBeFocused();
+
+    // Kop boven de onderdelen → sectie Weergave (andere sectie), veld "Kop boven de onderdelen".
+    await expect(async () => {
+      if (await voorbeeld.locator("button[aria-expanded]").first().isVisible()) return;
+      await voorbeeld.locator("#wg-adres").fill("8011AB 5");
+      await voorbeeld.getByRole("option").first().click({ timeout: 3000 });
+    }).toPass({ timeout: 30000 });
+    await voorbeeld.getByRole("heading", { name: "Waar kunnen we je mee helpen?" }).click();
+    await expect(nav.getByRole("button", { name: /^Weergave/ })).toHaveAttribute("aria-current", "page");
+    await expect(page.locator("#weergave-kop")).toBeFocused();
+
+    // Naam van een onderdeel op de tegel → dat onderdeel, naamveld.
+    await voorbeeld.locator("button[aria-expanded]").filter({ hasText: /^Schutting/ }).getByText("Schutting", { exact: true }).click();
+    await expect(nav.getByRole("button", { name: /^Onderdelen/ })).toHaveAttribute("aria-current", "page");
+    await expect(page.locator('[data-edit-field="onderdeel-naam"]')).toBeFocused();
+  });
+});

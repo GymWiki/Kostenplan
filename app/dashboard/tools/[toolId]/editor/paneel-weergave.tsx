@@ -79,12 +79,12 @@ export function WeergaveBlok({ waarde, onChange, metPlaatsing = true, deel = "al
 
       {waarde.weergave !== "lijst" && (
         <Field label="Kop boven de onderdelen" htmlFor="weergave-kop" hint="Bijvoorbeeld: Waar kunnen we je mee helpen?">
-          <Input id="weergave-kop" value={waarde.kop} maxLength={80} onChange={(e) => onChange({ kop: e.target.value })} />
+          <Input id="weergave-kop" data-edit-field="kop" value={waarde.kop} maxLength={80} onChange={(e) => onChange({ kop: e.target.value })} />
         </Field>
       )}
       {waarde.weergave === "tegels" && (
         <Field label="Tekst op de knop om een onderdeel toe te voegen" htmlFor="weergave-toevoeg">
-          <Input id="weergave-toevoeg" value={waarde.toevoegTekst} maxLength={40} onChange={(e) => onChange({ toevoegTekst: e.target.value })} />
+          <Input id="weergave-toevoeg" data-edit-field="toevoegknop" value={waarde.toevoegTekst} maxLength={40} onChange={(e) => onChange({ toevoegTekst: e.target.value })} />
         </Field>
       )}
 
@@ -171,7 +171,7 @@ export function TegelBlok({
         Tegel in de rekentool
       </h3>
       <Field label="Eigen tekst op de tegel" htmlFor={`${id}-tekst`} hint="Leeg laten voor de vanaf-prijs. Maximaal 40 tekens.">
-        <Input id={`${id}-tekst`} value={waarde.tegelTekst ?? ""} maxLength={40} placeholder="Bijv. Houten en betonnen schuttingen" onChange={(e) => onChange({ tegelTekst: e.target.value || null })} />
+        <Input id={`${id}-tekst`} data-edit-field="tegel-tekst" value={waarde.tegelTekst ?? ""} maxLength={40} placeholder="Bijv. Houten en betonnen schuttingen" onChange={(e) => onChange({ tegelTekst: e.target.value || null })} />
       </Field>
       {heeftVanaf ? (
         <Field label={`Maat voor de vanaf-prijs (${eenheid})`} htmlFor={`${id}-maat`} hint={`Standaard ${standaardMaat}. De vanaf-prijs rekent met het goedkoopste materiaal en deze maat.`} error={maatFout}>

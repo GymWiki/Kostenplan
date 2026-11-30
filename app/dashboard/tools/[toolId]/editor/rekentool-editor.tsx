@@ -26,6 +26,7 @@ import { useEditorRepository } from "./repository";
 import { OpslaanStatus } from "../producten/editor/opslaan-status";
 import { useAutosave, type AutosaveStatus } from "../producten/editor/use-autosave";
 import { useTarieven } from "../tarieven-context";
+import { scrollFocusEnMarkeer, veldDoel } from "./veld-doelen";
 import { PaneelAlgemeen } from "./paneel-algemeen";
 import { PaneelPrijzen } from "./paneel-prijzen";
 import { SECTIES, SectieNav, paneelVanSectie, sectieVanPaneel } from "./sectie-nav";
@@ -296,11 +297,27 @@ export function RekentoolEditor(props: EditorProps) {
     if (!r.ok) setMelding("De volgorde opslaan is niet gelukt.");
   }
 
+  // Eén ingang voor "open dit veld": juiste sectie, soepel scrollen, focus en even oplichten (ook als het paneel op een andere sectie stond).
+  const stopZoek = useRef<(() => void) | null>(null);
+  const openFieldInPanel = useCallback(
+    (fieldId: string) => {
+      const doel = veldDoel(fieldId);
+      if (!doel) return;
+      stopZoek.current?.();
+      setModusState("bewerken");
+      setPaneel(doel.paneel);
+      stopZoek.current = scrollFocusEnMarkeer(doel.veld);
+    },
+    [setPaneel]
+  );
+  useEffect(() => () => stopZoek.current?.(), []);
+
   useEffect(() => {
     function ontvang(e: MessageEvent) {
       if (e.origin !== window.location.origin || e.source !== iframeRef.current?.contentWindow) return;
       const m = e.data as VanVoorbeeld;
       if (m.type === "kp:ready") setIframeKlaar(true);
+      else if (m.type === "kp:edit") openFieldInPanel(m.veld);
       else if (m.type === "kp:select") kiesDoel(m.doel);
       else if (m.type === "kp:verplaats") verplaats(m.doel.replace("werkzaamheid:", ""), m.richting);
       else if (m.type === "kp:sleep") sleep(m.van.replace("werkzaamheid:", ""), m.naar.replace("werkzaamheid:", ""));
@@ -308,7 +325,7 @@ export function RekentoolEditor(props: EditorProps) {
     }
     window.addEventListener("message", ontvang);
     return () => window.removeEventListener("message", ontvang);
-  }, [kiesDoel, verplaats, sleep, setPaneel]);
+  }, [kiesDoel, verplaats, sleep, setPaneel, openFieldInPanel]);
 
   useEffect(() => {
     if (!iframeKlaar) return;
