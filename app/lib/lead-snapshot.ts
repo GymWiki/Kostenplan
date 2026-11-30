@@ -57,7 +57,11 @@ export function bouwLeadSnapshot({
       opbouw: opbouwVan(o),
     };
   });
-  const top = resultaat.bandbreedte?.max;
+  // Bij een bandbreedte over het totaal is alleen het eindbedrag ± marge; de regels, het subtotaal en de btw blijven
+  // die van het midden. Zo tellen de getoonde regels altijd op tot het totaal; de bovengrens staat apart in totaalMax.
+  // Bij een bandbreedte per onderdeel is de bovengrens een volledig scenario en dus zelf optelbaar.
+  const totaalModus = resultaat.bandbreedte?.modus === "TOTAAL";
+  const top = totaalModus ? undefined : resultaat.bandbreedte?.max;
   return {
     regels,
     arbeidskosten: euro(top ? top.kosten.arbeid : resultaat.kosten.arbeid),
@@ -68,7 +72,8 @@ export function bouwLeadSnapshot({
     voorrijkosten: euro(top ? top.kosten.voorrijkosten + top.kosten.afstand : resultaat.kosten.voorrijkosten + resultaat.kosten.afstand),
     subtotaal: euro(top ? top.subtotaalExclCenten : resultaat.subtotaalExclCenten),
     btw: euro(top ? top.btwCenten : resultaat.btwCenten),
-    totaal: euro(totaalTopCenten(resultaat)),
+    totaal: euro(totaalModus ? resultaat.totaalInclCenten : totaalTopCenten(resultaat)),
+    totaalMax: totaalModus ? euro(totaalTopCenten(resultaat)) : undefined,
     btwPercentage: config.tarieven.btwPercentage,
     bandbreedte: resultaat.bandbreedte ? true : undefined,
     rekenkern: { versie: 1, bron, configHash: hashConfig(config), invoer, resultaat, afwijking },

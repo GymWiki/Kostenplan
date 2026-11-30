@@ -96,7 +96,8 @@ export async function maakLead(invoer: LeadInvoer): Promise<LeadUitslag> {
         email: contact.data.email,
         telefoonnummer: contact.data.telefoonnummer || null,
         snapshot: bewaard as unknown as Prisma.InputJsonValue,
-        totaalIndicatie: bewaard.totaal,
+        // De waarde in de pipeline is bewust de bovengrens van wat de klant zag.
+        totaalIndicatie: bewaard.totaalMax ?? bewaard.totaal,
         idempotentieSleutel: sleutel,
       },
       select: { id: true },

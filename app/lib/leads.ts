@@ -88,8 +88,10 @@ export type LeadSnapshot = {
   totaal: number;
   // Btw-percentage van de rekentool op het moment van aanvragen.
   btwPercentage?: number;
-  // Prijs werd als bandbreedte getoond; de bedragen hierboven zijn het midden.
+  // Prijs werd als bandbreedte getoond. Bij een bandbreedte over het totaal zijn de bedragen hierboven het midden
+  // (regels + btw = totaal); de bovengrens die de klant zag staat in totaalMax.
   bandbreedte?: boolean;
+  totaalMax?: number;
   // Aanwezig bij aanvragen vanaf de rekenkern; oudere snapshots hebben alleen de velden hierboven.
   rekenkern?: LeadSnapshotRekenkern;
   // Idem voor formule-gebaseerde ("Aangepaste") rekentools: de ingevulde waarden, zodat de server kan narekenen.
