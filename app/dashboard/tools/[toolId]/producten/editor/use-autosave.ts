@@ -44,7 +44,7 @@ async function bewaarOpAchtergrond(doe: () => Promise<{ ok: boolean }>) {
 }
 
 const MAX_POGINGEN = 5;
-const TIME_OUT_MS = 12000;
+const TIME_OUT_MS = 8000;
 
 // Debounced autosave (standaard ±800 ms) met statusindicator en opnieuw-proberen.
 // `waarde` is de volledige formulierstate; `opslaan` krijgt de nieuwste
@@ -85,8 +85,8 @@ export function useAutosave<T>(
     if (bezig.current) return;
     if (herhaal.current) clearTimeout(herhaal.current);
     bezig.current = true;
-    setStatus("opslaan");
-    setFout(null);
+    // Bij een nieuwe poging na een fout blijft de foutmelding staan tot het lukt (geen flikkerende status).
+    setStatus((s) => (s === "fout" ? s : "opslaan"));
     try {
       while (nieuwste.current !== laatstOpgeslagen.current) {
         const teSlaan = nieuwste.current;
@@ -104,6 +104,7 @@ export function useAutosave<T>(
         laatstOpgeslagen.current = teSlaan;
         pogingen.current = 0;
       }
+      setFout(null);
       setStatus("klaar");
     } catch {
       setFout("Controleer je internetverbinding of log opnieuw in (in een nieuw tabblad). Je wijzigingen staan nog op dit scherm.");
