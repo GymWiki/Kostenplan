@@ -266,6 +266,7 @@ export async function copyProductAction(formData: FormData) {
         create: origineel.materiaalCategorieen.map((categorie) => ({
           naam: categorie.naam,
           verplicht: categorie.verplicht,
+          displayMode: categorie.displayMode,
           order: categorie.order,
           materialen: {
             create: categorie.materialen.map((materiaal) => ({
@@ -291,6 +292,7 @@ export async function copyProductAction(formData: FormData) {
           prijs: extra.prijs,
           type: extra.type,
           altijd: extra.altijd,
+          vervangtHoeveelheid: extra.vervangtHoeveelheid,
           foto: extra.foto,
           actief: extra.actief,
           order: extra.order,

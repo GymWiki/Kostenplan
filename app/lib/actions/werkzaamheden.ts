@@ -80,10 +80,12 @@ export async function saveWerkzaamheidAction(
     let categorie = product.materiaalCategorieen[0];
     if (!categorie) {
       const nieuw = await tx.materialCategory.create({
-        data: { productId: product.id, naam: "Materiaal", verplicht: true, order: 0 },
+        data: { productId: product.id, naam: "Materiaal", verplicht: true, order: 0, displayMode: draft.groepWeergave ?? null },
         include: { materialen: true },
       });
       categorie = nieuw;
+    } else if (draft.groepWeergave !== undefined && draft.groepWeergave !== categorie.displayMode) {
+      await tx.materialCategory.update({ where: { id: categorie.id }, data: { displayMode: draft.groepWeergave } });
     }
 
     const bestaande = new Set(categorie.materialen.map((m) => m.id));
@@ -114,7 +116,8 @@ export async function saveWerkzaamheidAction(
       const wegExtras = [...bestaandeExtras].filter((id) => !behoudenExtras.has(id));
       if (wegExtras.length > 0) await tx.extraOption.deleteMany({ where: { id: { in: wegExtras }, productId: product.id } });
       for (const [i, e] of draft.extras.entries()) {
-        const data = { naam: e.naam.trim(), prijs: parseGetal(e.prijs, 0), type: e.type, altijd: e.altijd, order: i };
+        const vervangt = parseGetal(e.vervangt ?? "", 0);
+        const data = { naam: e.naam.trim(), prijs: parseGetal(e.prijs, 0), type: e.type, altijd: e.altijd, vervangtHoeveelheid: vervangt > 0 ? vervangt : null, order: i };
         if (e.id && bestaandeExtras.has(e.id)) {
           await tx.extraOption.update({ where: { id: e.id }, data });
           ids[e.sleutel] = e.id;

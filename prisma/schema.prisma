@@ -738,6 +738,9 @@ model MaterialCategory {
   // aanvragen. Zonder dit blijft een prijsindicatie mogelijk terwijl
   // materiaalkosten stil op €0 blijven staan omdat er niets is gekozen.
   verplicht Boolean @default(false)
+  // Hoe de klant uit deze groep kiest: "cards" (kaarten), "list" (lijst met keuzerondjes) of "dropdown" (keuzelijst).
+  // Leeg (bestaande groepen) = zoals voorheen: kaarten als er foto's zijn, anders een keuzelijst.
+  displayMode String?
 
   materialen MaterialOption[]
 
@@ -803,6 +806,9 @@ model ExtraOption {
   // Toeslag: telt altijd mee (niet door de klant te kiezen). Vast bedrag
   // (PER_STUK) of per eenheid van de hoeveelheid (PER_EENHEID).
   altijd       Boolean         @default(false)
+  // Vervangt een deel van de hoeveelheid van het onderdeel (in de eenheid van het onderdeel) per gekozen stuk, bijv. een poort die
+  // 1,2 m schutting vervangt. Leeg of 0 = geen effect. Zie app/lib/pricing/hoeveelheid.ts.
+  vervangtHoeveelheid Float?
   actief       Boolean         @default(true)
   order        Int             @default(0)
 

@@ -34,7 +34,7 @@ export type BronProduct = {
   voorrijkostenOverride: number | null;
   voorrijMeeschalend: boolean;
   materiaalCategorieen: { id: string; naam?: string; verplicht?: boolean; materialen: BronMateriaal[] }[];
-  extraOpties: { id: string; naam?: string; prijs: number; altijd?: boolean; type: "PER_EENHEID" | "PER_STUK" }[];
+  extraOpties: { id: string; naam?: string; prijs: number; altijd?: boolean; type: "PER_EENHEID" | "PER_STUK"; vervangtHoeveelheid?: number | null }[];
 };
 
 export type ConfigOpties = {
@@ -124,7 +124,7 @@ export function configVanProducten(producten: readonly BronProduct[], k: CalcCos
           werktempoOverride: m.productiviteitOverride != null && m.productiviteitOverride > 0 ? m.productiviteitOverride : null,
         })),
       })),
-      extras: p.extraOpties.map((e) => ({ id: e.id, naam: e.naam ?? e.id, type: e.type, prijsCenten: e.prijs * 100, altijd: e.altijd ?? false })),
+      extras: p.extraOpties.map((e) => ({ id: e.id, naam: e.naam ?? e.id, type: e.type, prijsCenten: e.prijs * 100, altijd: e.altijd ?? false, vervangt: e.vervangtHoeveelheid ?? 0 })),
     })),
   };
 }

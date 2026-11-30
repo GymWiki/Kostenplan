@@ -30,6 +30,15 @@ export function EditorProvider({ haak, children }: { haak: EditorHaken | undefin
 
 export const useEditorHaak = () => useContext(Ctx);
 
+// Veld-niveau doelen in het voorbeeld: een element met data-edit-target="<veldId>" opent bij een klik het bijbehorende veld in het paneel
+// (de voorbeeldpagina stuurt dan "kp:edit"). Alleen in de Bewerken-modus van de editor; in de publieke rekentool en de embed komt het
+// attribuut niet in de pagina.
+export function useEditDoel(): (veld: string) => { "data-edit-target"?: string } {
+  const haak = useEditorHaak();
+  const aan = haak !== null && haak.modus === "bewerken";
+  return (veld: string) => (aan ? { "data-edit-target": veld } : {});
+}
+
 export function Bewerkbaar({
   doel,
   label,

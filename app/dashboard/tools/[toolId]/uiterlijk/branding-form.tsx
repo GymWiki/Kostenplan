@@ -80,7 +80,7 @@ export function BrandingForm({
           <CardDescription>Je logo en huisstijlkleuren.</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-5">
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-1.5" data-edit-field="logo">
             <Label>Logo</Label>
             <PhotoInput
               currentUrl={extractedLogoUrl ?? branding.logoUrl}
@@ -107,6 +107,8 @@ export function BrandingForm({
           )}
 
           <div
+            data-edit-field="kleuren"
+            tabIndex={-1}
             className={cn(
               "grid gap-4 sm:grid-cols-2",
               !magPersonaliserenUiterlijk && "pointer-events-none opacity-50"
@@ -162,6 +164,7 @@ export function BrandingForm({
             <Label htmlFor="customTitel">Custom titel (optioneel)</Label>
             <Input
               id="customTitel"
+              data-edit-field="titel"
               name="customTitel"
               placeholder="Bereken je project met {bedrijfsnaam}…"
               value={customTitel}
@@ -177,6 +180,7 @@ export function BrandingForm({
             <Label htmlFor="welkomstTekst">Welkomsttekst (optioneel)</Label>
             <Textarea
               id="welkomstTekst"
+              data-edit-field="intro"
               name="welkomstTekst"
               placeholder="Fijn dat je een offerte overweegt! Stel hieronder je project samen.…"
               value={welkomstTekst}

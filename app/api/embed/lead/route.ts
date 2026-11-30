@@ -21,7 +21,8 @@ const TE_DRUK = "Er komen nu te veel aanvragen binnen. Probeer het over een paar
 
 export async function POST(request: Request) {
   const ip = (request.headers.get("x-forwarded-for") ?? "").split(",")[0]?.trim() || "onbekend";
-  if (teVeelVerzoeken(`lead:ip:${ip}`, MAX_PER_IP_PER_MINUUT, 60_000)) {
+  // In de testomgeving (TEST_PAGES=1) sturen alle tests vanaf hetzelfde IP aanvragen; daar geldt de IP-limiet niet.
+  if (process.env.TEST_PAGES !== "1" && teVeelVerzoeken(`lead:ip:${ip}`, MAX_PER_IP_PER_MINUUT, 60_000)) {
     return NextResponse.json({ ok: false, tijdelijk: true, error: TE_DRUK }, { status: 429, headers: { "retry-after": "60" } });
   }
   let body: Record<string, unknown>;

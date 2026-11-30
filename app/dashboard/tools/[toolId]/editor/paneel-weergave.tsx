@@ -45,9 +45,12 @@ function Schets({ soort }: { soort: Weergave }) {
 const POSITIE_LABEL: Record<KnopPositie, string> = { rechtsonder: "Rechtsonder in beeld", linksonder: "Linksonder in beeld", inline: "In de pagina, op de plek van de code" };
 
 // Blok "Weergave" en "Plaatsing" in het paneel Uiterlijk. De rekentool in het midden wisselt direct mee.
-export function WeergaveBlok({ waarde, onChange, metPlaatsing = true }: { waarde: WeergaveConfig; onChange: (patch: Partial<WeergaveConfig>) => void; metPlaatsing?: boolean }) {
+export function WeergaveBlok({ waarde, onChange, metPlaatsing = true, deel = "alles" }: { waarde: WeergaveConfig; onChange: (patch: Partial<WeergaveConfig>) => void; metPlaatsing?: boolean; deel?: "alles" | "weergave" | "prijzen" }) {
+  const toonWeergave = deel !== "prijzen";
+  const toonPrijzen = deel !== "weergave";
   return (
     <div className="flex flex-col gap-5">
+      {toonWeergave && (<>
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1 text-base font-bold text-foreground">Weergave</legend>
         <p className="-mt-1 text-sm text-muted-foreground">Zo kiest je klant wat hij nodig heeft. Je ziet het direct in het voorbeeld.</p>
@@ -76,12 +79,12 @@ export function WeergaveBlok({ waarde, onChange, metPlaatsing = true }: { waarde
 
       {waarde.weergave !== "lijst" && (
         <Field label="Kop boven de onderdelen" htmlFor="weergave-kop" hint="Bijvoorbeeld: Waar kunnen we je mee helpen?">
-          <Input id="weergave-kop" value={waarde.kop} maxLength={80} onChange={(e) => onChange({ kop: e.target.value })} />
+          <Input id="weergave-kop" data-edit-field="kop" value={waarde.kop} maxLength={80} onChange={(e) => onChange({ kop: e.target.value })} />
         </Field>
       )}
       {waarde.weergave === "tegels" && (
         <Field label="Tekst op de knop om een onderdeel toe te voegen" htmlFor="weergave-toevoeg">
-          <Input id="weergave-toevoeg" value={waarde.toevoegTekst} maxLength={40} onChange={(e) => onChange({ toevoegTekst: e.target.value })} />
+          <Input id="weergave-toevoeg" data-edit-field="toevoegknop" value={waarde.toevoegTekst} maxLength={40} onChange={(e) => onChange({ toevoegTekst: e.target.value })} />
         </Field>
       )}
 
@@ -119,7 +122,9 @@ export function WeergaveBlok({ waarde, onChange, metPlaatsing = true }: { waarde
         <p className="text-sm text-muted-foreground">Verandert de plaatsing? Kopieer dan de code onder “Zet op mijn website” opnieuw. De weergave past zich vanzelf aan.</p>
       </fieldset>
       )}
+      </>)}
 
+      {toonPrijzen && (<>
       <fieldset className="flex flex-col divide-y divide-border rounded-lg border border-border px-3">
         <legend className="px-1 text-sm font-bold text-foreground">Prijzen</legend>
         <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 text-sm font-semibold text-foreground">
@@ -135,6 +140,7 @@ export function WeergaveBlok({ waarde, onChange, metPlaatsing = true }: { waarde
         {waarde.vanafInclVoorrij ? "De vanaf-prijs telt de voorrijkosten mee." : "De vanaf-prijs is exclusief voorrijkosten; je klant leest dat bij de tegels."}{" "}
         {waarde.prijsNaContact ? "Let op: klanten haken sneller af als ze hun prijs niet meteen zien." : "Je klant ziet de prijs altijd vóór hij zijn gegevens invult."}
       </p>
+      </>)}
     </div>
   );
 }
@@ -165,7 +171,7 @@ export function TegelBlok({
         Tegel in de rekentool
       </h3>
       <Field label="Eigen tekst op de tegel" htmlFor={`${id}-tekst`} hint="Leeg laten voor de vanaf-prijs. Maximaal 40 tekens.">
-        <Input id={`${id}-tekst`} value={waarde.tegelTekst ?? ""} maxLength={40} placeholder="Bijv. Houten en betonnen schuttingen" onChange={(e) => onChange({ tegelTekst: e.target.value || null })} />
+        <Input id={`${id}-tekst`} data-edit-field="tegel-tekst" value={waarde.tegelTekst ?? ""} maxLength={40} placeholder="Bijv. Houten en betonnen schuttingen" onChange={(e) => onChange({ tegelTekst: e.target.value || null })} />
       </Field>
       {heeftVanaf ? (
         <Field label={`Maat voor de vanaf-prijs (${eenheid})`} htmlFor={`${id}-maat`} hint={`Standaard ${standaardMaat}. De vanaf-prijs rekent met het goedkoopste materiaal en deze maat.`} error={maatFout}>

@@ -90,6 +90,7 @@ export function MaterialenTabel({
                   </label>
                   <Input
                     id={`${id}-naam`}
+                    data-edit-field={`materiaal:${r.id ?? r.sleutel}`}
                     maxLength={120}
                     value={r.naam}
                     placeholder="Bijv. Grenen schermen…"

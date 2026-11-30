@@ -38,17 +38,23 @@ export const test = basis.extend<{ gebruiker: Gebruiker | "auto" | null; axe: (n
         }
       }
       const toolId = seed()[eigen].tools.tuinaanleg;
-      slotSql(`UPDATE "Tool" SET "weergaveConfig" = '{}'::jsonb WHERE id = '${toolId}'`);
+      // Terug naar de beginstand: weergave van de rekentool en weergave van de keuzegroepen (bestaande rekentools hebben geen eigen keuze).
+      const reset = () => {
+        slotSql(`UPDATE "Tool" SET "weergaveConfig" = '{}'::jsonb WHERE id = '${toolId}'`);
+        slotSql(`UPDATE "MaterialCategory" SET "displayMode" = NULL WHERE "productId" IN (SELECT id FROM "Product" WHERE "toolId" = '${toolId}')`);
+      };
+      reset();
       try {
         await gebruik();
       } finally {
-        slotSql(`UPDATE "Tool" SET "weergaveConfig" = '{}'::jsonb WHERE id = '${toolId}'`);
+        reset();
         try {
           fs.rmdirSync(map);
         } catch {}
       }
     },
-    { auto: false },
+    // Wachten op het slot van een andere test telt niet mee voor de time-out van de test zelf.
+    { auto: false, timeout: 600_000 },
   ],
   gebruiker: [null, { option: true }],
   context: async ({ context, gebruiker, baseURL }, gebruik, info) => {

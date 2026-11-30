@@ -5,6 +5,7 @@ import {
   valideerMaterialen,
   type MateriaalRij,
   MAX_WERKTEMPO,
+  isGroepWeergave,
   type WerkzaamheidDraft,
 } from "@/app/lib/werkzaamheid";
 import { bevatNul, NUL_MELDING } from "@/app/lib/zonder-nul";
@@ -27,6 +28,7 @@ export function valideerDraft(d: WerkzaamheidDraft): string | null {
   if (extraFouten.length > 0) return extraFouten[0].melding;
   if ((d.extras?.length ?? 0) > 50) return "Er zijn te veel extra's.";
   if (d.werktempoEenheid != null && !["UUR", "DAGDEEL", "DAG"].includes(d.werktempoEenheid)) return "Kies uur, dagdeel of dag.";
+  if (d.groepWeergave != null && !isGroepWeergave(d.groepWeergave)) return "Kies kaarten, lijst of dropdown.";
   const tempo = parseGetal(d.productiviteit, 0);
   if (d.productiviteit.trim() !== "" && (!(tempo >= 0) || Number.isNaN(parseGetal(d.productiviteit, NaN)))) {
     return "Vul bij arbeid een getal in.";
@@ -92,6 +94,7 @@ export function productCreateData(
           naam: "Materiaal",
           verplicht: true,
           order: 0,
+          displayMode: draft.groepWeergave ?? "cards",
           materialen: { create: draft.materialen.map((r, i) => ({ ...rijData(draft, r), order: i })) },
         },
       ],
