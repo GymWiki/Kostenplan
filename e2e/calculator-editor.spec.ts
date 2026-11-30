@@ -149,3 +149,45 @@ test.describe("editor: Voorbeeld/Uitproberen met tegels", () => {
     await expect(tegel(/^Schutting/)).toContainText(/2\.317,15/);
   });
 });
+
+// Twee tabbladen op hetzelfde onderdeel: de tweede opslag bouwt op een verouderde stand voort en mag de wijziging uit het eerste
+// tabblad niet stil overschrijven (breaktest F4). Een eigen opvolgende opslag in hetzelfde tabblad blijft gewoon werken.
+test.describe("editor: twee tabbladen", () => {
+  test.use({ gebruiker: "auto" });
+  test.beforeEach(async ({ toolSlot }) => {
+    void toolSlot;
+  });
+  test.describe.configure({ mode: "serial" });
+
+  test.beforeEach(({}, info) => test.skip(info.project.name === "mobiel", "de mobiele editor opent onderdelen in een sheet (zelfde opslag, zelfde server-controle)"));
+
+  test("een verouderd tabblad meldt het conflict in plaats van te overschrijven", async ({ page, context }, info) => {
+    const s = seed()[info.project.name === "mobiel" ? "a1" : "a2"];
+    const product = s.products[1];
+    const url = `/dashboard/tools/${s.tools.tuinaanleg}?paneel=${encodeURIComponent(`werkzaamheid:${product}`)}`;
+    await page.goto(url);
+    await rustig(page);
+    const tab2 = await context.newPage();
+    await tab2.goto(url);
+    await rustig(tab2);
+    const prijsVeld = (p: typeof page) => p.getByLabel("Jouw prijs").first();
+    const beginPrijs = await prijsVeld(page).inputValue();
+    await prijsVeld(page).fill("91");
+    await expect(page.getByText("Alles opgeslagen").first()).toBeVisible({ timeout: 15000 });
+    // Eigen tweede wijziging in hetzelfde tabblad: geen conflict.
+    await prijsVeld(page).fill("92");
+    await expect(page.getByText("Alles opgeslagen").first()).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText(/in een ander venster/)).toHaveCount(0);
+    // Het tabblad dat de wijziging niet kent, meldt het conflict.
+    await prijsVeld(tab2).fill("93");
+    await expect(tab2.getByText(/in een ander venster/).first()).toBeVisible({ timeout: 15000 });
+    // De waarde uit het eerste tabblad staat nog in de database.
+    await tab2.reload();
+    await rustig(tab2);
+    await expect(prijsVeld(tab2)).toHaveValue(/92/);
+    // Terugzetten, zodat andere tests dezelfde prijzen zien.
+    await prijsVeld(tab2).fill(beginPrijs);
+    await expect(tab2.getByText("Alles opgeslagen").first()).toBeVisible({ timeout: 15000 });
+    await tab2.close();
+  });
+});

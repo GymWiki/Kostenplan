@@ -90,6 +90,7 @@ export function MaterialenTabel({
                   </label>
                   <Input
                     id={`${id}-naam`}
+                    maxLength={120}
                     value={r.naam}
                     placeholder="Bijv. Grenen schermen…"
                     autoFocus={focusSleutel === r.sleutel}

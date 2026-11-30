@@ -1,6 +1,12 @@
 import type { NextConfig } from "next";
 
+const VEILIG = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+];
+
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   // Headless Chromium voor de offerte-PDF (app/lib/offerte/pdf.ts): niet bundelen,
   // wel de binaire bestanden meenemen in de serverless functie.
   serverExternalPackages: ["@sparticuz/chromium", "playwright-core"],
@@ -62,9 +68,15 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      // Alles behalve de pagina's die op andermans website mogen worden ingesloten (/t, /embed, /portaal) en de
+      // statische laadscripts: niet in een frame van een andere site (clickjacking op dashboard en akkoordpagina).
+      {
+        source: "/((?!t/|embed/|portaal/|kp/|sw\\.js|embed-sw\\.js).*)",
+        headers: [...VEILIG, { key: "X-Frame-Options", value: "SAMEORIGIN" }, { key: "Content-Security-Policy", value: "frame-ancestors 'self';" }],
+      },
       {
         source: "/portaal/:slug*",
-        headers: [{ key: "Content-Security-Policy", value: "frame-ancestors *;" }],
+        headers: [...VEILIG, { key: "Content-Security-Policy", value: "frame-ancestors *;" }],
       },
       // Canonieke publieke tool-URL (/t/[bedrijfsslug]/[toolslug]) en het
       // toegespitste embed-endpoint (/embed/[toolId]) — beide moeten net als
@@ -72,7 +84,7 @@ const nextConfig: NextConfig = {
       // willekeurige website van de klant.
       {
         source: "/t/:path*",
-        headers: [{ key: "Content-Security-Policy", value: "frame-ancestors *;" }],
+        headers: [...VEILIG, { key: "Content-Security-Policy", value: "frame-ancestors *;" }],
       },
       // Laadscript-versies zijn onveranderlijk (nieuwe versie = nieuw bestand),
       // dus eeuwig te cachen; de iframe-pagina's mogen overal ingesloten worden.
@@ -100,6 +112,7 @@ const nextConfig: NextConfig = {
       {
         source: "/embed/:path*",
         headers: [
+          ...VEILIG,
           { key: "Content-Security-Policy", value: "frame-ancestors *;" },
           // De pagina is voor iedereen gelijk (komt uit de gepubliceerde kopie):
           // 30 s vers op de CDN, daarna nog 5 minuten direct serveren terwijl op

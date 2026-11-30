@@ -20,6 +20,11 @@ export async function GET(req: Request) {
   const van = q.get("van");
   const tot = q.get("tot");
   const status = q.get("status");
+  // Een datum of status die er niet uitziet als zo'n waarde geeft een duidelijke 400 in plaats van een serverfout.
+  const datumOk = (d: string | null) => d === null || (/^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(`${d}T00:00:00Z`)));
+  if (!datumOk(van) || !datumOk(tot) || (status !== null && !/^[A-Z_]{1,30}$/.test(status))) {
+    return NextResponse.json({ ok: false, error: "Ongeldige periode of status. Gebruik datums als JJJJ-MM-DD." }, { status: 400 });
+  }
   const rijen = await laadExportFacturen(company.id, { van, tot, status });
   const volledig = !van && !tot && !status;
   const stempel = new Date().toISOString().slice(0, 10);

@@ -4,8 +4,10 @@ import {
   valideerExtras,
   valideerMaterialen,
   type MateriaalRij,
+  MAX_WERKTEMPO,
   type WerkzaamheidDraft,
 } from "@/app/lib/werkzaamheid";
+import { bevatNul, NUL_MELDING } from "@/app/lib/zonder-nul";
 import type { Prisma } from "@/app/generated/prisma/client";
 
 // Database-kant van een onderdeel (werkzaamheid): validatie en de create-data.
@@ -29,6 +31,8 @@ export function valideerDraft(d: WerkzaamheidDraft): string | null {
   if (d.productiviteit.trim() !== "" && (!(tempo >= 0) || Number.isNaN(parseGetal(d.productiviteit, NaN)))) {
     return "Vul bij arbeid een getal in.";
   }
+  if (tempo > MAX_WERKTEMPO) return `Het werktempo is erg hoog (meer dan ${MAX_WERKTEMPO.toLocaleString("nl-NL")}). Controleer of je het goed hebt ingevuld.`;
+  if (bevatNul(d)) return NUL_MELDING;
   return null;
 }
 

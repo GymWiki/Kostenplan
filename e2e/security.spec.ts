@@ -76,3 +76,26 @@ test.describe("beveiliging: niet ingelogd", () => {
     expect(process.env.NODE_ENV).not.toBe("production-site");
   });
 });
+
+// Breaktest BS2/BS1: headers tegen clickjacking op alles behalve de insluitbare pagina's, en een vervalste aanvraag wordt geweigerd.
+test.describe("beveiliging: headers en lead-endpoint", () => {
+  test("niet-insluitbare pagina's sturen frame-beveiliging; /t en /embed mogen worden ingesloten", async ({ request }) => {
+    const login = await request.get("/login");
+    expect(login.headers()["x-frame-options"]).toBe("SAMEORIGIN");
+    expect(login.headers()["content-security-policy"]).toContain("frame-ancestors 'self'");
+    expect(login.headers()["x-content-type-options"]).toBe("nosniff");
+    expect(login.headers()["x-powered-by"]).toBeUndefined();
+    const a = seed().a1;
+    const tool = await request.get(`/t/${a.bedrijfSlug}/${a.tuinaanlegSlug}`);
+    expect(tool.headers()["content-security-policy"]).toContain("frame-ancestors *");
+    expect(tool.headers()["x-frame-options"]).toBeUndefined();
+  });
+
+  test("een aanvraag met keuzes die niet bij de rekentool horen wordt geweigerd (geen vervalst bedrag opslaan)", async ({ request }) => {
+    const a = seed().a2;
+    const snapshot = { regels: [{ naam: "Terras", type: "dienst", productId: "bestaat-niet" }], arbeidskosten: 0, materiaalkosten: 0, transportkosten: 0, voorrijkosten: 0, subtotaal: 0.8, btw: 0.2, totaal: 1, rekenkern: { bron: "client", invoer: { onderdelen: [{ id: "bestaat-niet", hoeveelheid: 5 }] }, resultaat: { totaalInclCenten: 100 } } };
+    const r = await request.post("/api/embed/lead", { data: { toolId: a.tools.tuinaanleg, naam: "Test Klant", email: "test@example.com", snapshot, sleutel: "breaktest-vervalst-0001" } });
+    expect(r.status()).toBeGreaterThanOrEqual(400);
+    expect(sql(`SELECT count(*) FROM "Lead" WHERE "idempotentieSleutel" = 'breaktest-vervalst-0001'`)).toBe("0");
+  });
+});

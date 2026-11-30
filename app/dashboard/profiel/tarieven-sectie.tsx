@@ -89,10 +89,10 @@ export function TarievenSectie({
             <UnitInput id="profiel-tarief" prefix="€" value={tarief} onChange={(e) => setTarief(e.target.value)} />
           </Field>
           <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2">
-            <Field label="Voorrijkosten" htmlFor="profiel-voorrij" hint="Eén keer per klus.">
+            <Field label="Voorrijkosten" htmlFor="profiel-voorrij" hint="Wordt per onderdeel gerekend dat je klant kiest.">
               <UnitInput id="profiel-voorrij" prefix="€" value={voorrij} onChange={(e) => setVoorrij(e.target.value)} />
             </Field>
-            <Field label="Transport" htmlFor="profiel-transport" hint="Eén keer per klus.">
+            <Field label="Transport" htmlFor="profiel-transport" hint="Wordt per onderdeel gerekend dat je klant kiest.">
               <UnitInput id="profiel-transport" prefix="€" value={transport} onChange={(e) => setTransport(e.target.value)} />
             </Field>
           </div>

@@ -8,8 +8,12 @@ import { parseGetal } from "@/app/lib/sjablonen";
 import { slaBasisTarievenOp, type BasisTarieven } from "@/app/lib/basis-tarieven-server";
 import { presetById } from "@/app/lib/presets";
 import {
+  CONFLICT_MELDING,
+  draftBasis,
+  draftVanProduct,
   methodeNaarInstelling,
   methodeVanProduct,
+  type ProductMetRelaties,
   type WerkzaamheidDraft,
 } from "@/app/lib/werkzaamheid";
 import { productCreateData, rijData, valideerDraft } from "@/app/lib/werkzaamheid-db";
@@ -21,7 +25,7 @@ import type { Prisma } from "@/app/generated/prisma/client";
 // materiaalgroepen, foto's, stapgrootte) blijft hier bewust onaangeroerd.
 
 export type OpslaanResultaat =
-  | { ok: true; ids: Record<string, string> }
+  | { ok: true; ids: Record<string, string>; basis?: string }
   | { ok: false; error: string };
 
 // Autosave van het bewerkscherm. Bewust GEEN revalidatePath: dat zou de
@@ -29,7 +33,10 @@ export type OpslaanResultaat =
 // flits), en alle andere pagina's zijn dynamisch en dus altijd vers.
 export async function saveWerkzaamheidAction(
   productId: string,
-  draft: WerkzaamheidDraft
+  draft: WerkzaamheidDraft,
+  // De inhoud waar deze wijziging op voortbouwt (zie draftBasis). Wijkt de huidige inhoud daarvan af, dan is het onderdeel
+  // intussen elders gewijzigd en weigeren we de opslag in plaats van dat stil te overschrijven.
+  basis?: string
 ): Promise<OpslaanResultaat> {
   const { company } = await requireActiveCompany();
 
@@ -39,11 +46,12 @@ export async function saveWerkzaamheidAction(
   const product = await prisma.product.findFirst({
     where: { id: productId, tool: { companyId: company.id } },
     include: {
-      materiaalCategorieen: { orderBy: { order: "asc" }, include: { materialen: true } },
-      extraOpties: { select: { id: true } },
+      materiaalCategorieen: { orderBy: { order: "asc" }, include: { materialen: { orderBy: { order: "asc" } } } },
+      extraOpties: { orderBy: { order: "asc" } },
     },
   });
   if (!product) return { ok: false, error: "Onderdeel niet gevonden." };
+  if (basis !== undefined && basis !== draftBasis(draftVanProduct(product as unknown as ProductMetRelaties))) return { ok: false, error: CONFLICT_MELDING };
 
   const ids: Record<string, string> = {};
 
@@ -127,7 +135,12 @@ export async function saveWerkzaamheidAction(
     }
   });
 
-  return { ok: true, ids };
+  // De inhoud zoals die nu in de database staat: de volgende opslag van dit venster bouwt hierop voort.
+  const nu = await prisma.product.findUnique({
+    where: { id: productId },
+    include: { materiaalCategorieen: { orderBy: { order: "asc" }, include: { materialen: { orderBy: { order: "asc" } } } }, extraOpties: { orderBy: { order: "asc" } } },
+  });
+  return { ok: true, ids, basis: nu ? draftBasis(draftVanProduct(nu as unknown as ProductMetRelaties)) : undefined };
 }
 
 export type AanmaakResultaat =

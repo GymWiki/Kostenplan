@@ -415,6 +415,11 @@ function OfferteEditorBinnen({ offerteId, revisie: beginRevisie, status, vergren
           <button type="button" className="font-semibold underline" onClick={() => void bewaar()}>
             Opnieuw proberen
           </button>
+          {/* Verlopen sessie of geen verbinding: de wijziging blijft op het scherm; inloggen kan in een nieuw tabblad. */}
+          <span className="sr-only">Controleer je internetverbinding of log opnieuw in.</span>
+          <a href="/login" target="_blank" rel="noreferrer" className="font-semibold underline">
+            Opnieuw inloggen
+          </a>
         </>
       ) : opslag === "klaar" ? (
         <>

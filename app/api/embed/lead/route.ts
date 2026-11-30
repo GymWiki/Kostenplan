@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { prisma } from "@/app/lib/prisma";
+import { teVeelVerzoeken } from "@/app/lib/rate-limit";
 import { maakLead } from "@/app/lib/lead-aanmaken";
 import { planLeadMail } from "@/app/lib/mail/plan-lead-mail";
 import { planReserveIngest } from "@/app/lib/reserve-ingest";
@@ -10,14 +12,24 @@ export const maxDuration = 30;
 //   200 { ok: true }                    lead staat erin (ook bij herhaling)
 //   400/404 { ok: false, ... }          definitief: niet opnieuw proberen
 //   503 { ok: false, tijdelijk: true }  tijdelijk (database weg): wél opnieuw
-const MAX_BYTES = 64 * 1024;
+// Ruim genoeg voor ruim honderd onderdelen in één aanvraag.
+const MAX_BYTES = 512 * 1024;
+// Spambescherming: per IP en per rekentool. De klant (of de wachtrij in de browser) probeert het later opnieuw bij een 429.
+const MAX_PER_IP_PER_MINUUT = 10;
+const MAX_PER_TOOL_PER_10_MIN = 60;
+const TE_DRUK = "Er komen nu te veel aanvragen binnen. Probeer het over een paar minuten opnieuw.";
 
 export async function POST(request: Request) {
+  const ip = (request.headers.get("x-forwarded-for") ?? "").split(",")[0]?.trim() || "onbekend";
+  if (teVeelVerzoeken(`lead:ip:${ip}`, MAX_PER_IP_PER_MINUUT, 60_000)) {
+    return NextResponse.json({ ok: false, tijdelijk: true, error: TE_DRUK }, { status: 429, headers: { "retry-after": "60" } });
+  }
   let body: Record<string, unknown>;
   try {
     const tekst = await request.text();
     if (tekst.length > MAX_BYTES) return NextResponse.json({ ok: false, error: "Te groot." }, { status: 413 });
-    body = JSON.parse(tekst) as Record<string, unknown>;
+    // NUL-tekens kan de database niet opslaan; ze horen niet in een aanvraag en worden weggehaald.
+    body = JSON.parse(tekst, (_k, v) => (typeof v === "string" ? v.replaceAll("\u0000", "") : v)) as Record<string, unknown>;
   } catch {
     return NextResponse.json({ ok: false, error: "Ongeldige aanvraag." }, { status: 400 });
   }
@@ -26,6 +38,10 @@ export async function POST(request: Request) {
   }
 
   try {
+    const recent = await prisma.lead.count({ where: { toolId: body.toolId, createdAt: { gte: new Date(Date.now() - 10 * 60_000) } } });
+    if (recent >= MAX_PER_TOOL_PER_10_MIN) {
+      return NextResponse.json({ ok: false, tijdelijk: true, error: TE_DRUK }, { status: 429, headers: { "retry-after": "120" } });
+    }
     const uitslag = await maakLead({
       toolId: body.toolId,
       naam: body.naam,

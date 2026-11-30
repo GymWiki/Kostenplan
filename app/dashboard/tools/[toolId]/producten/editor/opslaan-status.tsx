@@ -26,9 +26,11 @@ export function OpslaanStatus({
           Opnieuw proberen
         </Button>
         {/* In een nieuw tabblad, zodat wat je net hebt aangepast niet verloren gaat. */}
-        <a href="/login" target="_blank" rel="noreferrer" className="text-sm font-medium underline">
-          Opnieuw inloggen
-        </a>
+        {fout?.includes("log opnieuw in") && (
+          <a href="/login" target="_blank" rel="noreferrer" className="text-sm font-medium underline">
+            Opnieuw inloggen
+          </a>
+        )}
       </div>
     );
   }
