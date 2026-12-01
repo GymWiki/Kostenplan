@@ -191,14 +191,16 @@ export default function Nieuw() {
             <p className="text-sm">Aanvragen en offertes zijn onderdeel van Plus en Pro.</p>
           </div>
 
-          <ol className="relative mt-14 grid gap-10 md:grid-cols-3 md:gap-8 md:before:absolute md:before:left-6 md:before:right-6 md:before:top-6 md:before:h-px md:before:bg-(--v2-line) md:before:content-['']" aria-label="Van prijs naar offerte">
+          <ol className="relative mt-14 grid gap-8 md:grid-cols-3 md:gap-8 md:before:absolute md:before:left-10 md:before:right-10 md:before:top-10 md:before:h-px md:before:bg-(--v2-line) md:before:content-['']" aria-label="Van prijs naar offerte">
             {FLOW.map((f) => (
-              <li key={f.titel} className="v2-onthul relative flex flex-col items-start">
-                <span className="v2-chip v2-chip-solid relative">
-                  <f.icoon aria-hidden="true" className="h-5 w-5" />
+              <li key={f.titel} className="v2-onthul relative flex items-start gap-4 md:flex-col md:gap-0">
+                <span className="v2-chip v2-chip-solid relative !h-14 !w-14 md:!h-20 md:!w-20 md:!rounded-3xl">
+                  <f.icoon aria-hidden="true" className="h-7 w-7 md:h-9 md:w-9" strokeWidth={1.75} />
                 </span>
-                <h3 className="mt-5 text-lg">{f.titel}</h3>
-                <p className="mt-1.5 text-base v2-ink2">{f.tekst}</p>
+                <div className="pt-1 md:pt-0">
+                  <h3 className="text-lg md:mt-6">{f.titel}</h3>
+                  <p className="mt-1.5 text-base v2-ink2">{f.tekst}</p>
+                </div>
               </li>
             ))}
           </ol>
