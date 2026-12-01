@@ -141,7 +141,7 @@ export function Demo() {
             Wat je klant ziet, op jouw website
           </h2>
           {/* Een website van een fictieve hovenier, met de rekentool op zijn eigen pagina. */}
-          <div className="v2-surface flex-1 overflow-hidden rounded-2xl text-(--v2-ink)">
+          <div className="v2-light v2-surface flex-1 overflow-hidden rounded-2xl text-(--v2-ink)">
             <div aria-hidden="true" className="flex items-center gap-2 border-b v2-bd bg-(--v2-bg) px-3 py-2">
               <span className="flex gap-1.5">
                 <i className="block h-2 w-2 rounded-full bg-(--v2-line)" />
@@ -173,14 +173,6 @@ export function Demo() {
               </span>
             </div>
             <div aria-hidden="true" className="relative h-12 overflow-hidden sm:h-14" style={{ background: STIJL.achtergrond }}>
-              <svg viewBox="0 0 200 64" preserveAspectRatio="xMaxYMax meet" className="absolute inset-y-0 right-0 h-full w-1/2 max-w-[13rem]">
-                <g fill={STIJL.kleur}>
-                  <rect x="10" y="30" width="56" height="40" rx="18" opacity=".5" />
-                  <rect x="60" y="38" width="46" height="32" rx="14" opacity=".32" />
-                  <rect x="112" y="24" width="64" height="46" rx="20" opacity=".6" />
-                  <rect x="168" y="36" width="40" height="34" rx="14" opacity=".38" />
-                </g>
-              </svg>
               <p className="absolute inset-y-0 left-4 flex items-center text-sm font-semibold sm:text-base">Tuinaanleg en onderhoud</p>
             </div>
 
@@ -282,12 +274,11 @@ export function Demo() {
             Wat jij ontvangt
           </h2>
           <div className="flex flex-1 flex-col gap-3">
-            <div className="v2-surface overflow-hidden rounded-2xl text-(--v2-ink)">
+            <div className="v2-light v2-surface overflow-hidden rounded-2xl text-(--v2-ink)">
               <p className="border-b v2-bd bg-(--v2-bg) px-4 py-2.5 text-xs font-semibold v2-ink2">Jouw aanvragen · bedragen incl. btw</p>
               <ul aria-live="polite">
                 {rijen.map((r) => (
                   <li key={r.sleutel} className={`flex items-center gap-3 border-b v2-bd px-4 py-3 last:border-b-0 ${r.nieuw ? "v2-binnen bg-(--v2-soft)" : ""}`}>
-                    <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${r.nieuw ? "bg-(--v2-green)" : "bg-(--v2-line)"}`} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-semibold">{r.naam}</span>
                       <span className="v2-mono block text-xs v2-ink2">{r.regel}</span>
@@ -298,7 +289,7 @@ export function Demo() {
               </ul>
             </div>
 
-            <div className="v2-surface flex-1 rounded-2xl p-4 text-(--v2-ink) sm:p-6">
+            <div className="v2-light v2-surface flex-1 rounded-2xl p-4 text-(--v2-ink) sm:p-6">
               <div className="flex items-baseline justify-between gap-3">
                 <h3 className="text-lg font-semibold tracking-tight">Conceptofferte</h3>
                 <span className="text-xs font-semibold text-(--v2-green)">Concept</span>

@@ -48,7 +48,7 @@ export function V2Prijzen() {
               </p>
               <p className="mt-1 h-5 text-sm font-semibold">
                 {jaar && besparing > 0 && (
-                  <span className={plus ? "text-(--v2-mint)" : "text-(--v2-green)"}>
+                  <span className={plus ? "text-(--v2-mint)" : "text-(--v2-accent)"}>
                     Bespaar {eur(besparing)} per jaar ({jaarlijkseBesparing(p.id as "PLUS" | "PRO")}%)
                   </span>
                 )}

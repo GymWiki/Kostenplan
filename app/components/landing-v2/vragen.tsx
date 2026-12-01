@@ -9,7 +9,7 @@ export function V2Vragen() {
         <details key={v.vraag} className="group">
           <summary className="flex min-h-14 items-center justify-between gap-6 py-4 text-lg font-semibold tracking-tight">
             {v.vraag}
-            <Plus aria-hidden="true" className="v2-plus h-5 w-5 shrink-0 text-(--v2-green)" />
+            <Plus aria-hidden="true" className="v2-plus h-5 w-5 shrink-0 text-(--v2-accent)" />
           </summary>
           <p className="max-w-2xl pb-6 text-base leading-relaxed v2-ink2">{v.antwoord}</p>
         </details>
