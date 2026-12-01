@@ -58,25 +58,29 @@ export default function Nieuw() {
 
       <main id="main-content" className="flex-1">
         {/* HERO: wat het is, voor wie, en meteen het product */}
-        <section aria-labelledby="h-hero" className="mx-auto max-w-6xl px-4 pb-20 pt-10 sm:px-6 sm:pb-28 sm:pt-16">
-          <div className="v2-opkomen mx-auto flex max-w-3xl flex-col items-center text-center">
-            <p className="v2-eyebrow">Rekentool voor hoveniers</p>
-            <h1 id="h-hero" className="mt-3 text-[2.5rem] leading-[1.04] sm:text-6xl">
-              Laat klanten zelf hun prijs berekenen
-            </h1>
-            <div className="mt-6 flex max-w-2xl flex-col gap-3 text-[15px] leading-relaxed v2-ink2 sm:text-lg">
-              <p>Kostenplan is een online rekentool voor hoveniers. Klanten berekenen op jouw website zelf de kosten van bijvoorbeeld een schutting, terras of gazon.</p>
-              <p>De klant vult zijn wensen en maten in en ziet direct een prijsindicatie en kan vervolgens eenvoudig een aanvraag versturen.</p>
-              <p className="font-bold text-(--v2-ink)">Minder rekenwerk, meer concrete aanvragen</p>
+        <section aria-labelledby="h-hero" className="mx-auto max-w-6xl px-4 pb-20 pt-10 sm:px-6 sm:pb-28 sm:pt-14">
+          <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
+            <div className="v2-opkomen flex flex-col items-start">
+              <p className="v2-eyebrow">Rekentool voor hoveniers</p>
+              <h1 id="h-hero" className="mt-3 text-[2.5rem] leading-[1.04] sm:text-6xl lg:text-[3.25rem] xl:text-6xl">
+                Laat klanten zelf hun prijs berekenen
+              </h1>
+              <div className="mt-6 flex max-w-xl flex-col gap-3 text-[15px] leading-relaxed v2-ink2 sm:text-base">
+                <p>Kostenplan is een online rekentool voor hoveniers. Klanten berekenen op jouw website zelf de kosten van bijvoorbeeld een schutting, terras of gazon.</p>
+                <p>De klant vult zijn wensen en maten in en ziet direct een prijsindicatie en kan vervolgens eenvoudig een aanvraag versturen.</p>
+                <p className="font-bold text-(--v2-ink)">Minder rekenwerk, meer concrete aanvragen</p>
+              </div>
+              <div className="mt-8 flex w-full flex-col items-start gap-3 sm:w-auto sm:flex-row sm:items-center sm:gap-5">
+                <V2Cta href="/probeer" bron="hero" className="w-full sm:w-auto">
+                  Maak je rekentool
+                </V2Cta>
+                <p className="text-sm v2-ink2">Gratis proberen, geen account nodig.</p>
+              </div>
             </div>
-            <V2Cta href="/probeer" bron="hero" className="mt-8 w-full sm:w-auto">
-              Maak je rekentool
-            </V2Cta>
-            <p className="mt-3 text-sm v2-ink2">Gratis proberen, geen account nodig.</p>
-          </div>
-          <div className="v2-opkomen mt-12 sm:mt-16 [animation-delay:120ms]">
-            <Demo />
-            <p className="mt-4 text-center text-sm v2-ink2">Probeer het zelf: kies een onderdeel, wijzig de maat en verstuur de aanvraag.</p>
+            <div className="v2-opkomen min-w-0 [animation-delay:120ms]">
+              <Demo />
+              <p className="mt-4 text-sm v2-ink2">Probeer het zelf: kies een onderdeel, wijzig de maat en verstuur de aanvraag.</p>
+            </div>
           </div>
         </section>
 

@@ -58,6 +58,7 @@ export function Demo() {
   const [i, setI] = useState(0);
   const [mi, setMi] = useState(1);
   const [aantal, setAantal] = useState(presets[0].voorbeeldHoeveelheid);
+  const [zijde, setZijde] = useState<"klant" | "hovenier">("klant");
   const [verstuurd, setVerstuurd] = useState<{ sleutel: string; rij: Rij } | null>(null);
 
   const preset = presets[i];
@@ -96,6 +97,7 @@ export function Demo() {
   }
   function stuur() {
     trackKlik("hero", "cta");
+    setZijde("hovenier");
     setVerstuurd({
       sleutel,
       rij: { sleutel: `nieuw-${sleutel}`, naam: namen[i], regel: `${aantal} ${eh.kort} · ${formatCurrency(opbouw.totaal)}`, wanneer: "zojuist", nieuw: true },
@@ -112,10 +114,20 @@ export function Demo() {
 
   return (
     <div className="v2-deep on-deep rounded-[1.75rem] p-3 sm:rounded-[2.25rem] sm:p-5 lg:p-6">
-      <div className="grid gap-3 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-5">
+      <div role="group" aria-label="Kies een weergave" className="mb-3 hidden gap-1 rounded-full bg-white/10 p-1 lg:inline-flex">
+        {([
+          ["klant", "Wat je klant ziet"],
+          ["hovenier", "Wat jij ontvangt"],
+        ] as const).map(([k, l]) => (
+          <button key={k} type="button" aria-pressed={zijde === k} onClick={() => setZijde(k)} className={`min-h-10 cursor-pointer rounded-full px-4 text-sm font-semibold transition-colors ${zijde === k ? "bg-white text-(--v2-deep)" : "text-[#cfe7d8] hover:bg-white/10"}`}>
+            {l}
+          </button>
+        ))}
+      </div>
+      <div className="grid gap-3">
         {/* LINKS: de klant */}
-        <section aria-labelledby={`${uid}-k`} className="flex flex-col">
-          <h2 id={`${uid}-k`} className="px-2 pb-3 pt-1 text-sm font-semibold text-[#cfe7d8]">
+        <section aria-labelledby={`${uid}-k`} className={`flex flex-col ${zijde === "klant" ? "" : "lg:hidden"}`}>
+          <h2 id={`${uid}-k`} className="px-2 pb-3 pt-1 text-sm font-semibold text-[#cfe7d8] lg:sr-only">
             Wat je klant ziet, op jouw website
           </h2>
           <div className="v2-surface flex-1 overflow-hidden rounded-2xl text-(--v2-ink)">
@@ -206,8 +218,8 @@ export function Demo() {
         </section>
 
         {/* RECHTS: de hovenier */}
-        <section aria-labelledby={`${uid}-h`} className="flex flex-col">
-          <h2 id={`${uid}-h`} className="px-2 pb-3 pt-1 text-sm font-semibold text-[#cfe7d8]">
+        <section aria-labelledby={`${uid}-h`} className={`flex flex-col ${zijde === "hovenier" ? "" : "lg:hidden"}`}>
+          <h2 id={`${uid}-h`} className="px-2 pb-3 pt-1 text-sm font-semibold text-[#cfe7d8] lg:sr-only">
             Wat jij ontvangt
           </h2>
           <div className="flex flex-1 flex-col gap-3">
