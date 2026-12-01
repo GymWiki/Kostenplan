@@ -115,7 +115,50 @@ export function HeroDemo() {
           <span className="hidden text-xs text-lp-inkt-2 sm:inline">Voorbeeld · fictief bedrijf</span>
         </div>
 
-        <div className="lp-product relative h-[540px] overflow-hidden rounded-3xl border border-lp-lijn bg-lp-wit sm:h-[600px]">
+        {/* De website van een fictieve hovenier, met de rekentool op zijn eigen pagina. */}
+        <div className="lp-product relative flex h-[600px] flex-col overflow-hidden rounded-2xl border border-lp-lijn bg-lp-wit sm:h-[680px]">
+          <div aria-hidden="true" className="flex shrink-0 items-center gap-3 border-b border-lp-lijn bg-lp-papier-2 px-3 py-2.5">
+            <span className="flex gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-full bg-lp-rand/40" />
+              <span className="h-2.5 w-2.5 rounded-full bg-lp-rand/40" />
+              <span className="h-2.5 w-2.5 rounded-full bg-lp-rand/40" />
+            </span>
+            <span className="flex min-w-0 flex-1 items-center justify-center rounded-md bg-lp-wit px-3 py-1 text-xs text-lp-inkt-2">
+              <span className="truncate">{STIJL.site}/rekentool</span>
+            </span>
+            <span className="w-9 shrink-0 sm:w-12" />
+          </div>
+          <div aria-hidden="true" className="flex shrink-0 items-center justify-between gap-4 border-b border-lp-lijn px-4 py-3">
+            <span className="flex items-center gap-2.5">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg font-serif text-lg font-bold text-white" style={{ background: STIJL.kleur }}>
+                {STIJL.letter}
+              </span>
+              <span className="text-sm font-semibold">{STIJL.naam}</span>
+            </span>
+            <span className="hidden items-center gap-5 text-xs text-lp-inkt-2 sm:flex">
+              <span>Diensten</span>
+              <span>Projecten</span>
+              <span className="border-b-2 pb-0.5 font-semibold text-lp-inkt" style={{ borderColor: STIJL.kleur }}>Rekentool</span>
+              <span>Contact</span>
+            </span>
+            <span className="flex flex-col gap-1 sm:hidden">
+              <span className="h-0.5 w-5 bg-lp-inkt" />
+              <span className="h-0.5 w-5 bg-lp-inkt" />
+              <span className="h-0.5 w-3.5 bg-lp-inkt" />
+            </span>
+          </div>
+          <div aria-hidden="true" className="relative h-14 shrink-0 overflow-hidden sm:h-16" style={{ background: STIJL.achtergrond }}>
+            <svg viewBox="0 0 200 64" preserveAspectRatio="xMaxYMax meet" className="absolute inset-y-0 right-0 h-full w-1/2 max-w-[13rem]">
+              <g fill={STIJL.kleur}>
+                <rect x="10" y="30" width="56" height="40" rx="18" opacity=".5" />
+                <rect x="60" y="38" width="46" height="32" rx="14" opacity=".32" />
+                <rect x="112" y="24" width="64" height="46" rx="20" opacity=".6" />
+                <rect x="168" y="36" width="40" height="34" rx="14" opacity=".38" />
+              </g>
+            </svg>
+            <p className="absolute inset-y-0 left-4 flex items-center text-sm font-semibold sm:text-base">Tuinaanleg en onderhoud</p>
+          </div>
+          <div className="relative min-h-0 flex-1">
           {bron ? (
             <iframe ref={frame} src={bron} title={DEMO_TITEL} className={cn("h-full w-full border-0", kant === "beheer" && "invisible")} />
           ) : (
@@ -129,6 +172,7 @@ export function HeroDemo() {
               </div>
             </>
           )}
+          </div>
           {kant === "beheer" && (
             <div className="absolute inset-0 overflow-y-auto overscroll-contain bg-lp-staal p-4 sm:p-5">
               <p className="font-lp-maat text-[11px] tracking-wide text-lp-inkt-2">Zo stel jij het in · alleen zichtbaar voor jou</p>

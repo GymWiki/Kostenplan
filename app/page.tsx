@@ -49,7 +49,7 @@ export default function Home() {
       <main id="main-content" className="flex-1">
         {/* 1 · HERO: wat het is, voor wie, en meteen de echte rekentool */}
         <section aria-labelledby="h-hero" className="mx-auto max-w-7xl px-4 pb-16 pt-8 sm:px-6 sm:pb-32 sm:pt-20">
-          <div className="grid items-center gap-10 sm:gap-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
+          <div className="grid items-center gap-10 sm:gap-14 lg:grid-cols-[minmax(0,4fr)_minmax(0,6fr)] lg:gap-14">
             <div className="lp-hero-in flex flex-col">
               <p className="text-sm font-medium text-lp-bos-700">Rekentool voor hoveniers</p>
               <h1 id="h-hero" className="mt-4 text-[2.5rem] font-semibold leading-[1.04] sm:text-6xl lg:text-[4rem]">
