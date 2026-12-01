@@ -12,7 +12,7 @@ import { V2Prijzen } from "@/app/components/landing-v2/prijzen";
 import { V2Vragen } from "@/app/components/landing-v2/vragen";
 import { WebsiteInvoer } from "@/app/components/landing/website-invoer";
 import { HOVENIER_PRESETS } from "@/app/lib/presets";
-import { DEFINITIE, KOPREGEL, WEBSITEBOUWERS } from "@/app/lib/landing/feiten";
+import { WEBSITEBOUWERS } from "@/app/lib/landing/feiten";
 
 const TITLE = "Prijscalculator voor hoveniers | Kostenplan";
 const DESCRIPTION = "Online rekentool voor hoveniers: je klanten berekenen zelf de prijs van een schutting, terras of gazon en sturen een aanvraag. Gratis proberen.";
@@ -63,11 +63,16 @@ export default function Nieuw() {
             <div>
               <p className="v2-eyebrow">Rekentool voor hoveniers</p>
               <h1 id="h-hero" className="mt-3 text-[2.5rem] leading-[1.03] sm:text-6xl">
-                {KOPREGEL}
+                Laat klanten zelf hun prijs berekenen
+
               </h1>
             </div>
             <div>
-              <p className="text-[15px] leading-relaxed v2-ink2 sm:text-base">{DEFINITIE}</p>
+              <div className="flex flex-col gap-3 text-[15px] leading-relaxed v2-ink2 sm:text-base">
+                <p>Kostenplan is een online rekentool voor hoveniers. Klanten berekenen op jouw website zelf de kosten van bijvoorbeeld een schutting, terras of gazon.</p>
+                <p>De klant vult zijn wensen en maten in en ziet direct een prijsindicatie en kan vervolgens eenvoudig een aanvraag versturen.</p>
+                <p className="font-bold text-(--v2-ink)">Minder rekenwerk, meer concrete aanvragen</p>
+              </div>
               <div className="mt-5 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-5">
                 <V2Cta href="/probeer" bron="hero" className="w-full sm:w-auto">
                   Maak je rekentool
