@@ -11,7 +11,6 @@ import { Demo } from "@/app/components/landing-v2/demo";
 import { V2Prijzen } from "@/app/components/landing-v2/prijzen";
 import { V2Vragen } from "@/app/components/landing-v2/vragen";
 import { WebsiteInvoer } from "@/app/components/landing/website-invoer";
-import { HOVENIER_PRESETS } from "@/app/lib/presets";
 import { WEBSITEBOUWERS } from "@/app/lib/landing/feiten";
 
 const TITLE = "Prijscalculator voor hoveniers | Kostenplan";
@@ -150,25 +149,6 @@ export default function Nieuw() {
               ))}
             </ol>
 
-            <div className="mt-16 border-t v2-bd pt-10">
-              <ul className="flex flex-wrap gap-2" aria-label="Onderdelen waarmee je begint">
-                {HOVENIER_PRESETS.map((p) => (
-                  <li key={p.id} className="v2-surface rounded-full border v2-bd px-4 py-2 text-sm font-medium">
-                    {p.naam}
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-5 text-base v2-ink2">
-                Je past ze aan of voegt er zelf een toe.{" "}
-                <Link href="/voorbeelden-rekentools" className="v2-link">
-                  Voorbeelden van rekentools
-                </Link>{" "}
-                ·{" "}
-                <Link href="/rekentool-op-eigen-website" className="v2-link">
-                  Rekentool op je eigen website zetten
-                </Link>
-              </p>
-            </div>
           </div>
         </section>
 
