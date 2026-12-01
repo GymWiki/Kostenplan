@@ -112,7 +112,7 @@ export default function Nieuw() {
                   <p className="font-bold text-(--v2-ink)">Minder rekenwerk, meer concrete aanvragen</p>
                 </div>
                 <V2Cta href="/probeer" bron="hero" className="mt-8 w-full sm:w-auto">
-                  Probeer gratis
+                  Maak rekentool
                 </V2Cta>
               </div>
               <div className="v2-opkomen min-w-0 [animation-delay:120ms]">
@@ -238,7 +238,7 @@ export default function Nieuw() {
             <div className="flex flex-col gap-5">
               <div className="v2-invoer"><WebsiteInvoer bron="afsluiter" op="groen" /></div>
               <V2Cta href="/probeer" bron="afsluiter" variant="licht" className="w-full sm:w-fit">
-                Probeer gratis, zonder website invullen
+                Maak rekentool, zonder website invullen
               </V2Cta>
             </div>
           </div>

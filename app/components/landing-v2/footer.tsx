@@ -2,7 +2,7 @@ import Link from "next/link";
 import { BEDRIJF, DEFINITIE } from "@/app/lib/landing/feiten";
 
 const LINKS = [
-  { href: "/probeer", label: "Probeer gratis" },
+  { href: "/probeer", label: "Maak rekentool" },
   { href: "/voorbeelden-rekentools", label: "Voorbeelden" },
   { href: "/features", label: "Functionaliteiten" },
   { href: "/prijzen", label: "Prijzen" },

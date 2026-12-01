@@ -28,7 +28,7 @@ export function V2Header() {
             Inloggen
           </Link>
           <V2Cta href="/probeer" bron="nav" className="!min-h-11 !px-5 text-sm">
-            Probeer gratis
+            Maak rekentool
           </V2Cta>
         </div>
       </div>
