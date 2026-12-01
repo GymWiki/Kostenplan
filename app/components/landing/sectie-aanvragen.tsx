@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { MaatH, Positie } from "@/app/components/landing/maat";
+import { MaatH } from "@/app/components/landing/maat";
 import { bouwDemoDraft, STIJLEN } from "@/app/lib/landing/demo-data";
 import { draftNaarKosten, draftNaarProducten } from "@/app/lib/draft-editor";
 import { presetById } from "@/app/lib/presets";
@@ -37,12 +37,11 @@ export function SectieAanvragen() {
 
   const kl = STIJLEN.groenhof;
   return (
-    <section id="aanvragen" aria-labelledby="h-klant" className="px-3 py-2 sm:px-6">
+    <section id="aanvragen" aria-labelledby="h-klant" className="px-3 sm:px-6">
       <div className="mx-auto max-w-7xl rounded-[2rem] bg-lp-bos-950 px-5 pb-20 pt-16 text-lp-papier sm:rounded-[2.5rem] sm:px-12 sm:pb-28 sm:pt-24">
         <div className="grid gap-12 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:items-center">
           <div>
-            <Positie nr="04" label="Wat je klant ervaart" className="text-lp-bos-100 [&>span:first-child]:bg-lp-bos-800 [&>span:first-child]:text-lp-oker-licht" />
-            <h2 id="h-klant" className="mt-4 text-4xl font-semibold leading-[1.02] sm:text-5xl">
+            <h2 id="h-klant" className="text-4xl font-semibold leading-[1.02] sm:text-5xl">
               Hij rekent op jouw site. Ook als jij niet werkt.
             </h2>
             <p className="mt-5 max-w-xl text-lg text-lp-bos-100">

@@ -2,12 +2,11 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { lpFontClasses } from "@/app/components/landing/fonts";
 import "@/app/components/landing/landing.css";
+import "@/app/components/landing/landing-home.css";
 import { LandingSchema } from "@/app/components/landing/landing-schema";
 import { LpHeader } from "@/app/components/landing/lp-header";
 import { LpFooter } from "@/app/components/landing/lp-footer";
-import { Positie } from "@/app/components/landing/maat";
 import { CtaLink } from "@/app/components/landing/cta-link";
-import { WebsiteInvoer } from "@/app/components/landing/website-invoer";
 import { HeroDemo } from "@/app/components/landing/hero-demo";
 import { ProbleemModel } from "@/app/components/landing/probleem-model";
 import { SectieZoWerktHet } from "@/app/components/landing/sectie-zo-werkt-het";
@@ -16,7 +15,7 @@ import { SectiePrijzen } from "@/app/components/landing/sectie-prijzen";
 import { SectieVragen } from "@/app/components/landing/sectie-vragen";
 import { SectieAfsluiter } from "@/app/components/landing/sectie-afsluiter";
 import { GoogleDataSection } from "@/app/components/marketing/google-data-section";
-import { DEFINITIE, KOPREGEL, WEBSITEBOUWERS } from "@/app/lib/landing/feiten";
+import { DEFINITIE, KOPREGEL } from "@/app/lib/landing/feiten";
 
 const TITLE = "Prijscalculator voor hoveniers | Kostenplan";
 const DESCRIPTION = "Online rekentool voor hoveniers: je klanten berekenen zelf de prijs van een schutting, terras of gazon en sturen een aanvraag. Gratis proberen.";
@@ -43,56 +42,50 @@ const link = "font-semibold underline decoration-lp-bos-700 decoration-2 underli
 
 export default function Home() {
   return (
-    <div data-lp className={`lp ${lpFontClasses} flex min-h-screen flex-col`}>
+    <div data-lp data-lp-home className={`lp ${lpFontClasses} flex min-h-screen flex-col`}>
       <LandingSchema />
       <LpHeader />
 
       <main id="main-content" className="flex-1">
-        {/* 1 · HERO */}
-        <div className="lp-licht">
-        <section aria-labelledby="h-hero" className="mx-auto max-w-7xl px-4 pb-16 pt-10 sm:px-6 sm:pb-24 sm:pt-16">
-          <div className="grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-14">
-            <div className="flex flex-col">
-              <Positie nr="01" label="Rekentool voor hoveniers" />
-              <h1 id="h-hero" className="mt-5 text-5xl font-semibold leading-[1] sm:text-6xl lg:text-[4.5rem]">
+        {/* 1 · HERO: wat het is, voor wie, en meteen de echte rekentool */}
+        <section aria-labelledby="h-hero" className="mx-auto max-w-7xl px-4 pb-16 pt-8 sm:px-6 sm:pb-32 sm:pt-20">
+          <div className="grid items-center gap-10 sm:gap-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
+            <div className="lp-hero-in flex flex-col">
+              <p className="text-sm font-medium text-lp-bos-700">Rekentool voor hoveniers</p>
+              <h1 id="h-hero" className="mt-4 text-[2.5rem] font-semibold leading-[1.04] sm:text-6xl lg:text-[4rem]">
                 {KOPREGEL}
               </h1>
-              <p className="lp-in mt-6 max-w-xl text-lg leading-relaxed [animation-delay:60ms]">{DEFINITIE}</p>
-              <div className="lp-in mt-8 flex flex-col gap-6 [animation-delay:140ms]">
-                <CtaLink href="/probeer" bron="hero" pijl className="w-full sm:w-fit sm:text-lg">
-                  Maak je rekentool — gratis, geen account nodig
+              <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-lp-inkt-2 sm:mt-6 sm:text-lg">{DEFINITIE}</p>
+              <div className="mt-6 flex flex-col items-start sm:mt-9 gap-4 sm:flex-row sm:items-center sm:gap-6">
+                <CtaLink href="/probeer" bron="hero" pijl className="w-full sm:w-fit">
+                  Maak je rekentool
                 </CtaLink>
-                <div className="border-t border-lp-lijn pt-5">
-                  <WebsiteInvoer bron="hero" />
-                </div>
+                <a href="#zo-werkt-het" className="hidden text-base sm:inline font-semibold text-lp-inkt underline decoration-lp-lijn decoration-2 underline-offset-4 hover:decoration-lp-bos-700">
+                  Zo werkt het
+                </a>
               </div>
-              <p className="lp-in mt-6 font-lp-maat text-[11px] leading-relaxed tracking-wider text-lp-inkt-2">
-                Werkt op {WEBSITEBOUWERS.join(", ")} en elke andere website
-              </p>
+              <p className="mt-3 text-sm text-lp-inkt-2">Gratis proberen, geen account nodig.</p>
             </div>
-            <div className="lp-in [animation-delay:200ms]">
+            <div className="lp-hero-in [animation-delay:120ms]">
               <HeroDemo />
             </div>
           </div>
         </section>
-        </div>
 
         {/* 2 · HET PROBLEEM */}
-        <section id="probleem" aria-labelledby="h-probleem" className="px-3 py-2 sm:px-6">
-          <div className="mx-auto rounded-[2rem] sm:rounded-[2.5rem] bg-lp-papier-2 grid max-w-7xl gap-12 px-5 py-16 sm:px-12 sm:py-28 lg:grid-cols-12">
-            <div className="lg:col-span-7">
-              <Positie nr="02" label="Het probleem" />
-              <h2 id="h-probleem" className="mt-4 text-5xl font-semibold leading-[0.95] sm:text-7xl lg:text-[5.5rem]">
+        <section id="probleem" aria-labelledby="h-probleem" className="lp-sectie border-t border-lp-lijn">
+          <div className="lp-onthul mx-auto grid max-w-7xl gap-14 px-4 sm:px-6 lg:grid-cols-12 lg:gap-16">
+            <div className="lg:col-span-6">
+              <h2 id="h-probleem" className="text-4xl font-semibold leading-[1.05] sm:text-5xl">
                 ’s Avonds nog offertes uitrekenen.
               </h2>
-              <ul className="mt-10 max-w-xl divide-y divide-lp-rand border-y border-lp-rand text-xl">
+              <ul className="mt-9 max-w-xl divide-y divide-lp-lijn border-y border-lp-lijn text-lg">
                 {[
                   "Na een dag werken nog prijzen uitrekenen voor aanvragen.",
                   "Prijsaanvragen van mensen die daarna niets afnemen.",
                   "Bellen over een prijs die je klant te hoog vindt.",
                 ].map((t) => (
-                  <li key={t} className="flex gap-4 py-4">
-                    <span aria-hidden="true" className="mt-3 h-px w-6 shrink-0 bg-lp-oker-donker" />
+                  <li key={t} className="py-4">
                     {t}
                   </li>
                 ))}
@@ -105,23 +98,29 @@ export default function Home() {
                 .
               </p>
             </div>
-            <div className="lg:col-span-5 lg:mt-28">
+            <div className="lg:col-span-6 lg:pl-8">
               <ProbleemModel />
             </div>
           </div>
         </section>
 
-        {/* 3 · ZO WERKT HET (slider; bevat ook de vroegere secties 4 en 7) */}
-        <SectieZoWerktHet />
+        {/* 3 · ZO WERKT HET */}
+        <div className="lp-onthul border-t border-lp-lijn">
+          <SectieZoWerktHet />
+        </div>
 
-        {/* 4 · KLANT EN AANVRAAG (was 5 + 6) */}
+        {/* 4 · KLANT EN AANVRAAG */}
         <SectieAanvragen />
 
         {/* 5 · PRIJZEN */}
-        <SectiePrijzen />
+        <div className="lp-onthul">
+          <SectiePrijzen rustig />
+        </div>
 
         {/* 6 · VRAGEN */}
-        <SectieVragen />
+        <div className="border-t border-lp-lijn">
+          <SectieVragen />
+        </div>
 
         {/* 7 · AFSLUITER */}
         <SectieAfsluiter />

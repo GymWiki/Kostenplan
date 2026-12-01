@@ -1,7 +1,6 @@
 "use client";
 
 import { useId, useState } from "react";
-import { MaatH } from "@/app/components/landing/maat";
 
 const getal = (n: number) => n.toLocaleString("nl-NL", { maximumFractionDigits: 0 });
 
@@ -17,7 +16,7 @@ export function ProbleemModel() {
   const werkdagen = uren / 8;
 
   return (
-    <div className="overflow-hidden rounded-3xl border border-lp-lijn bg-lp-wit">
+    <div className="lp-product overflow-hidden rounded-3xl border border-lp-lijn bg-lp-wit">
       <div className="flex items-center justify-between border-b border-lp-lijn bg-lp-papier-2 px-4 py-3 font-lp-maat text-[11px] tracking-wide text-lp-inkt-2">
         <span>Werkbon · jouw avonden</span>
         <span>Schuif naar jouw cijfers</span>
@@ -33,7 +32,6 @@ export function ProbleemModel() {
             </output>
           </div>
           <input id={a} type="range" min={1} max={30} step={1} value={aanvragen} onChange={(e) => setAanvragen(Number(e.target.value))} />
-          <MaatH label="aanvragen per week" className="mt-1" />
         </div>
         <div>
           <div className="flex items-baseline justify-between gap-3">
@@ -45,7 +43,6 @@ export function ProbleemModel() {
             </output>
           </div>
           <input id={b} type="range" min={5} max={120} step={5} value={minuten} onChange={(e) => setMinuten(Number(e.target.value))} />
-          <MaatH label="minuten per offerte" className="mt-1" />
         </div>
 
         <div className="border-t border-lp-lijn pt-5" aria-live="polite">

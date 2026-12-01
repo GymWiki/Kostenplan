@@ -17,11 +17,11 @@ const abonneerReduced = (cb: () => void) => {
 
 // Slider voor "Zo werkt het": een rij slides met native scroll-snap (swipe op mobiel, een stukje van de volgende slide zichtbaar),
 // pijlen en stapknoppen met titel. Alle slides staan altijd in de DOM; er wordt alleen gescrold, nooit conditioneel gerenderd.
-export function StappenSlider({ stappen, label, ankers = {} }: { stappen: Stap[]; label: string; ankers?: Record<string, number> }) {
+export function StappenSlider({ stappen, label, ankers = {}, automatisch = true }: { stappen: Stap[]; label: string; ankers?: Record<string, number>; automatisch?: boolean }) {
   const baan = useRef<HTMLDivElement>(null);
   const [actief, setActief] = useState(0);
   // Automatisch doorlopen: uit bij reduced motion, na een eigen keuze van de bezoeker en met de pauzeknop; tijdelijk gepauzeerd bij muis of focus erop of buiten beeld.
-  const [gewenst, setSpeel] = useState(true);
+  const [gewenst, setSpeel] = useState(automatisch);
   const rustig = useSyncExternalStore(abonneerReduced, () => window.matchMedia(REDUCED).matches, () => false);
   const speel = gewenst && !rustig;
   const [pauze, setPauze] = useState(false);
@@ -131,7 +131,7 @@ export function StappenSlider({ stappen, label, ankers = {} }: { stappen: Stap[]
       onFocus={() => setPauze(true)}
       onBlur={() => setPauze(false)}
     >
-      <div className="sticky top-[4.75rem] z-30 -mx-1 flex items-center justify-between gap-4 bg-lp-papier/95 px-1 py-2 backdrop-blur">
+      <div className="sticky top-[4.75rem] z-30 -mx-1 flex items-center justify-between gap-4 bg-lp-papier/95 px-1 py-2 backdrop-blur motion-reduce:backdrop-blur-none">
         <div role="group" aria-label="Kies een stap" className="flex min-w-0 flex-wrap gap-2">
           {stappen.map((s, i) => (
             <button
@@ -149,6 +149,7 @@ export function StappenSlider({ stappen, label, ankers = {} }: { stappen: Stap[]
             </button>
           ))}
         </div>
+        {automatisch && (
         <button
           type="button"
           aria-label={speel ? "Automatisch wisselen pauzeren" : "Automatisch wisselen starten"}
@@ -157,6 +158,7 @@ export function StappenSlider({ stappen, label, ankers = {} }: { stappen: Stap[]
         >
           {speel ? <Pause className="h-4 w-4" aria-hidden="true" /> : <Play className="h-4 w-4" aria-hidden="true" />}
         </button>
+        )}
       </div>
 
       <div className="relative mt-4">

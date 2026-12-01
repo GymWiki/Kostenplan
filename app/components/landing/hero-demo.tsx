@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { MaatH, MaatV } from "@/app/components/landing/maat";
 import { KostenOpbouwKaart } from "@/app/dashboard/tools/[toolId]/producten/editor/kosten-opbouw-kaart";
 import { berekenKostenOpbouw } from "@/app/lib/werkzaamheid-kosten";
 import { bouwDemoDraft, demoToestand, STIJLEN } from "@/app/lib/landing/demo-data";
@@ -91,13 +90,10 @@ export function HeroDemo() {
   );
 
   return (
-    <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-2">
-      <div />
-      <MaatH label="jouw website" />
-      <MaatV label="jouw rekentool" className="hidden min-h-[30rem] sm:flex" />
-      <div className="col-span-2 min-w-0 sm:col-span-1">
-        <div className={cn("mb-3 flex items-center justify-between gap-3", !js && "invisible")} aria-hidden={!js}>
-          <div role="group" aria-label="Kijk mee vanuit" className="inline-flex gap-1 rounded-full border border-lp-lijn bg-lp-wit p-1">
+    <div className="min-w-0">
+      <div className="min-w-0">
+        <div className={cn("mb-4 flex items-center justify-between gap-3", !js && "invisible")} aria-hidden={!js}>
+          <div role="group" aria-label="Kijk mee vanuit" className="inline-flex gap-0.5 rounded-full border border-lp-lijn bg-lp-wit p-0.5">
             {(
               [
                 ["klant", "Wat je klant ziet"],
@@ -110,16 +106,16 @@ export function HeroDemo() {
                 aria-pressed={kant === k}
                 tabIndex={js ? 0 : -1}
                 onClick={() => setKant(k)}
-                className={cn("min-h-10 cursor-pointer rounded-full px-3 text-sm font-semibold transition-colors sm:px-4", kant === k ? "bg-lp-bos-800 text-white" : "bg-transparent text-lp-inkt hover:bg-lp-papier-2")}
+                className={cn("min-h-10 cursor-pointer rounded-full px-3 text-sm font-medium transition-colors sm:px-4", kant === k ? "bg-lp-bos-800 text-white" : "bg-transparent text-lp-inkt hover:bg-lp-papier-2")}
               >
                 {label}
               </button>
             ))}
           </div>
-          <span className="hidden font-lp-maat text-[11px] tracking-wide text-lp-inkt-2 sm:inline">Voorbeeld · fictief bedrijf</span>
+          <span className="hidden text-xs text-lp-inkt-2 sm:inline">Voorbeeld · fictief bedrijf</span>
         </div>
 
-        <div className="lp-zacht-groot relative h-[620px] overflow-hidden rounded-3xl border border-lp-lijn bg-lp-wit">
+        <div className="lp-product relative h-[540px] overflow-hidden rounded-3xl border border-lp-lijn bg-lp-wit sm:h-[600px]">
           {bron ? (
             <iframe ref={frame} src={bron} title={DEMO_TITEL} className={cn("h-full w-full border-0", kant === "beheer" && "invisible")} />
           ) : (

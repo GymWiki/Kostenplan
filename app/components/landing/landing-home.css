@@ -1,0 +1,47 @@
+/* Alleen voor de homepage ([data-lp-home]); de andere publieke pagina's gebruiken landing.css ongewijzigd. */
+
+/* Ruimte: elke sectie krijgt dezelfde, royale witruimte. */
+[data-lp-home] .lp-sectie {
+  padding-block: 5rem;
+}
+@media (min-width: 640px) {
+  [data-lp-home] .lp-sectie {
+    padding-block: 8rem;
+  }
+}
+
+/* Het product ligt op de pagina: één zachte schaduw, geen randen eromheen. */
+[data-lp-home] .lp-product {
+  box-shadow:
+    0 1px 2px rgb(15 36 24 / 0.04),
+    0 24px 48px -24px rgb(15 36 24 / 0.22);
+}
+
+/* Eén onthulling: een sectie schuift 12px omhoog en komt op terwijl hij in beeld komt.
+   Alleen waar de browser scroll-gestuurde animaties kent; anders staat alles gewoon op zijn plek. */
+@keyframes lp-home-onthul {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-lp-home] .lp-onthul {
+      animation: lp-home-onthul linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+
+/* Hero: kop en product komen één keer zacht binnen; niets beweegt daarna. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-lp-home] .lp-hero-in {
+    animation: lp-home-onthul 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+}

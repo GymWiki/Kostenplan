@@ -6,15 +6,15 @@ import { PRIJZEN, jaarlijkseBesparing } from "@/app/lib/subscription";
 // Sectie 9: vergelijkingstabel met een maand/jaar-schakelaar die zonder
 // JavaScript werkt (twee radioknoppen + CSS :has). Prijzen en limieten komen
 // uit app/lib/subscription.ts, dezelfde bron als de betaling. De jaarbesparing is maandprijs × 12 min de jaarprijs, uit diezelfde prijzen.
-export function SectiePrijzen({ hoofdkop = false }: { hoofdkop?: boolean }) {
+export function SectiePrijzen({ hoofdkop = false, rustig = false }: { hoofdkop?: boolean; rustig?: boolean }) {
   const Kop = hoofdkop ? "h1" : "h2";
   return (
-    <section id="prijzen" aria-labelledby="h-prijzen" className="mx-auto max-w-7xl px-4 pb-20 pt-16 sm:px-6 sm:pb-28 sm:pt-24">
+    <section id="prijzen" aria-labelledby="h-prijzen" className={rustig ? "lp-sectie mx-auto max-w-7xl px-4 sm:px-6" : "mx-auto max-w-7xl px-4 pb-20 pt-16 sm:px-6 sm:pb-28 sm:pt-24"}>
       <div className="group/prijs">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
-            <Positie nr="05" label="Prijzen" />
-            <Kop id="h-prijzen" className="mt-4 text-4xl font-semibold leading-[1.02] sm:text-5xl">
+            {!rustig && <Positie nr="05" label="Prijzen" />}
+            <Kop id="h-prijzen" className={`${rustig ? "" : "mt-4 "}text-4xl font-semibold leading-[1.02] sm:text-5xl`}>
               Wat Kostenplan kost
             </Kop>
             <p className="mt-3 text-base text-lp-inkt-2">

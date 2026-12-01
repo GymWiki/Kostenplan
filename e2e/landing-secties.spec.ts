@@ -48,8 +48,7 @@ test.describe("slider Zo werkt het", () => {
     await expect(live).toHaveText(/Stap 1 van 4/);
   });
 
-  test("wisselt vanzelf van stap, stopt bij pauzeren en na een eigen keuze", async ({ page }, info) => {
-    test.skip(info.project.name !== "desktop", "tijdsgevoelig: één keer is genoeg");
+  test("wisselt niet vanzelf van stap en heeft geen pauzeknop", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/");
     const slider = page.getByRole("region", { name: "Zo werkt het, in vier stappen" });
@@ -57,12 +56,9 @@ test.describe("slider Zo werkt het", () => {
     await page.mouse.move(2, 2);
     const live = slider.locator("[aria-live]");
     await expect(live).toHaveText(/Stap 1 van 4/);
-    await expect(live).toHaveText(/Stap 2 van 4/, { timeout: 12000 });
-    await slider.getByRole("button", { name: "Automatisch wisselen pauzeren" }).click();
-    await page.mouse.move(2, 2);
-    await page.waitForTimeout(9000);
-    await expect(live).toHaveText(/Stap 2 van 4/);
-    await expect(slider.getByRole("button", { name: "Automatisch wisselen starten" })).toBeVisible();
+    await page.waitForTimeout(8500);
+    await expect(live).toHaveText(/Stap 1 van 4/);
+    await expect(slider.getByRole("button", { name: /Automatisch wisselen/ })).toHaveCount(0);
   });
 
   test("een oude ankerlink (#huisstijl) opent stap 3", async ({ page }) => {

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Check } from "lucide-react";
 import { HOVENIER_PRESETS } from "@/app/lib/presets";
 import { PRODUCT_ICONS } from "@/app/lib/icons";
-import { MaatH, Positie } from "@/app/components/landing/maat";
+import { MaatH } from "@/app/components/landing/maat";
 import { HuisstijlVergelijk } from "@/app/components/landing/huisstijl-vergelijk";
 import { StappenSlider, type Stap } from "@/app/components/landing/stappen-slider";
 
@@ -235,13 +235,12 @@ const ANKERS = { huisstijl: 2, werkzaamheden: 0 };
 
 export function SectieZoWerktHet() {
   return (
-    <section id="zo-werkt-het" aria-labelledby="h-zo" className="mx-auto max-w-7xl px-4 pb-20 pt-16 sm:px-6 sm:pb-28 sm:pt-24">
-      <Positie nr="03" label="Zo werkt het" />
-      <h2 id="h-zo" className="mt-4 max-w-3xl text-4xl font-semibold leading-[1.02] sm:text-5xl">
+    <section id="zo-werkt-het" aria-labelledby="h-zo" className="lp-sectie mx-auto max-w-7xl px-4 sm:px-6">
+      <h2 id="h-zo" className="max-w-3xl text-4xl font-semibold leading-[1.05] sm:text-5xl">
         In vier stappen staat je rekentool online
       </h2>
       <div className="mt-10">
-        <StappenSlider stappen={STAPPEN} ankers={ANKERS} label="Zo werkt het, in vier stappen" />
+        <StappenSlider stappen={STAPPEN} ankers={ANKERS} automatisch={false} label="Zo werkt het, in vier stappen" />
       </div>
     </section>
   );
