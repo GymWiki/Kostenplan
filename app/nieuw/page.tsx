@@ -84,7 +84,7 @@ const STAPPEN = [
   {
     icoon: Globe,
     titel: "Zet hem op je website",
-    tekst: `Plaats de rekentool op je website of deel de link. Het werkt met ${WEBSITEBOUWERS.slice(0, -1).join(", ")} en ${WEBSITEBOUWERS.at(-1)}. Insluiten is onderdeel van Pro; een link werkt in elk pakket.`,
+    tekst: `Plaats de rekentool op je website of deel de link. Het werkt op elke website, bijvoorbeeld op ${WEBSITEBOUWERS.slice(0, -1).join(", ")} of ${WEBSITEBOUWERS.at(-1)}. Insluiten is onderdeel van Pro; een link werkt in elk pakket.`,
   },
 ];
 
