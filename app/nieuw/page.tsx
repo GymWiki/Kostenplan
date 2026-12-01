@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
-import { ListChecks, Euro, Palette, Globe } from "lucide-react";
+import { ListChecks, Euro, Palette, Globe, Moon, UserX, PhoneOff } from "lucide-react";
 import { v2FontClasses } from "@/app/nieuw/fonts";
 import "@/app/nieuw/v2.css";
 import { LandingSchema } from "@/app/components/landing/landing-schema";
@@ -26,6 +26,24 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
   robots: { index: false, follow: false },
 };
+
+const PROBLEMEN = [
+  {
+    icoon: Moon,
+    titel: "Na een dag werken nog prijzen uitrekenen voor aanvragen.",
+    tekst: "Je klant rekent zelf. Jij krijgt een aanvraag met een conceptofferte die je alleen nog controleert.",
+  },
+  {
+    icoon: UserX,
+    titel: "Prijsaanvragen van mensen die daarna niets afnemen.",
+    tekst: "Je klant ziet de prijs voordat hij contact opneemt. Wie dan een aanvraag stuurt, weet wat het ongeveer kost.",
+  },
+  {
+    icoon: PhoneOff,
+    titel: "Bellen over een prijs die je klant te hoog vindt.",
+    tekst: "De prijsindicatie staat al op je website, dus een prijs komt niet meer als verrassing in het gesprek.",
+  },
+];
 
 const STAPPEN = [
   {
@@ -86,26 +104,28 @@ export default function Nieuw() {
 
         {/* HET PROBLEEM */}
         <section aria-labelledby="h-probleem" className="border-t v2-bd">
-          <div className="mx-auto grid max-w-6xl gap-10 px-4 py-20 sm:px-6 sm:py-28 lg:grid-cols-12 lg:gap-16">
-            <h2 id="h-probleem" className="text-4xl leading-[1.05] sm:text-5xl lg:col-span-6">
-              ’s Avonds nog offertes uitrekenen.
+          <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
+            <h2 id="h-probleem" className="text-4xl leading-[1.05] sm:text-5xl">
+              Nooit meer
             </h2>
-            <div className="lg:col-span-6">
-              <ul className="divide-y divide-(--v2-line) border-y v2-bd text-lg">
-                {["Na een dag werken nog prijzen uitrekenen voor aanvragen.", "Prijsaanvragen van mensen die daarna niets afnemen.", "Bellen over een prijs die je klant te hoog vindt."].map((t) => (
-                  <li key={t} className="py-4">
-                    {t}
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-6 text-lg v2-ink2">
-                Met een rekentool op je website ziet je klant de prijs voordat hij contact opneemt. Wie dan nog belt, weet wat het ongeveer kost.{" "}
-                <Link href="/features/prijsindicatie-tool" className="v2-link">
-                  Hoe een prijsindicatie werkt
-                </Link>
-                .
-              </p>
-            </div>
+            <ul className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8 lg:gap-12">
+              {PROBLEMEN.map((p) => (
+                <li key={p.titel} className="flex flex-col">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-(--v2-soft) text-(--v2-green)">
+                    <p.icoon aria-hidden="true" className="h-6 w-6" />
+                  </span>
+                  <h3 className="mt-5 text-xl leading-snug">{p.titel}</h3>
+                  <p className="mt-3 text-base leading-relaxed v2-ink2">{p.tekst}</p>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-12 text-lg v2-ink2">
+              Met een rekentool op je website ziet je klant de prijs voordat hij contact opneemt. Wie dan nog belt, weet wat het ongeveer kost.{" "}
+              <Link href="/features/prijsindicatie-tool" className="v2-link">
+                Hoe een prijsindicatie werkt
+              </Link>
+              .
+            </p>
           </div>
         </section>
 
