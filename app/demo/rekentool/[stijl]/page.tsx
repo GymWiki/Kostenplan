@@ -20,7 +20,10 @@ export default async function DemoRekentoolPage({ params }: { params: Promise<{ 
   const draft = bouwDemoDraft(stijl);
   const t = demoToestand(draft, stijl);
   return (
-    <VoorbeeldClient
+    <>
+      {/* In deze demo staat de rekentool "ingesloten" op de website van de hovenier, die zelf al een kop en logo heeft: de groene kopbalk van de rekentool blijft weg. Alleen deze demo-pagina; de echte rekentool is niet aangepast. */}
+      <style>{'header[style*="--brand-primary"]{display:none}'}</style>
+      <VoorbeeldClient
       toolId={GAST_TOOL_ID}
       bedrijfsnaam={draft.company.name}
       email=""
@@ -28,6 +31,7 @@ export default async function DemoRekentoolPage({ params }: { params: Promise<{ 
       initieel={{ products: t.products, branding: t.branding, costSettings: t.costSettings, toelichting: null, ctaTekst: null, vraagTelefoon: false }}
       engine={null}
       startModus="uitproberen"
-    />
+      />
+    </>
   );
 }
