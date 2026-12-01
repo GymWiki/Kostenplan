@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
-import { ListChecks, Euro, Palette, Globe, Moon, UserX, PhoneOff, Check, Calculator, Inbox, FileText, ArrowRight, ArrowDown } from "lucide-react";
+import { ListChecks, Euro, Palette, Globe, Moon, UserX, PhoneOff, Calculator, Inbox, FileText, ArrowRight, ArrowDown } from "lucide-react";
 import { v2FontClasses } from "@/app/nieuw/fonts";
 import "@/app/nieuw/v2.css";
 import { LandingSchema } from "@/app/components/landing/landing-schema";
@@ -97,24 +97,8 @@ export default function Nieuw() {
             </div>
             <div className="v2-opkomen v2-glow min-w-0 [animation-delay:120ms]">
               <Demo />
-              <p className="mt-4 text-sm v2-ink2">Probeer het zelf: kies een onderdeel, wijzig de maat en verstuur de aanvraag.</p>
             </div>
           </div>
-
-          <ul className="mt-16 grid gap-3 border-t v2-bd pt-8 text-sm sm:grid-cols-3 sm:gap-8" aria-label="Kort samengevat">
-            {[
-              "Gratis proberen, geen account nodig",
-              `Werkt op ${WEBSITEBOUWERS.slice(0, -1).join(", ")} en ${WEBSITEBOUWERS.at(-1)}`,
-              "Maandelijks opzegbaar",
-            ].map((t) => (
-              <li key={t} className="flex items-start gap-2.5 font-medium">
-                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-(--v2-green) text-white">
-                  <Check aria-hidden="true" className="h-3 w-3" strokeWidth={3} />
-                </span>
-                {t}
-              </li>
-            ))}
-          </ul>
         </section>
         </div>
 
