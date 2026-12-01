@@ -7,7 +7,7 @@ import { LandingSchema } from "@/app/components/landing/landing-schema";
 import { V2Header } from "@/app/components/landing-v2/header";
 import { V2Footer } from "@/app/components/landing-v2/footer";
 import { V2Cta } from "@/app/components/landing-v2/cta";
-import { Demo } from "@/app/components/landing-v2/demo";
+import { HeroDevices } from "@/app/components/landing-v2/devices";
 import { V2Prijzen } from "@/app/components/landing-v2/prijzen";
 import { V2Vragen } from "@/app/components/landing-v2/vragen";
 import { WebsiteInvoer } from "@/app/components/landing/website-invoer";
@@ -116,7 +116,7 @@ export default function Nieuw() {
                 </V2Cta>
               </div>
               <div className="v2-opkomen min-w-0 [animation-delay:120ms]">
-                <Demo />
+                <HeroDevices />
               </div>
             </div>
           </section>

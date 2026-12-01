@@ -123,3 +123,60 @@ html:has(.v2) { scroll-padding-top: 5rem; scroll-behavior: smooth; }
 /* Eén accent op de hele pagina: de knop van het gedeelde website-invulveld volgt de lichte knop van de afsluiter. */
 .v2 .v2-invoer button[type="submit"] { background: #fff; color: var(--v2-deep); border-color: transparent; }
 .v2 .v2-invoer button[type="submit"]:hover { background: var(--v2-mint); }
+
+/* ---- Hero-beeld: computerscherm + telefoon met de website van de hovenier ----
+   Alles in em, gekoppeld aan de breedte van de container (cqw): het beeld schaalt mee zonder JavaScript. */
+.v2-devices { container-type: inline-size; position: relative; width: 100%; aspect-ratio: 100 / 80; }
+.mk { --mk-ink: #0c1a13; --mk-ink2: #4a5b51; --mk-line: #dde4de; color: var(--mk-ink); line-height: 1.35; font-family: var(--font-v2-sans), ui-sans-serif, system-ui, sans-serif; }
+.mk-win { position: absolute; left: 0; top: 0; width: 94%; font-size: 1.55cqw; background: #fff; border-radius: 1.1em; overflow: hidden; box-shadow: 0 0 0 1px rgb(12 26 19 / 0.1), 0 28px 44px -28px rgb(12 26 19 / 0.4); }
+.mk-bar { display: flex; align-items: center; gap: 0.8em; padding: 0.75em 1em; background: #f5f7f5; border-bottom: 1px solid var(--mk-line); }
+.mk-dots { display: flex; gap: 0.45em; }
+.mk-dots i { display: block; width: 0.65em; height: 0.65em; border-radius: 50%; background: #d3dcd5; }
+.mk-url { flex: 1; text-align: center; font-size: 0.85em; color: var(--mk-ink2); font-family: var(--font-v2-mono), ui-monospace, monospace; }
+.mk-head { display: flex; align-items: center; justify-content: space-between; gap: 1em; padding: 0.9em 1.3em; border-bottom: 1px solid var(--mk-line); background: #fff; }
+.mk-brand { display: flex; align-items: center; gap: 0.7em; font-weight: 600; font-size: 1em; }
+.mk-logo { display: grid; place-items: center; width: 2.1em; height: 2.1em; border-radius: 0.55em; background: var(--mk-brand); color: #fff; font-weight: 700; font-family: Georgia, serif; font-size: 1em; }
+.mk-nav { display: flex; gap: 1.5em; font-size: 0.85em; color: var(--mk-ink2); }
+.mk-nav .on { color: var(--mk-ink); font-weight: 600; box-shadow: 0 0.2em 0 -0.02em var(--mk-brand); }
+.mk-banner { background: var(--mk-bg); padding: 1.1em 1.3em 0.2em; font-weight: 600; font-size: 1.05em; }
+.mk-main { background: var(--mk-bg); padding: 0.8em 1.3em 1.4em; display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 1.1em; }
+.mk-h { font-weight: 600; font-size: 1.2em; letter-spacing: -0.02em; }
+.mk-sub { font-size: 0.85em; color: var(--mk-ink2); margin-top: 0.15em; }
+.mk-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6em; margin: 0.9em 0 0.8em; }
+.mk-card { background: #fff; border: 0.16em solid transparent; border-radius: 0.8em; padding: 0.75em 0.8em; font-weight: 600; font-size: 0.85em; }
+.mk-card.on { border-color: var(--mk-brand); }
+.mk-box { background: #fff; border-radius: 0.9em; padding: 1em 1.1em; }
+.mk-box-top { display: flex; justify-content: space-between; gap: 0.8em; }
+.mk-box-top b { font-weight: 600; }
+.mk-box-top small { display: block; font-size: 0.82em; color: var(--mk-ink2); margin-top: 0.15em; }
+.mk-est { font-size: 0.85em; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mk-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8em; margin-top: 0.9em; }
+.mk-field span { display: block; font-size: 0.82em; font-weight: 600; }
+.mk-input { margin-top: 0.3em; border: 1px solid #8e9d93; border-radius: 0.55em; padding: 0.55em 0.75em; text-align: right; font-size: 0.9em; font-variant-numeric: tabular-nums; background: #fff; }
+.mk-input.wide { text-align: left; grid-column: 1 / -1; }
+.mk-sum { background: #fff; border-radius: 0.9em; padding: 1em 1.1em; align-self: start; }
+.mk-sum h4 { font-weight: 600; font-size: 1em; margin: 0 0 0.4em; }
+.mk-row { display: flex; justify-content: space-between; gap: 0.6em; padding: 0.5em 0; border-top: 1px solid var(--mk-line); font-size: 0.82em; font-variant-numeric: tabular-nums; }
+.mk-total { display: flex; align-items: center; justify-content: space-between; gap: 0.6em; margin-top: 0.8em; background: var(--mk-brand); color: #fff; border-radius: 0.75em; padding: 0.8em 0.95em; font-size: 0.85em; }
+.mk-total b { font-size: 1.55em; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.mk-btn { margin-top: 0.7em; background: var(--mk-brand); color: #fff; text-align: center; border-radius: 0.75em; padding: 0.8em; font-weight: 600; font-size: 0.9em; }
+
+.mk-phone { position: absolute; right: 0; bottom: 0; width: 34%; font-size: 1.32cqw; background: #0e1612; border-radius: 3em; padding: 0.6em; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14), 0 24px 36px -22px rgb(12 26 19 / 0.55); }
+.mk-screen { position: relative; background: #fff; border-radius: 2.5em; overflow: hidden; padding-top: 2.2em; }
+.mk-notch { position: absolute; top: 0.7em; left: 50%; width: 26%; height: 0.8em; transform: translateX(-50%); background: #0e1612; border-radius: 1em; }
+.mk-phone .mk-head { padding: 0.8em 1em; }
+.mk-burger { display: flex; flex-direction: column; gap: 0.3em; }
+.mk-burger i { display: block; height: 0.14em; width: 1.5em; background: var(--mk-ink); }
+.mk-burger i:last-child { width: 1em; }
+.mk-phone .mk-main { display: block; padding: 0.6em 1em 1.2em; }
+.mk-phone .mk-banner { padding: 0.9em 1em 0.1em; }
+.mk-phone .mk-cards { grid-template-columns: 1fr; gap: 0.45em; }
+.mk-phone .mk-box { padding: 0.8em; }
+.mk-phone .mk-fields { grid-template-columns: 1fr 1fr; }
+.mk-phone .mk-total { margin-top: 0.7em; }
+
+/* Op smalle schermen staat de telefoon groter, zodat hij leesbaar blijft. */
+@media (max-width: 639px) {
+  .v2-devices { aspect-ratio: 100 / 104; }
+  .mk-phone { width: 47%; font-size: 1.85cqw; }
+}
