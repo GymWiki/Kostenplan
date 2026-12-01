@@ -71,3 +71,52 @@
 @media (prefers-reduced-motion: reduce) { .v2-plus { transition: none; } .v2 * { scroll-behavior: auto !important; } }
 html:has(.v2) { scroll-padding-top: 5rem; scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html:has(.v2) { scroll-behavior: auto; } }
+
+/* ---- Premium laag: licht en diepte in plaats van decoratie ---- */
+.v2-hero-bg { position: relative; isolation: isolate; overflow: hidden; }
+.v2-hero-bg::before {
+  content: ""; position: absolute; inset: 0; z-index: -2;
+  background:
+    radial-gradient(55% 45% at 78% 18%, rgb(143 227 180 / 0.30), transparent 70%),
+    radial-gradient(40% 35% at 8% 0%, rgb(23 112 63 / 0.09), transparent 70%);
+}
+.v2-hero-bg::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0.5;
+  background-image: linear-gradient(var(--v2-line) 1px, transparent 1px), linear-gradient(90deg, var(--v2-line) 1px, transparent 1px);
+  background-size: 64px 64px;
+  -webkit-mask-image: radial-gradient(60% 55% at 60% 12%, #000, transparent 75%);
+  mask-image: radial-gradient(60% 55% at 60% 12%, #000, transparent 75%);
+}
+
+/* Donkere vlakken: een lichtrand bovenaan en een diepe, zachte schaduw. */
+.v2-lit {
+  position: relative;
+  background: linear-gradient(180deg, #0f3b29 0%, #0b2e20 55%);
+  color: #eaf5ee;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 0 0 1px rgb(255 255 255 / 0.05), 0 50px 90px -40px rgb(11 46 32 / 0.6);
+}
+.v2-glow { position: relative; }
+.v2-glow::before {
+  content: ""; position: absolute; inset: -8% -6% auto auto; width: 70%; height: 60%; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, rgb(143 227 180 / 0.45), transparent);
+  filter: blur(30px);
+}
+
+/* Kaarten: haarlijn, zachte lift bij hover. */
+.v2-card {
+  background: var(--v2-surface); border: 1px solid var(--v2-line); border-radius: 1.5rem;
+  box-shadow: 0 1px 2px rgb(12 26 19 / 0.04);
+}
+.v2-card-hover { transition: transform 240ms ease, box-shadow 240ms ease, border-color 240ms ease; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .v2-card-hover:hover { transform: translateY(-3px); box-shadow: 0 22px 44px -26px rgb(12 26 19 / 0.35); border-color: #c3d1c6; }
+}
+.v2-chip { display: inline-flex; height: 3rem; width: 3rem; align-items: center; justify-content: center; border-radius: 1rem; background: var(--v2-soft); color: var(--v2-green); box-shadow: inset 0 0 0 1px rgb(23 112 63 / 0.14); }
+
+/* Zachte onthulling bij scrollen; zonder ondersteuning staat alles gewoon zichtbaar. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .v2-onthul { animation: v2-opkomen linear both; animation-timeline: view(); animation-range: entry 0% entry 28%; }
+  }
+}
+.v2 h1 { letter-spacing: -0.045em; }

@@ -4,7 +4,7 @@ import { VRAGEN } from "@/app/lib/landing/feiten";
 // Native <details>: werkt zonder JavaScript en alle antwoorden staan in de HTML (SEO, schermlezers).
 export function V2Vragen() {
   return (
-    <div className="divide-y divide-(--v2-line) border-y v2-bd">
+    <div className="v2-card divide-y divide-(--v2-line) px-6 sm:px-8">
       {VRAGEN.map((v) => (
         <details key={v.vraag} className="group">
           <summary className="flex min-h-14 items-center justify-between gap-6 py-4 text-lg font-semibold tracking-tight">

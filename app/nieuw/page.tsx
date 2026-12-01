@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
-import { ListChecks, Euro, Palette, Globe, Moon, UserX, PhoneOff } from "lucide-react";
+import { ListChecks, Euro, Palette, Globe, Moon, UserX, PhoneOff, Check, Calculator, Inbox, FileText, ArrowRight, ArrowDown } from "lucide-react";
 import { v2FontClasses } from "@/app/nieuw/fonts";
 import "@/app/nieuw/v2.css";
 import { LandingSchema } from "@/app/components/landing/landing-schema";
@@ -75,6 +75,7 @@ export default function Nieuw() {
 
       <main id="main-content" className="flex-1">
         {/* HERO: wat het is, voor wie, en meteen het product */}
+        <div className="v2-hero-bg">
         <section aria-labelledby="h-hero" className="mx-auto max-w-6xl px-4 pb-20 pt-10 sm:px-6 sm:pb-28 sm:pt-14">
           <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
             <div className="v2-opkomen flex flex-col items-start">
@@ -94,12 +95,28 @@ export default function Nieuw() {
                 <p className="text-sm v2-ink2">Gratis proberen, geen account nodig.</p>
               </div>
             </div>
-            <div className="v2-opkomen min-w-0 [animation-delay:120ms]">
+            <div className="v2-opkomen v2-glow min-w-0 [animation-delay:120ms]">
               <Demo />
               <p className="mt-4 text-sm v2-ink2">Probeer het zelf: kies een onderdeel, wijzig de maat en verstuur de aanvraag.</p>
             </div>
           </div>
+
+          <ul className="mt-16 grid gap-3 border-t v2-bd pt-8 text-sm sm:grid-cols-3 sm:gap-8" aria-label="Kort samengevat">
+            {[
+              "Gratis proberen, geen account nodig",
+              `Werkt op ${WEBSITEBOUWERS.slice(0, -1).join(", ")} en ${WEBSITEBOUWERS.at(-1)}`,
+              "Maandelijks opzegbaar",
+            ].map((t) => (
+              <li key={t} className="flex items-start gap-2.5 font-medium">
+                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-(--v2-green) text-white">
+                  <Check aria-hidden="true" className="h-3 w-3" strokeWidth={3} />
+                </span>
+                {t}
+              </li>
+            ))}
+          </ul>
         </section>
+        </div>
 
         {/* HET PROBLEEM */}
         <section aria-labelledby="h-probleem" className="border-t v2-bd">
@@ -107,10 +124,10 @@ export default function Nieuw() {
             <h2 id="h-probleem" className="text-4xl leading-[1.05] sm:text-5xl">
               Nooit meer
             </h2>
-            <ul className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8 lg:gap-12">
+            <ul className="mt-12 grid gap-4 md:grid-cols-3 md:gap-5">
               {PROBLEMEN.map((p) => (
-                <li key={p.titel} className="flex flex-col">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-(--v2-soft) text-(--v2-green)">
+                <li key={p.titel} className="v2-card v2-card-hover v2-onthul flex flex-col p-7">
+                  <span className="v2-chip">
                     <p.icoon aria-hidden="true" className="h-6 w-6" />
                   </span>
                   <h3 className="mt-5 text-xl leading-snug">{p.titel}</h3>
@@ -134,14 +151,14 @@ export default function Nieuw() {
             <h2 id="h-zo" className="max-w-3xl text-4xl leading-[1.05] sm:text-5xl">
               In vier stappen staat je rekentool online
             </h2>
-            <ol className="mt-12 grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+            <ol className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {STAPPEN.map((s, n) => (
-                <li key={s.titel} className="flex flex-col">
-                  <span className="flex items-center gap-3">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-(--v2-deep) text-[#cdeed9]">
+                <li key={s.titel} className="v2-card v2-card-hover v2-onthul flex flex-col p-6">
+                  <span className="flex items-center justify-between gap-3">
+                    <span className="v2-chip">
                       <s.icoon aria-hidden="true" className="h-5 w-5" />
                     </span>
-                    <span className="v2-mono text-sm v2-ink2">Stap {n + 1}</span>
+                    <span className="v2-mono text-xs v2-ink2">Stap {n + 1}</span>
                   </span>
                   <h3 className="mt-5 text-xl">{s.titel}</h3>
                   <p className="mt-2 text-base leading-relaxed v2-ink2">{s.tekst}</p>
@@ -170,6 +187,29 @@ export default function Nieuw() {
               <p className="mt-5 text-sm v2-ink2">Aanvragen en offertes zijn onderdeel van Plus en Pro.</p>
             </div>
           </div>
+
+          <ol className="mt-14 grid items-stretch gap-3 md:grid-cols-[1fr_auto_1fr_auto_1fr] md:gap-4" aria-label="Van prijs naar offerte">
+            {[
+              { icoon: Calculator, titel: "Je klant berekent zijn prijs", tekst: "Op jouw website, met jouw prijzen." },
+              { icoon: Inbox, titel: "Jij krijgt de aanvraag", tekst: "Met maten, materiaal, prijs en gegevens." },
+              { icoon: FileText, titel: "Je verstuurt de offerte", tekst: "Nadat je de conceptofferte hebt gecontroleerd." },
+            ].flatMap((f, n) => {
+              const kaart = (
+                <li key={f.titel} className="v2-card v2-onthul flex items-start gap-4 p-5">
+                  <span className="v2-chip shrink-0">
+                    <f.icoon aria-hidden="true" className="h-5 w-5" />
+                  </span>
+                  <span>
+                    <span className="block font-semibold tracking-tight">{f.titel}</span>
+                    <span className="mt-1 block text-sm v2-ink2">{f.tekst}</span>
+                  </span>
+                </li>
+              );
+              return n < 2
+                ? [kaart, <li key={`pijl-${n}`} aria-hidden="true" className="flex items-center justify-center text-(--v2-green)"><ArrowRight className="hidden h-5 w-5 md:block" /><ArrowDown className="h-5 w-5 md:hidden" /></li>]
+                : [kaart];
+            })}
+          </ol>
         </section>
 
         {/* PRIJZEN */}
@@ -194,14 +234,15 @@ export default function Nieuw() {
 
         {/* AFSLUITER */}
         <section aria-labelledby="h-afsluiter" className="px-3 py-3 sm:px-6 sm:py-6">
-          <div className="v2-deep on-deep mx-auto grid max-w-6xl grid-cols-1 gap-10 rounded-[1.75rem] px-5 py-14 sm:rounded-[2.25rem] sm:px-12 sm:py-20 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:items-end lg:gap-16">
-            <div>
+          <div className="v2-lit on-deep mx-auto grid max-w-6xl grid-cols-1 gap-10 overflow-hidden rounded-[1.75rem] px-5 py-14 sm:rounded-[2.25rem] sm:px-12 sm:py-20 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:items-end lg:gap-16">
+            <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-32 h-96 w-96 rounded-full bg-[radial-gradient(closest-side,rgb(143_227_180/0.28),transparent)] blur-2xl" />
+            <div className="relative">
               <h2 id="h-afsluiter" className="text-4xl leading-[1.05] text-white sm:text-5xl">
                 Bouw je rekentool vanavond nog.
               </h2>
               <p className="mt-4 max-w-xl text-lg text-[#cfe7d8]">Vul je website in en je ziet je rekentool met je eigen logo en kleuren. Gratis, zonder account.</p>
             </div>
-            <div className="flex flex-col gap-5">
+            <div className="relative flex flex-col gap-5">
               <WebsiteInvoer bron="afsluiter" op="groen" />
               <V2Cta href="/probeer" bron="afsluiter" variant="licht" className="w-full sm:w-fit">
                 Maak je rekentool, zonder website invullen

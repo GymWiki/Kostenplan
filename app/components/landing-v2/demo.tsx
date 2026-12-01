@@ -123,7 +123,7 @@ export function Demo() {
   ];
 
   return (
-    <div className="v2-deep on-deep rounded-[1.75rem] p-3 sm:rounded-[2.25rem] sm:p-5 lg:p-6">
+    <div className="v2-lit on-deep rounded-[1.75rem] p-3 sm:rounded-[2.25rem] sm:p-5 lg:p-6">
       <div role="group" aria-label="Kies een weergave" className="mb-3 hidden gap-1 rounded-full bg-white/10 p-1 lg:inline-flex">
         {([
           ["klant", "Wat je klant ziet"],

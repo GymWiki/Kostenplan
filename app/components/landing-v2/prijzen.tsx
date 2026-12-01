@@ -36,7 +36,7 @@ export function V2Prijzen() {
           const plus = p.id === "PLUS";
           const besparing = p.maand > 0 && p.maand * 12 > p.jaar ? p.maand * 12 - p.jaar : 0;
           return (
-            <div key={p.id} className={`flex flex-col rounded-3xl border p-6 sm:p-7 ${plus ? "border-(--v2-deep) bg-(--v2-deep) text-[#eaf5ee]" : "v2-bd v2-surface"}`}>
+            <div key={p.id} className={`flex flex-col rounded-3xl p-6 sm:p-7 ${plus ? "v2-lit md:-my-3 md:py-10" : "v2-card v2-card-hover"}`}>
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-xl font-semibold">{p.naam}</h3>
                 {plus && <span className="rounded-full bg-(--v2-mint) px-2.5 py-0.5 text-xs font-semibold text-(--v2-deep)">Voor aanvragen</span>}
