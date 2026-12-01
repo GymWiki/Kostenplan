@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { Check, Minus, Plus } from "lucide-react";
+import { Check } from "lucide-react";
 import { bouwDemoDraft, STIJLEN } from "@/app/lib/landing/demo-data";
 import { draftNaarKosten, draftNaarProducten } from "@/app/lib/draft-editor";
 import { berekenKostenOpbouw } from "@/app/lib/werkzaamheid-kosten";
@@ -57,13 +57,16 @@ export function Demo() {
 
   const [i, setI] = useState(0);
   const [mi, setMi] = useState(1);
-  const [aantal, setAantal] = useState(presets[0].voorbeeldHoeveelheid);
+  const [q, setQ] = useState(presets[0].voorbeeldHoeveelheid);
+  const [lengte, setLengte] = useState(5);
+  const [breedte, setBreedte] = useState(4);
   const [zijde, setZijde] = useState<"klant" | "hovenier">("klant");
   const [verstuurd, setVerstuurd] = useState<{ sleutel: string; rij: Rij } | null>(null);
 
   const preset = presets[i];
   const eh = EH[preset.eenheid] ?? EH.m2;
-  const max = Math.max(20, Math.round(preset.voorbeeldHoeveelheid * 4));
+  const isLB = preset.rekenmethode === "lengte-breedte";
+  const aantal = isLB ? lengte * breedte : q;
   const product = producten[i] as unknown as PreviewProduct;
   const materialen = product.materiaalCategorieen[0].materialen;
   const gekozen = materialen[Math.min(mi, materialen.length - 1)];
@@ -74,14 +77,13 @@ export function Demo() {
     return berekenKostenOpbouw({ product: pr, optieId: m[Math.min(optie, m.length - 1)]?.id ?? null, hoeveelheid: h, costSettings: kosten });
   };
   const opbouw = useMemo(() => bereken(i, mi, aantal), [i, mi, aantal]); // eslint-disable-line react-hooks/exhaustive-deps
-  const totaalGetoond = useTween(opbouw.totaal);
 
   const seed: Rij[] = useMemo(
     () =>
       [1, 2].map((p, n) => {
         const pr = presets[p];
         const o = bereken(p, 1, pr.voorbeeldHoeveelheid);
-        return { sleutel: pr.id, naam: namen[p], regel: `${pr.voorbeeldHoeveelheid} ${EH[pr.eenheid]?.kort ?? ""} · ${formatCurrency(o.totaal)}`, wanneer: n === 0 ? "gisteren" : "maandag" };
+        return { sleutel: pr.id, naam: namen[p], regel: `${pr.voorbeeldHoeveelheid} ${EH[pr.eenheid]?.kort ?? ""} · ${formatCurrency(o.totaal + Math.round(o.totaal * ((kosten as { btwPercentage?: number }).btwPercentage ?? 21)) / 100)}`, wanneer: n === 0 ? "gisteren" : "maandag" };
       }),
     [] // eslint-disable-line react-hooks/exhaustive-deps
   );
@@ -93,17 +95,25 @@ export function Demo() {
   function kiesOnderdeel(n: number) {
     setI(n);
     setMi(1);
-    setAantal(presets[n].voorbeeldHoeveelheid);
+    setQ(presets[n].voorbeeldHoeveelheid);
   }
   function stuur() {
     trackKlik("hero", "cta");
     setZijde("hovenier");
     setVerstuurd({
       sleutel,
-      rij: { sleutel: `nieuw-${sleutel}`, naam: namen[i], regel: `${aantal} ${eh.kort} · ${formatCurrency(opbouw.totaal)}`, wanneer: "zojuist", nieuw: true },
+      rij: { sleutel: `nieuw-${sleutel}`, naam: namen[i], regel: `${aantal} ${eh.kort} · ${formatCurrency(totaalIncl)}`, wanneer: "zojuist", nieuw: true },
     });
   }
-  const zet = (n: number) => setAantal(Math.max(1, Math.min(max, Number.isFinite(n) ? Math.round(n) : 1)));
+  const getal = (v: string) => {
+    const n = parseInt(v.replace(/\D/g, ""), 10);
+    return Number.isFinite(n) ? Math.min(n, 500) : 0;
+  };
+  const btwPct = (kosten as { btwPercentage?: number }).btwPercentage ?? 21;
+  const btw = Math.round(opbouw.totaal * btwPct) / 100;
+  const totaalIncl = opbouw.totaal + btw;
+  const inclGetoond = useTween(totaalIncl);
+  const maatTekst = isLB ? `${lengte} × ${breedte} m = ${aantal} m²` : `${aantal} ${eh.kort}`;
 
   const regels: [string, number][] = [
     [`Materiaal · ${gekozen?.naam ?? ""}`, opbouw.materiaal],
@@ -130,6 +140,7 @@ export function Demo() {
           <h2 id={`${uid}-k`} className="px-2 pb-3 pt-1 text-sm font-semibold text-[#cfe7d8] lg:sr-only">
             Wat je klant ziet, op jouw website
           </h2>
+          {/* Een website van een fictieve hovenier, met de rekentool op zijn eigen pagina. */}
           <div className="v2-surface flex-1 overflow-hidden rounded-2xl text-(--v2-ink)">
             <div aria-hidden="true" className="flex items-center gap-2 border-b v2-bd bg-(--v2-bg) px-3 py-2">
               <span className="flex gap-1.5">
@@ -140,79 +151,127 @@ export function Demo() {
               <span className="v2-mono min-w-0 flex-1 truncate text-center text-[11px] v2-ink2">{STIJL.site}/rekentool</span>
               <span className="w-8" />
             </div>
-            <div className="flex flex-col gap-5 p-4 sm:p-6">
-              <div role="group" aria-label="Kies een onderdeel" className="flex flex-wrap gap-2">
+            <div aria-hidden="true" className="flex items-center justify-between gap-4 border-b v2-bd px-4 py-3">
+              <span className="flex items-center gap-2.5">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg font-serif text-lg font-bold text-white" style={{ background: STIJL.kleur }}>
+                  {STIJL.letter}
+                </span>
+                <span className="text-sm font-semibold">{STIJL.naam}</span>
+              </span>
+              <span className="hidden items-center gap-5 text-xs v2-ink2 sm:flex">
+                <span>Diensten</span>
+                <span>Projecten</span>
+                <span className="border-b-2 pb-0.5 font-semibold text-(--v2-ink)" style={{ borderColor: STIJL.kleur }}>
+                  Rekentool
+                </span>
+                <span>Contact</span>
+              </span>
+              <span className="flex flex-col gap-1 sm:hidden">
+                <span className="h-0.5 w-5 bg-(--v2-ink)" />
+                <span className="h-0.5 w-5 bg-(--v2-ink)" />
+                <span className="h-0.5 w-3.5 bg-(--v2-ink)" />
+              </span>
+            </div>
+            <div aria-hidden="true" className="relative h-12 overflow-hidden sm:h-14" style={{ background: STIJL.achtergrond }}>
+              <svg viewBox="0 0 200 64" preserveAspectRatio="xMaxYMax meet" className="absolute inset-y-0 right-0 h-full w-1/2 max-w-[13rem]">
+                <g fill={STIJL.kleur}>
+                  <rect x="10" y="30" width="56" height="40" rx="18" opacity=".5" />
+                  <rect x="60" y="38" width="46" height="32" rx="14" opacity=".32" />
+                  <rect x="112" y="24" width="64" height="46" rx="20" opacity=".6" />
+                  <rect x="168" y="36" width="40" height="34" rx="14" opacity=".38" />
+                </g>
+              </svg>
+              <p className="absolute inset-y-0 left-4 flex items-center text-sm font-semibold sm:text-base">Tuinaanleg en onderhoud</p>
+            </div>
+
+            <div className="flex flex-col gap-4 p-4 sm:p-6" style={{ background: STIJL.achtergrond }}>
+              <div>
+                <h3 className="text-lg font-semibold tracking-tight">Stel je project samen</h3>
+                <p className="mt-0.5 text-sm v2-ink2">Kies een onderdeel en zie direct wat het ongeveer kost.</p>
+              </div>
+
+              <div role="group" aria-label="Onderdelen" className="grid gap-2 sm:grid-cols-3">
                 {namen.map((n, k) => (
                   <button
                     key={n}
                     type="button"
                     aria-pressed={i === k}
                     onClick={() => kiesOnderdeel(k)}
-                    className={`min-h-11 cursor-pointer rounded-full border px-4 text-sm font-semibold transition-colors ${i === k ? "border-(--v2-deep) bg-(--v2-deep) text-white" : "v2-bd hover:bg-(--v2-bg)"}`}
+                    className={`min-h-12 cursor-pointer rounded-xl border-2 bg-white px-3 py-2 text-left text-sm font-semibold transition-colors ${i === k ? "" : "border-transparent hover:border-(--v2-line)"}`}
+                    style={i === k ? { borderColor: STIJL.kleur } : undefined}
                   >
                     {n}
                   </button>
                 ))}
               </div>
 
-              <div className="grid gap-4">
-                <div>
-                  <label htmlFor={`${uid}-m`} className="text-sm font-semibold">
-                    Materiaal
-                  </label>
-                  <select
-                    id={`${uid}-m`}
-                    value={Math.min(mi, materialen.length - 1)}
-                    onChange={(e) => setMi(Number(e.target.value))}
-                    className="mt-1.5 h-11 w-full cursor-pointer rounded-xl border border-(--v2-ink2)/50 bg-white px-3 text-base"
-                  >
-                    {preset.materialen.map((m, k) => (
-                      <option key={m.naam} value={k}>
-                        {m.naam} · {formatCurrency(m.prijs)} per {eh.kort}
-                      </option>
-                    ))}
-                  </select>
+              <div className="rounded-xl bg-white p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="font-semibold">{namen[i]}</p>
+                    <p className="mt-0.5 text-sm v2-ink2">{preset.uitleg}</p>
+                  </div>
+                  <p className="shrink-0 text-sm font-semibold [font-variant-numeric:tabular-nums]">≈ {formatCurrency(Math.round(opbouw.totaal + btw))}</p>
                 </div>
-                <div>
-                  <label htmlFor={`${uid}-a`} className="text-sm font-semibold">
-                    {eh.vraag}
-                  </label>
-                  <div className="mt-1.5 flex items-center gap-2">
-                    <button type="button" aria-label="Minder" onClick={() => zet(aantal - 1)} className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-(--v2-ink2)/50 bg-white hover:bg-(--v2-bg)">
-                      <Minus className="h-4 w-4" aria-hidden="true" />
-                    </button>
-                    <input
-                      id={`${uid}-a`}
-                      inputMode="numeric"
-                      value={aantal}
-                      onChange={(e) => zet(parseInt(e.target.value.replace(/\D/g, ""), 10))}
-                      className="v2-mono h-11 w-full min-w-0 rounded-xl border border-(--v2-ink2)/50 bg-white px-2 text-center text-base"
-                    />
-                    <button type="button" aria-label="Meer" onClick={() => zet(aantal + 1)} className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-(--v2-ink2)/50 bg-white hover:bg-(--v2-bg)">
-                      <Plus className="h-4 w-4" aria-hidden="true" />
-                    </button>
+
+                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                  {isLB ? (
+                    <>
+                      {([
+                        ["Lengte", lengte, setLengte],
+                        ["Breedte", breedte, setBreedte],
+                      ] as const).map(([l, w, set]) => (
+                        <div key={l}>
+                          <label htmlFor={`${uid}-${l}`} className="text-sm font-semibold">
+                            {l}
+                          </label>
+                          <div className="mt-1 flex items-center gap-2">
+                            <input id={`${uid}-${l}`} inputMode="numeric" value={w || ""} onChange={(e) => set(getal(e.target.value))} className="h-11 w-full min-w-0 rounded-lg border border-(--v2-ink2)/50 bg-white px-3 text-right text-base [font-variant-numeric:tabular-nums]" />
+                            <span className="text-sm v2-ink2">meter</span>
+                          </div>
+                        </div>
+                      ))}
+                    </>
+                  ) : (
+                    <div>
+                      <label htmlFor={`${uid}-a`} className="text-sm font-semibold">
+                        {eh.vraag}
+                      </label>
+                      <div className="mt-1 flex items-center gap-2">
+                        <input id={`${uid}-a`} inputMode="numeric" value={q || ""} onChange={(e) => setQ(getal(e.target.value))} className="h-11 w-full min-w-0 rounded-lg border border-(--v2-ink2)/50 bg-white px-3 text-right text-base [font-variant-numeric:tabular-nums]" />
+                        <span className="text-sm v2-ink2">{eh.meervoud}</span>
+                      </div>
+                    </div>
+                  )}
+                  <div className={isLB ? "sm:col-span-2" : ""}>
+                    <label htmlFor={`${uid}-m`} className="text-sm font-semibold">
+                      Materiaal <span className="ml-1 text-xs font-normal v2-ink2">Verplicht</span>
+                    </label>
+                    <select id={`${uid}-m`} value={Math.min(mi, materialen.length - 1)} onChange={(e) => setMi(Number(e.target.value))} className="mt-1 h-11 w-full cursor-pointer rounded-lg border border-(--v2-ink2)/50 bg-white px-3 text-base">
+                      {preset.materialen.map((m, k) => (
+                        <option key={m.naam} value={k}>
+                          {m.naam} · {formatCurrency(m.prijs)} / {eh.kort}
+                        </option>
+                      ))}
+                    </select>
                   </div>
                 </div>
               </div>
-              <input type="range" min={1} max={max} step={1} value={aantal} onChange={(e) => zet(Number(e.target.value))} aria-label={`${eh.vraag} (schuifregelaar)`} className="-my-2" />
 
-              <div className="border-t v2-bd pt-5">
-                <p className="text-sm v2-ink2">Geschatte prijs</p>
-                <p className="mt-1 flex flex-wrap items-baseline gap-x-3" aria-live="polite" aria-atomic="true">
-                  <span className="text-5xl font-semibold tracking-tight [font-variant-numeric:tabular-nums] sm:text-6xl">{formatCurrency(Math.round(totaalGetoond))}</span>
-                  <span className="text-sm v2-ink2">excl. btw</span>
-                </p>
-                <button type="button" onClick={stuur} disabled={isVerstuurd} className="v2-btn mt-5 w-full disabled:cursor-default disabled:bg-(--v2-soft) disabled:text-(--v2-green)">
-                  {isVerstuurd ? (
-                    <>
-                      <Check className="h-4 w-4" aria-hidden="true" /> Aanvraag verstuurd
-                    </>
-                  ) : (
-                    "Verstuur aanvraag"
-                  )}
-                </button>
-                <p className="mt-3 text-xs v2-ink2">Voorbeeld met voorbeeldprijzen. Een fictief bedrijf.</p>
+              <div className="flex items-center justify-between gap-4 rounded-xl px-4 py-3.5 text-white" style={{ background: STIJL.kleur }} aria-live="polite" aria-atomic="true">
+                <span className="text-sm font-medium">Totaal tot nu toe (incl. btw)</span>
+                <span className="text-2xl font-semibold tracking-tight [font-variant-numeric:tabular-nums]">{formatCurrency(Math.round(inclGetoond * 100) / 100)}</span>
               </div>
+              <button type="button" onClick={stuur} disabled={isVerstuurd} className="inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-4 text-base font-semibold text-white transition-opacity disabled:cursor-default disabled:opacity-80" style={{ background: STIJL.kleur }}>
+                {isVerstuurd ? (
+                  <>
+                    <Check className="h-4 w-4" aria-hidden="true" /> Aanvraag verstuurd
+                  </>
+                ) : (
+                  "Verstuur aanvraag"
+                )}
+              </button>
+              <p className="text-xs v2-ink2">Voorbeeld met voorbeeldprijzen. Een fictief bedrijf.</p>
             </div>
           </div>
         </section>
@@ -224,7 +283,7 @@ export function Demo() {
           </h2>
           <div className="flex flex-1 flex-col gap-3">
             <div className="v2-surface overflow-hidden rounded-2xl text-(--v2-ink)">
-              <p className="border-b v2-bd bg-(--v2-bg) px-4 py-2.5 text-xs font-semibold v2-ink2">Jouw aanvragen</p>
+              <p className="border-b v2-bd bg-(--v2-bg) px-4 py-2.5 text-xs font-semibold v2-ink2">Jouw aanvragen · bedragen incl. btw</p>
               <ul aria-live="polite">
                 {rijen.map((r) => (
                   <li key={r.sleutel} className={`flex items-center gap-3 border-b v2-bd px-4 py-3 last:border-b-0 ${r.nieuw ? "v2-binnen bg-(--v2-soft)" : ""}`}>
@@ -245,7 +304,7 @@ export function Demo() {
                 <span className="text-xs font-semibold text-(--v2-green)">Concept</span>
               </div>
               <p className="mt-0.5 text-sm v2-ink2">
-                {STIJL.naam} · {namen[i]}, {aantal} {eh.kort}
+                {STIJL.naam} · {namen[i]}, {maatTekst}
               </p>
               <table className="mt-4 w-full text-sm">
                 <caption className="sr-only">Regels van de conceptofferte</caption>
@@ -259,12 +318,24 @@ export function Demo() {
                     </tr>
                   ))}
                 </tbody>
-                <tfoot>
-                  <tr className="font-medium">
-                    <th scope="row" className="pt-3 text-left">
+                <tfoot className="v2-mono">
+                  <tr>
+                    <th scope="row" className="pt-3 text-left font-normal">
                       Totaal excl. btw
                     </th>
-                    <td className="pt-3 text-right text-base">{formatCurrency(opbouw.totaal)}</td>
+                    <td className="pt-3 text-right">{formatCurrency(opbouw.totaal)}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" className="pt-1.5 text-left font-normal">
+                      Btw {btwPct}%
+                    </th>
+                    <td className="pt-1.5 text-right">{formatCurrency(btw)}</td>
+                  </tr>
+                  <tr className="font-medium">
+                    <th scope="row" className="pt-2 text-left">
+                      Totaal incl. btw
+                    </th>
+                    <td className="pt-2 text-right text-base">{formatCurrency(totaalIncl)}</td>
                   </tr>
                 </tfoot>
               </table>
