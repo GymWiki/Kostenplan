@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
-import { ListChecks, Euro, Palette, Globe, Moon, UserX, PhoneOff, Calculator, Inbox, FileText } from "lucide-react";
+import { ListChecks, Euro, Palette, Globe, Moon, Hourglass, PhoneOff, Calculator, Inbox, FileText } from "lucide-react";
 import { v2FontClasses } from "@/app/nieuw/fonts";
 import "@/app/nieuw/v2.css";
 import { LandingSchema } from "@/app/components/landing/landing-schema";
@@ -48,19 +48,19 @@ const PROBLEMEN = [
   {
     icoon: Moon,
     stijl: "licht",
-    titel: "Na een dag werken nog prijzen uitrekenen voor aanvragen.",
+    titel: "Geen offertes meer uitrekenen na werktijd.",
     tekst: "Je klant rekent zelf. Jij krijgt een aanvraag met een conceptofferte die je alleen nog controleert.",
   },
   {
-    icoon: UserX,
+    icoon: Hourglass,
     stijl: "zacht",
-    titel: "Prijsaanvragen van mensen die daarna niets afnemen.",
+    titel: "Minder tijd kwijt aan aanvragen die niets opleveren.",
     tekst: "Je klant ziet de prijs voordat hij contact opneemt. Wie dan een aanvraag stuurt, weet wat het ongeveer kost.",
   },
   {
     icoon: PhoneOff,
     stijl: "donker",
-    titel: "Bellen over een prijs die je klant te hoog vindt.",
+    titel: "Minder bellen over de prijs.",
     tekst: "De prijsindicatie staat al op je website, dus een prijs komt niet meer als verrassing in het gesprek.",
   },
 ];
@@ -126,7 +126,7 @@ export default function Nieuw() {
         <section aria-labelledby="h-probleem" className="border-t v2-bd">
           <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
             <h2 id="h-probleem" className="text-4xl leading-[1.05] sm:text-5xl">
-              Nooit meer
+              Meer tijd voor je vak
             </h2>
             <ul className="mt-12 grid gap-4 md:grid-cols-3 md:gap-5">
               {PROBLEMEN.map((p) => {
@@ -143,7 +143,7 @@ export default function Nieuw() {
               })}
             </ul>
             <p className="mt-12 max-w-2xl text-lg v2-ink2">
-              Met een rekentool op je website ziet je klant de prijs voordat hij contact opneemt. Wie dan nog belt, weet wat het ongeveer kost.{" "}
+              Met een rekentool op je website ziet je klant de prijs voordat hij contact opneemt. Dat scheelt rekenwerk en telefoontjes.{" "}
               <Link href="/features/prijsindicatie-tool" className="v2-link">
                 Hoe een prijsindicatie werkt
               </Link>
