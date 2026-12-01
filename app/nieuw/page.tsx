@@ -151,8 +151,7 @@ export default function Nieuw() {
             </ol>
 
             <div className="mt-16 border-t v2-bd pt-10">
-              <h3 className="text-lg">Hier begin je mee</h3>
-              <ul className="mt-4 flex flex-wrap gap-2" aria-label="Onderdelen waarmee je begint">
+              <ul className="flex flex-wrap gap-2" aria-label="Onderdelen waarmee je begint">
                 {HOVENIER_PRESETS.map((p) => (
                   <li key={p.id} className="v2-surface rounded-full border v2-bd px-4 py-2 text-sm font-medium">
                     {p.naam}
