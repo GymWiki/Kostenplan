@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
+import Image from "next/image";
 import Link from "next/link";
-import { ListChecks, Euro, Palette, Globe, Moon, Hourglass, PhoneOff, Calculator, Inbox, FileText } from "lucide-react";
+import { ListChecks, Euro, Palette, Globe, Moon, Hourglass, PhoneOff, Calculator, Inbox, FileText, Coins, Truck, Eye } from "lucide-react";
 import { v2FontClasses } from "@/app/nieuw/fonts";
 import "@/app/nieuw/v2.css";
 import { LandingSchema } from "@/app/components/landing/landing-schema";
@@ -37,6 +38,24 @@ const KAART = {
   zacht: { kaart: "v2-soft rounded-3xl border v2-bd", chip: "v2-chip v2-chip-solid", tekst: "v2-ink2" },
   donker: { kaart: "v2-lit rounded-3xl", chip: "v2-chip !bg-white/10 !text-(--v2-mint)", tekst: "text-[#cfe7d8]" },
 } as const;
+
+const VRIJHEID = [
+  {
+    icoon: Coins,
+    titel: "Je eigen prijzen en werktempo",
+    tekst: "Zet je eigen materiaalprijzen erin, hoeveel je in een dagdeel doet en wat je per dagdeel rekent.",
+  },
+  {
+    icoon: Truck,
+    titel: "Je eigen vaste kosten",
+    tekst: "Stel per onderdeel je voorrijkosten en transport in.",
+  },
+  {
+    icoon: Eye,
+    titel: "Jij bepaalt wat je klant ziet",
+    tekst: "Zet onderdelen aan of uit, wijzig de volgorde, voeg zelf een onderdeel toe en kies hoe je klant ze ziet: als kaarten, lijst of dropdown.",
+  },
+];
 
 const FLOW = [
   { icoon: Calculator, titel: "Je klant berekent zijn prijs", tekst: "Op jouw website, met jouw prijzen." },
@@ -171,6 +190,50 @@ export default function Nieuw() {
                 </li>
               ))}
             </ol>
+          </div>
+        </section>
+
+        {/* EDITOR: hoe makkelijk het is, en hoeveel vrijheid de hovenier heeft */}
+        <section id="editor" aria-labelledby="h-editor" className="border-t v2-bd">
+          <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
+            <h2 id="h-editor" className="max-w-2xl text-4xl leading-[1.05] sm:text-5xl">
+              Zo gemaakt, helemaal van jou
+            </h2>
+            <p className="mt-6 max-w-2xl text-lg v2-ink2">Kies je onderdelen en je ziet meteen je rekentool, zoals je klant hem ziet. Daarna stel je alles zelf in.</p>
+
+            <div
+              className="v2-ed v2-onthul mt-14"
+              role="img"
+              aria-label="De editor van Kostenplan op een computerscherm en op een telefoon. Je ziet de instellingen van het onderdeel Bestrating en terras: zichtbaarheid, rekenmethode, materialen en prijzen, werktempo en vaste kosten."
+            >
+              <div aria-hidden="true">
+                <div className="ed-mon">
+                  <div className="ed-mon-body">
+                    <Image src="/nieuw/editor-desktop.webp" alt="" width={1920} height={1120} unoptimized sizes="(min-width: 1024px) 900px, 100vw" />
+                  </div>
+                  <div className="ed-neck" />
+                  <div className="ed-base" />
+                </div>
+                <div className="ed-phone">
+                  <span className="ed-notch" />
+                  <div className="ed-screen">
+                    <Image src="/nieuw/editor-mobiel.webp" alt="" width={780} height={1688} unoptimized sizes="(min-width: 1024px) 260px, 36vw" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <ul className="mt-16 grid gap-10 md:grid-cols-3 md:gap-8">
+              {VRIJHEID.map((v) => (
+                <li key={v.titel} className="v2-onthul border-t v2-bd pt-6">
+                  <span className="flex items-center gap-3 text-(--v2-accent)">
+                    <v.icoon aria-hidden="true" className="h-6 w-6" strokeWidth={1.75} />
+                  </span>
+                  <h3 className="mt-4 text-xl">{v.titel}</h3>
+                  <p className="mt-2 text-base leading-relaxed v2-ink2">{v.tekst}</p>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 

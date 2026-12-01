@@ -180,3 +180,24 @@ html:has(.v2) { scroll-padding-top: 5rem; scroll-behavior: smooth; }
   .v2-devices { aspect-ratio: 100 / 104; }
   .mk-phone { width: 47%; font-size: 1.85cqw; }
 }
+
+/* ---- Editor-sectie: computerscherm + telefoon met screenshots van de echte editor ---- */
+.v2-ed { container-type: inline-size; position: relative; width: 100%; max-width: 64rem; margin-inline: auto; aspect-ratio: 100 / 66; }
+.ed-mon { position: absolute; right: 0; top: 0; width: 90%; }
+.ed-mon-body { background: #0e1612; border-radius: 1.6cqw; padding: 1.1cqw; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12), 0 3cqw 4cqw -2.4cqw rgb(12 26 19 / 0.55); }
+.ed-mon-body img { display: block; width: 100%; height: auto; border-radius: 0.7cqw; background: #fff; }
+.ed-neck { width: 7cqw; height: 5cqw; margin: 0 auto; background: linear-gradient(90deg, #1b2620, #2a3830 50%, #1b2620); }
+.ed-base { width: 20cqw; height: 1.1cqw; margin: 0 auto; border-radius: 1cqw; background: #1b2620; box-shadow: 0 1cqw 2cqw -1cqw rgb(12 26 19 / 0.5); }
+.ed-phone { position: absolute; left: 0; bottom: 0; width: 25%; background: #0e1612; border-radius: 3.4cqw; padding: 0.9cqw; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14), 0 3cqw 4cqw -2cqw rgb(12 26 19 / 0.65); }
+.ed-screen { background: #f7faf8; border-radius: 2.6cqw; overflow: hidden; padding-top: 2.6cqw; }
+.ed-phone img { display: block; width: 100%; height: auto; background: #f7faf8; }
+.ed-notch { position: absolute; top: 1.5cqw; left: 50%; width: 6cqw; height: 1.1cqw; transform: translateX(-50%); background: #0e1612; border-radius: 1cqw; z-index: 1; }
+@media (max-width: 639px) {
+  .v2-ed { aspect-ratio: 100 / 80; }
+  .ed-phone { width: 36%; border-radius: 5cqw; padding: 1.3cqw; }
+  .ed-screen { border-radius: 3.8cqw; padding-top: 3.8cqw; }
+  .ed-notch { top: 2.2cqw; width: 8cqw; height: 1.6cqw; }
+  .ed-mon { width: 100%; }
+  .ed-mon-body { border-radius: 2cqw; padding: 1.4cqw; }
+  .ed-neck { height: 6cqw; width: 9cqw; }
+}
