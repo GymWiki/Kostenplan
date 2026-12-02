@@ -12,7 +12,7 @@ import { HeroDevices } from "@/app/components/landing-v2/devices";
 import { V2Prijzen } from "@/app/components/landing-v2/prijzen";
 import { V2Vragen } from "@/app/components/landing-v2/vragen";
 import { V2GoogleUitleg } from "@/app/components/landing-v2/google-uitleg";
-import { WebsiteInvoer } from "@/app/components/landing/website-invoer";
+import { V2WebsiteInvoer } from "@/app/components/landing-v2/website-invoer";
 import { WEBSITEBOUWERS } from "@/app/lib/landing/feiten";
 
 const TITLE = "Prijscalculator voor hoveniers | Kostenplan";
@@ -306,18 +306,15 @@ export default function Nieuw() {
 
         {/* AFSLUITER */}
         <section aria-labelledby="h-afsluiter" className="px-3 py-3 sm:px-6 sm:py-6">
-          <div className="v2-onthul v2-lit on-deep mx-auto grid max-w-6xl grid-cols-1 gap-10 rounded-[1.75rem] px-5 py-14 sm:rounded-[2.25rem] sm:px-12 sm:py-20 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:items-end lg:gap-16">
+          <div className="v2-onthul v2-lit on-deep mx-auto grid max-w-6xl grid-cols-1 gap-10 rounded-[1.75rem] px-5 py-14 sm:rounded-[2.25rem] sm:px-12 sm:py-20 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-center lg:gap-16">
             <div>
               <h2 id="h-afsluiter" className="text-4xl leading-[1.05] text-white sm:text-5xl">
                 Bouw je rekentool vanavond nog.
               </h2>
               <p className="mt-4 max-w-xl text-lg text-[#cfe7d8]">Vul je website in en je ziet je rekentool met je eigen logo en kleuren. Gratis, zonder account.</p>
             </div>
-            <div className="flex flex-col gap-5">
-              <div className="v2-invoer"><WebsiteInvoer bron="afsluiter" op="groen" /></div>
-              <V2Cta href="/probeer" bron="afsluiter" variant="licht" className="w-full sm:w-fit">
-                Maak rekentool, zonder website invullen
-              </V2Cta>
+            <div>
+              <V2WebsiteInvoer bron="afsluiter" />
             </div>
           </div>
         </section>

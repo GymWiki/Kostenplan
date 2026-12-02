@@ -120,9 +120,6 @@ html:has(.v2) { scroll-padding-top: 5rem; scroll-behavior: smooth; }
 }
 .v2 h1 { letter-spacing: -0.045em; }
 
-/* Eén accent op de hele pagina: de knop van het gedeelde website-invulveld volgt de lichte knop van de afsluiter. */
-.v2 .v2-invoer button[type="submit"] { background: #fff; color: var(--v2-deep); border-color: transparent; }
-.v2 .v2-invoer button[type="submit"]:hover { background: var(--v2-mint); }
 
 /* ---- Hero-beeld: computerscherm + telefoon met de website van de hovenier ----
    Alles in em, gekoppeld aan de breedte van de container (cqw): het beeld schaalt mee zonder JavaScript. */

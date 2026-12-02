@@ -149,3 +149,31 @@ test("scroll-onthulling vervaagt geen tekst: kaarten en koppen zijn bij het lade
   const doorzichtig = await page.evaluate(() => [...document.querySelectorAll("main .v2-onthul, main h2")].filter((e) => Number(getComputedStyle(e).opacity) < 1).length);
   expect(doorzichtig).toBe(0);
 });
+
+test("afsluiter: groot websiteveld, knop eronder en 'zonder website' als tekstlink onder de knop", async ({ page }, info) => {
+  await page.goto("/");
+  const sectie = page.locator('section[aria-labelledby="h-afsluiter"]');
+  await sectie.scrollIntoViewIfNeeded();
+  const veld = sectie.getByLabel("Jouw website");
+  const knop = sectie.getByRole("button", { name: "Haal mijn logo en kleuren op" });
+  const link = sectie.getByRole("link", { name: /^Maak rekentool zonder website in te vullen/ });
+  const [v, k, l] = await Promise.all([veld.boundingBox(), knop.boundingBox(), link.boundingBox()]);
+  // Volgorde onder elkaar: veld, knop, link.
+  expect(v!.y + v!.height).toBeLessThanOrEqual(k!.y + 1);
+  expect(k!.y + k!.height).toBeLessThanOrEqual(l!.y + 1);
+  // Het veld is breed genoeg voor een webadres en even breed als de knop; hoog genoeg om comfortabel te tikken.
+  expect(v!.width).toBeGreaterThanOrEqual(info.project.name === "desktop" ? 380 : 280);
+  expect(Math.abs(v!.width - k!.width)).toBeLessThan(2);
+  expect(v!.height).toBeGreaterThanOrEqual(52);
+  // De link is een tekstlink: geen knopvorm.
+  expect(await link.evaluate((e) => !e.classList.contains("v2-btn") && getComputedStyle(e).textDecorationLine.includes("underline"))).toBe(true);
+  expect(await link.getAttribute("href")).toBe("/probeer");
+  // Een ongeldig adres geeft een melding; een geldig adres gaat mee naar /probeer.
+  await veld.fill("geen website");
+  await knop.click();
+  await expect(sectie.getByRole("alert")).toContainText("Dat lijkt geen website");
+  await veld.fill("jouwtuinbedrijf.nl");
+  await knop.click();
+  await page.waitForURL(/\/probeer\?site=/);
+  expect(decodeURIComponent(new URL(page.url()).searchParams.get("site") ?? "")).toContain("jouwtuinbedrijf.nl");
+});
