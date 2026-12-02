@@ -25,28 +25,28 @@ export function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
   };
 
   return (
-    <nav aria-label="Broodkruimel" className="mx-auto max-w-6xl px-4 pt-6 sm:px-6">
+    <nav aria-label="Broodkruimel" className="mx-auto w-full max-w-6xl px-4 pt-6 sm:px-6">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <ol className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
+      <ol className="flex flex-wrap items-center gap-1.5 text-sm v2-ink2">
         {alleItems.map((item, i) => {
           const laatste = i === alleItems.length - 1;
           return (
             <li key={item.href} className="flex items-center gap-1.5">
               {i > 0 && (
                 <ChevronRight
-                  className="h-3.5 w-3.5 shrink-0 text-muted-foreground/60"
+                  className="h-3.5 w-3.5 shrink-0 opacity-50"
                   aria-hidden="true"
                 />
               )}
               {laatste ? (
-                <span aria-current="page" className="font-medium text-foreground">
+                <span aria-current="page" className="font-medium text-(--v2-ink)">
                   {item.label}
                 </span>
               ) : (
-                <Link href={item.href} className="transition-colors hover:text-foreground hover:underline">
+                <Link href={item.href} className="transition-colors hover:text-(--v2-ink) hover:underline">
                   {item.label}
                 </Link>
               )}

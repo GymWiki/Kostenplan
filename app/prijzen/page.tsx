@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { MarketingShell } from "@/app/components/landing/marketing-shell";
+import { MarketingShell } from "@/app/components/landing-v2/marketing-shell";
 import { Breadcrumbs } from "@/app/components/marketing/breadcrumbs";
-import { SectiePrijzen } from "@/app/components/landing/sectie-prijzen";
+import { V2Prijzen } from "@/app/components/landing-v2/prijzen";
 
 export const metadata: Metadata = {
   title: "Prijzen voor Hoveniers",
@@ -32,7 +32,12 @@ export default function PrijzenPage() {
     <MarketingShell>
       <Breadcrumbs items={[{ label: "Prijzen", href: "/prijzen" }]} />
       <main id="main-content" className="flex-1">
-        <SectiePrijzen hoofdkop />
+        <section id="prijzen" aria-labelledby="h-prijzen" className="mx-auto max-w-6xl px-4 pb-20 pt-6 sm:px-6 sm:pb-28 sm:pt-10">
+          <h1 id="h-prijzen" className="mb-4 text-4xl leading-[1.05] sm:text-5xl">
+            Wat Kostenplan kost
+          </h1>
+          <V2Prijzen />
+        </section>
       </main>
     </MarketingShell>
   );

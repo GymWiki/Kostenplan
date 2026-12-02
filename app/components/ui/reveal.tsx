@@ -7,11 +7,14 @@ import { cn } from "@/app/lib/cn";
 export function Reveal({
   children,
   className,
+  as: Element = "div",
 }: {
   children: React.ReactNode;
   className?: string;
+  // "li" voor items in een lijst, zodat de lijststructuur geldig blijft.
+  as?: "div" | "li";
   // Bewaard voor bestaande aanroepen; bij scroll-gestuurde animatie niet meer nodig.
   delay?: number;
 }) {
-  return <div className={cn("lp-onthul", className)}>{children}</div>;
+  return <Element className={cn("v2-onthul", className)}>{children}</Element>;
 }

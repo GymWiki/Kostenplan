@@ -1,8 +1,4 @@
-"use client";
-
-import { useState } from "react";
-import { ChevronDown } from "lucide-react";
-import { cn } from "@/app/lib/cn";
+import { Plus } from "lucide-react";
 
 export type Faq = { vraag: string; antwoord: string };
 
@@ -39,13 +35,9 @@ const HOMEPAGE_FAQS: Faq[] = [
   },
 ];
 
-// Herbruikbare FAQ-sectie mét FAQPage-JSON-LD (Deel 5/6 van de SEO/GEO-
-// opdracht: elke belangrijke pagina krijgt zijn eigen, op die pagina
-// toegespitste vragen — self-contained te begrijpen los van context, zodat
-// zowel Google's FAQ-rich-results als AI-antwoordmachines ze rechtstreeks
-// kunnen citeren). Zonder `faqs`-prop valt dit terug op de oorspronkelijke
-// homepage-vragen, zodat bestaande aanroepen (<FaqSection />) ongewijzigd
-// blijven werken.
+// Herbruikbare FAQ-sectie mét FAQPage-JSON-LD: elke belangrijke pagina krijgt zijn eigen, op die pagina toegespitste
+// vragen, zodat Google's FAQ-rich-results en AI-antwoordmachines ze rechtstreeks kunnen citeren. Zonder `faqs`-prop
+// vallen de oorspronkelijke homepage-vragen terug. Native <details>: werkt zonder JavaScript en alle antwoorden staan in de HTML.
 export function FaqSection({
   faqs = HOMEPAGE_FAQS,
   id = "faq",
@@ -57,8 +49,6 @@ export function FaqSection({
   titel?: string;
   intro?: string;
 }) {
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
-
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -70,55 +60,22 @@ export function FaqSection({
   };
 
   return (
-    <section id={id} className="mx-auto max-w-3xl px-4 py-20 sm:px-6 sm:py-28">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      <div className="text-center">
-        <h2 className="text-2xl font-semibold text-foreground sm:text-3xl">{titel}</h2>
-        <p className="mt-3 text-muted-foreground">{intro}</p>
-      </div>
-
-      <div className="mt-10 flex flex-col divide-y divide-border rounded-xl border border-border bg-card">
-        {faqs.map((faq, index) => {
-          const open = openIndex === index;
-          return (
-            <div key={faq.vraag}>
-              <h3>
-                <button
-                  type="button"
-                  onClick={() => setOpenIndex(open ? null : index)}
-                  aria-expanded={open}
-                  aria-controls={`faq-answer-${index}`}
-                  className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                >
-                  <span className="font-medium text-foreground">{faq.vraag}</span>
-                  <ChevronDown
-                    className={cn(
-                      "h-5 w-5 shrink-0 text-muted-foreground transition-transform duration-200",
-                      open && "rotate-180"
-                    )}
-                  />
-                </button>
-              </h3>
-              <div
-                id={`faq-answer-${index}`}
-                role="region"
-                className={cn(
-                  "grid overflow-hidden transition-[grid-template-rows,opacity] duration-300 ease-out",
-                  open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
-                )}
-              >
-                <div className="min-h-0">
-                  <p className="px-5 pb-4 text-sm leading-relaxed text-muted-foreground">
-                    {faq.antwoord}
-                  </p>
-                </div>
-              </div>
-            </div>
-          );
-        })}
+    <section id={id} className="v2-soft">
+      <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+        <h2 className="max-w-3xl text-4xl leading-[1.05] sm:text-5xl">{titel}</h2>
+        <p className="mt-4 max-w-2xl text-lg v2-ink2">{intro}</p>
+        <div className="v2-card mt-10 max-w-3xl divide-y divide-(--v2-line) px-6 sm:px-8">
+          {faqs.map((faq, index) => (
+            <details key={faq.vraag} className="group" open={index === 0 ? true : undefined}>
+              <summary className="flex min-h-14 items-center justify-between gap-6 py-4 text-lg font-semibold tracking-tight">
+                <h3 className="text-lg font-semibold tracking-tight">{faq.vraag}</h3>
+                <Plus aria-hidden="true" className="v2-plus h-5 w-5 shrink-0 text-(--v2-accent)" />
+              </summary>
+              <p className="max-w-2xl pb-6 text-base leading-relaxed v2-ink2">{faq.antwoord}</p>
+            </details>
+          ))}
+        </div>
       </div>
     </section>
   );

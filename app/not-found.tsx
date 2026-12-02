@@ -2,7 +2,8 @@ import Link from "next/link";
 import { Search } from "lucide-react";
 import { Logo } from "@/app/components/ui/logo";
 import { LinkButton } from "@/app/components/shadcn/link-button";
-import { lpFontClasses } from "@/app/components/landing/fonts";
+import "@/app/components/landing-v2/v2.css";
+import { v2FontClasses } from "@/app/components/landing-v2/fonts";
 
 // Vangt elke notFound()/onbekende route af die geen eigen not-found.tsx
 // heeft — met name /portaal/[slug] met een onbekende slug, de drukste
@@ -11,7 +12,7 @@ import { lpFontClasses } from "@/app/components/landing/fonts";
 // bewust generieke Kostenplan-branding i.p.v. tenant-specifiek.
 export default function NotFound() {
   return (
-    <div data-lp className={`lp ${lpFontClasses} lp-licht flex min-h-screen flex-col items-center justify-center gap-6 px-4 py-12 text-center`}>
+    <div data-lp className={`v2 v2-site ${v2FontClasses} v2-hero-bg flex min-h-screen flex-col items-center justify-center gap-6 px-4 py-12 text-center`}>
       <Link href="/" className="flex items-center gap-2 text-lg font-semibold text-foreground">
         <Logo />
         Kostenplan

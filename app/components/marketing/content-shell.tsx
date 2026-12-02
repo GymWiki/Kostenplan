@@ -1,5 +1,5 @@
 import { MDXRemote } from "next-mdx-remote/rsc";
-import { MarketingShell } from "@/app/components/landing/marketing-shell";
+import { MarketingShell } from "@/app/components/landing-v2/marketing-shell";
 import { Breadcrumbs, type BreadcrumbItem } from "@/app/components/marketing/breadcrumbs";
 import { GeoAnswer } from "@/app/components/marketing/geo-answer";
 import { FaqSection } from "@/app/components/marketing/faq-section";
@@ -89,11 +89,13 @@ export async function ContentShell({
       <Breadcrumbs items={kruimels} />
 
       <main id="main-content" className="flex-1">
-        <article className="mx-auto max-w-2xl px-4 py-12 sm:px-6">
-          <h1 className="text-3xl font-bold tracking-tight text-balance text-foreground sm:text-4xl">
+        <div className="v2-hero-bg">
+        <article className="mx-auto max-w-3xl px-4 pb-20 pt-10 sm:px-6 sm:pb-28 sm:pt-14">
+          <span className="v2-eyebrow">{collectieLabel}</span>
+          <h1 className="mt-3 text-[2.25rem] leading-[1.06] text-foreground sm:text-5xl">
             {frontmatter.title}
           </h1>
-          <p className="mt-4 text-lg text-muted-foreground">{frontmatter.description}</p>
+          <p className="mt-5 text-lg leading-relaxed text-muted-foreground">{frontmatter.description}</p>
 
           {frontmatter.definitie && (
             <div className="mt-6">
@@ -101,10 +103,11 @@ export async function ContentShell({
             </div>
           )}
 
-          <div className="mt-10 flex flex-col gap-5">
+          <div className="mt-12 flex flex-col gap-5">
             <MDXRemote source={body} components={mdxComponents} />
           </div>
         </article>
+        </div>
 
         {frontmatter.faq && frontmatter.faq.length > 0 && (
           <FaqSection
@@ -115,7 +118,7 @@ export async function ContentShell({
           />
         )}
 
-        {gerelateerd && <section className="mx-auto max-w-4xl px-4 pb-16 sm:px-6">{gerelateerd}</section>}
+        {gerelateerd && <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">{gerelateerd}</section>}
       </main>
     </MarketingShell>
   );
