@@ -115,7 +115,7 @@ html:has(.v2) { scroll-padding-top: 5rem; scroll-behavior: smooth; }
 /* Zachte onthulling bij scrollen; zonder ondersteuning staat alles gewoon zichtbaar. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .v2-onthul { animation: v2-opkomen linear both; animation-timeline: view(); animation-range: entry calc(var(--i, 0) * 6%) entry calc(30% + var(--i, 0) * 6%); }
+    .v2-onthul { animation: v2-rijs linear both; animation-timeline: view(); animation-range: entry calc(var(--i, 0) * 6%) entry calc(30% + var(--i, 0) * 6%); }
   }
 }
 .v2 h1 { letter-spacing: -0.045em; }
@@ -204,13 +204,14 @@ html:has(.v2) { scroll-padding-top: 5rem; scroll-behavior: smooth; }
 
 
 /* ---- Animaties: subtiel, motief, alleen transform en opacity ---- */
+@keyframes v2-rijs { from { translate: 0 22px; } to { translate: 0 0; } }
 @keyframes v2-venster { from { opacity: 0; translate: 0 26px; scale: 0.985; } to { opacity: 1; translate: 0 0; scale: 1; } }
 @keyframes v2-telefoon { from { opacity: 0; translate: 0 44px; } to { opacity: 1; translate: 0 0; } }
 @keyframes v2-wissel { from { opacity: 0; translate: 0 5px; } to { opacity: 1; translate: 0 0; } }
 @keyframes v2-teken-v { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 @keyframes v2-teken-h { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes v2-kopschaduw { from { box-shadow: 0 0 0 rgb(12 26 19 / 0); } to { box-shadow: 0 12px 28px -20px rgb(12 26 19 / 0.4); } }
-@keyframes v2-telefoon-scroll { from { opacity: 0; translate: -26px 22px; } to { opacity: 1; translate: 0 0; } }
+@keyframes v2-telefoon-scroll { from { translate: -26px 22px; } to { translate: 0 0; } }
 
 /* Lijnen: de basislijn staat er altijd, de accentlijn trekt zich mee met het scrollen (zonder ondersteuning blijft alleen de basislijn). */
 .v2-lijn-v { position: relative; }
@@ -237,7 +238,7 @@ html:has(.v2) { scroll-padding-top: 5rem; scroll-behavior: smooth; }
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .v2 main h2 { animation: v2-opkomen linear both; animation-timeline: view(); animation-range: entry 0% entry 30%; }
+    .v2 main h2 { animation: v2-rijs linear both; animation-timeline: view(); animation-range: entry 0% entry 30%; }
     .v2-lijn-v::after { background: var(--v2-accent); transform-origin: top; animation: v2-teken-v linear both; animation-timeline: view(); animation-range: entry 25% cover 60%; }
     .v2-ed .ed-phone { animation: v2-telefoon-scroll linear both; animation-timeline: view(); animation-range: entry 10% entry 60%; }
   }
