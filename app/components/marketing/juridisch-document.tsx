@@ -3,7 +3,7 @@ import type { Blok, JuridischDocument } from "@/app/lib/juridisch/types";
 
 // Zet e-mailadressen en autoriteitpersoonsgegevens.nl in de tekst om in links.
 const LINKS = /([\w.+-]+@[\w-]+(?:\.[\w-]+)+|autoriteitpersoonsgegevens\.nl)/g;
-const linkKlasse = "font-medium text-primary hover:underline";
+const linkKlasse = "v2-link";
 
 function Tekst({ t }: { t: string }) {
   return (
@@ -73,7 +73,7 @@ function BlokWeergave({ blok }: { blok: Blok }) {
       );
     case "tabel":
       return (
-        <div className="overflow-x-auto rounded-lg border border-border">
+        <div className="overflow-x-auto v2-card" tabIndex={0} role="region" aria-label="Tabel, scroll zijwaarts voor meer kolommen">
           <table className="w-full min-w-[34rem] border-collapse text-left text-sm sm:text-base">
             <thead className="bg-secondary/60">
               <tr>
@@ -112,19 +112,19 @@ export function JuridischDocumentWeergave({ doc, inhoudsopgave = false }: { doc:
   return (
     <>
       <div className="border-b border-border pb-8">
-        <h1 className="text-3xl font-bold tracking-tight text-balance text-foreground sm:text-4xl">{doc.titel}</h1>
+        <h1 className="text-[2.25rem] leading-[1.06] text-foreground sm:text-5xl">{doc.titel}</h1>
         <p className="mt-3 text-sm text-muted-foreground">
           Versie {doc.versie} · geldig vanaf <time dateTime={doc.geldigVanaf.iso}>{doc.geldigVanaf.tekst}</time>
         </p>
       </div>
 
       {inhoudsopgave && (
-        <nav aria-label="Inhoud" className="mt-8 rounded-lg border border-border bg-secondary/30 p-4">
+        <nav aria-label="Inhoud" className="v2-card mt-8 p-5">
           <p className="text-sm font-semibold text-foreground">Inhoud</p>
           <ol className="mt-2 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
             {hoofd.map((s) => (
               <li key={s.id}>
-                <Link href={`#${s.id}`} className="inline-flex min-h-8 items-center text-foreground/90 hover:text-primary hover:underline">
+                <Link href={`#${s.id}`} className="inline-flex min-h-8 items-center text-foreground/90 hover:text-(--v2-accent) hover:underline">
                   {s.titel}
                 </Link>
               </li>
@@ -138,7 +138,7 @@ export function JuridischDocumentWeergave({ doc, inhoudsopgave = false }: { doc:
           const Kop = s.niveau === 2 ? "h2" : "h3";
           return (
             <section key={s.id} id={s.id} aria-labelledby={`${s.id}-kop`} className={s.niveau === 3 ? "-mt-4" : undefined}>
-              <Kop id={`${s.id}-kop`} className={s.niveau === 2 ? "text-xl font-semibold text-foreground sm:text-2xl" : "text-lg font-semibold text-foreground"}>
+              <Kop id={`${s.id}-kop`} className={s.niveau === 2 ? "text-2xl leading-[1.1] text-foreground sm:text-3xl" : "text-xl text-foreground"}>
                 {s.titel}
               </Kop>
               <div className="mt-3 flex flex-col gap-4 text-base leading-relaxed text-foreground/90">
