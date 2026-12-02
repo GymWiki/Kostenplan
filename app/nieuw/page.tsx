@@ -120,21 +120,23 @@ export default function Nieuw() {
         <div className="v2-hero-bg">
           <section aria-labelledby="h-hero" className="mx-auto max-w-6xl px-4 pb-20 pt-10 sm:px-6 sm:pb-28 sm:pt-14">
             <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-14">
-              <div className="v2-opkomen flex flex-col items-start">
-                <p className="v2-eyebrow">Rekentool voor hoveniers</p>
+              <div className="flex flex-col items-start">
+                <p className="v2-eyebrow v2-in" style={{ ["--d" as string]: 0 }}>Rekentool voor hoveniers</p>
                 <h1 id="h-hero" className="mt-3 text-[2.5rem] leading-[1.06] sm:text-6xl lg:text-5xl">
                   Laat klanten zelf hun prijs berekenen
                 </h1>
-                <div className="mt-6 flex max-w-xl flex-col gap-3 text-[15px] leading-relaxed v2-ink2 sm:text-base">
+                <div className="v2-in mt-6 flex max-w-xl flex-col gap-3 text-[15px] leading-relaxed v2-ink2 sm:text-base" style={{ ["--d" as string]: 140 }}>
                   <p>Kostenplan is een online rekentool voor hoveniers. Klanten berekenen op jouw website zelf de kosten van bijvoorbeeld een schutting, terras of gazon.</p>
                   <p>De klant vult zijn wensen en maten in en ziet direct een prijsindicatie en kan vervolgens eenvoudig een aanvraag versturen.</p>
                   <p className="font-bold text-(--v2-ink)">Minder rekenwerk, meer concrete aanvragen</p>
                 </div>
-                <V2Cta href="/probeer" bron="hero" className="mt-8 w-full sm:w-auto">
-                  Maak rekentool
-                </V2Cta>
+                <div className="v2-in mt-8 w-full sm:w-auto" style={{ ["--d" as string]: 280 }}>
+                  <V2Cta href="/probeer" bron="hero" className="w-full sm:w-auto">
+                    Maak rekentool
+                  </V2Cta>
+                </div>
               </div>
-              <div className="v2-opkomen min-w-0 [animation-delay:120ms]">
+              <div className="min-w-0">
                 <HeroDevices />
               </div>
             </div>
@@ -148,10 +150,10 @@ export default function Nieuw() {
               Meer tijd voor je vak
             </h2>
             <ul className="mt-12 grid gap-4 md:grid-cols-3 md:gap-5">
-              {PROBLEMEN.map((p) => {
+              {PROBLEMEN.map((p, i) => {
                 const k = KAART[p.stijl as keyof typeof KAART];
                 return (
-                  <li key={p.titel} className={`${k.kaart} v2-onthul flex flex-col p-7`}>
+                  <li key={p.titel} style={{ ["--i" as string]: i }} className={`${k.kaart} v2-onthul flex flex-col p-7`}>
                     <span className={k.chip}>
                       <p.icoon aria-hidden="true" className="h-6 w-6" />
                     </span>
@@ -177,9 +179,9 @@ export default function Nieuw() {
             <h2 id="h-zo" className="text-4xl leading-[1.05] sm:text-5xl lg:sticky lg:top-28 lg:self-start">
               In vier stappen staat je rekentool online
             </h2>
-            <ol className="relative flex flex-col gap-10 before:absolute before:bottom-6 before:left-6 before:top-6 before:w-px before:bg-(--v2-line) before:content-['']">
-              {STAPPEN.map((s) => (
-                <li key={s.titel} className="v2-onthul relative flex gap-6">
+            <ol className="v2-lijn-v flex flex-col gap-10">
+              {STAPPEN.map((s, i) => (
+                <li key={s.titel} style={{ ["--i" as string]: i }} className="v2-onthul relative flex gap-6">
                   <span className="v2-chip v2-chip-solid relative">
                     <s.icoon aria-hidden="true" className="h-5 w-5" />
                   </span>
@@ -224,8 +226,8 @@ export default function Nieuw() {
             </div>
 
             <ul className="mt-16 grid gap-10 md:grid-cols-3 md:gap-8">
-              {VRIJHEID.map((v) => (
-                <li key={v.titel} className="v2-onthul border-t v2-bd pt-6">
+              {VRIJHEID.map((v, i) => (
+                <li key={v.titel} style={{ ["--i" as string]: i }} className="v2-onthul border-t v2-bd pt-6">
                   <span className="flex items-center gap-3 text-(--v2-accent)">
                     <v.icoon aria-hidden="true" className="h-6 w-6" strokeWidth={1.75} />
                   </span>
@@ -254,9 +256,9 @@ export default function Nieuw() {
             <p className="text-sm">Aanvragen en offertes zijn onderdeel van Plus en Pro.</p>
           </div>
 
-          <ol className="relative mt-14 grid gap-8 md:grid-cols-3 md:gap-8 md:before:absolute md:before:left-10 md:before:right-10 md:before:top-10 md:before:h-px md:before:bg-(--v2-line) md:before:content-['']" aria-label="Van prijs naar offerte">
-            {FLOW.map((f) => (
-              <li key={f.titel} className="v2-onthul relative flex items-start gap-4 md:flex-col md:gap-0">
+          <ol className="v2-lijn-h mt-14 grid gap-8 md:grid-cols-3 md:gap-8" aria-label="Van prijs naar offerte">
+            {FLOW.map((f, i) => (
+              <li key={f.titel} style={{ ["--i" as string]: i }} className="v2-onthul relative flex items-start gap-4 md:flex-col md:gap-0">
                 <span className="v2-chip v2-chip-solid relative !h-14 !w-14 md:!h-20 md:!w-20 md:!rounded-3xl">
                   <f.icoon aria-hidden="true" className="h-7 w-7 md:h-9 md:w-9" strokeWidth={1.75} />
                 </span>
@@ -291,7 +293,7 @@ export default function Nieuw() {
 
         {/* AFSLUITER */}
         <section aria-labelledby="h-afsluiter" className="px-3 py-3 sm:px-6 sm:py-6">
-          <div className="v2-lit on-deep mx-auto grid max-w-6xl grid-cols-1 gap-10 rounded-[1.75rem] px-5 py-14 sm:rounded-[2.25rem] sm:px-12 sm:py-20 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:items-end lg:gap-16">
+          <div className="v2-onthul v2-lit on-deep mx-auto grid max-w-6xl grid-cols-1 gap-10 rounded-[1.75rem] px-5 py-14 sm:rounded-[2.25rem] sm:px-12 sm:py-20 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:items-end lg:gap-16">
             <div>
               <h2 id="h-afsluiter" className="text-4xl leading-[1.05] text-white sm:text-5xl">
                 Bouw je rekentool vanavond nog.

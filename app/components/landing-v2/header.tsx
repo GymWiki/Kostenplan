@@ -10,7 +10,7 @@ const LINKS = [
 
 export function V2Header() {
   return (
-    <header className="sticky top-0 z-40 border-b v2-bd bg-(--v2-bg)/90 backdrop-blur-md motion-reduce:backdrop-blur-none">
+    <header className="v2-header sticky top-0 z-40 border-b v2-bd bg-(--v2-bg)/90 backdrop-blur-md motion-reduce:backdrop-blur-none">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
         <Link href="/" className="flex items-center gap-2.5 text-lg font-semibold tracking-tight">
           <Logo className="rounded-xl" />

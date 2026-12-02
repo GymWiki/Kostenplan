@@ -68,7 +68,7 @@ export function HeroDevices() {
     >
       <div aria-hidden="true">
         {/* Computerscherm */}
-        <div className="mk mk-win">
+        <div className="mk mk-win v2-devin-win">
           <div className="mk-bar">
             <span className="mk-dots">
               <i />
@@ -122,7 +122,7 @@ export function HeroDevices() {
         </div>
 
         {/* Telefoon */}
-        <div className="mk mk-phone">
+        <div className="mk mk-phone v2-devin-tel">
           <div className="mk-screen">
             <span className="mk-notch" />
             <div className="mk-head">

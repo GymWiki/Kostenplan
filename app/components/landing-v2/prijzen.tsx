@@ -36,14 +36,14 @@ export function V2Prijzen() {
           const plus = p.id === "PLUS";
           const besparing = p.maand > 0 && p.maand * 12 > p.jaar ? p.maand * 12 - p.jaar : 0;
           return (
-            <div key={p.id} className={`flex flex-col rounded-3xl p-6 sm:p-7 ${plus ? "v2-lit md:-my-3 md:py-10" : "v2-card v2-card-hover"}`}>
+            <div key={p.id} style={{ ["--i" as string]: k }} className={`v2-onthul flex flex-col rounded-3xl p-6 sm:p-7 ${plus ? "v2-lit md:-my-3 md:py-10" : "v2-card v2-card-hover"}`}>
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-xl font-semibold">{p.naam}</h3>
                 {plus && <span className="rounded-full bg-(--v2-mint) px-2.5 py-0.5 text-xs font-semibold text-(--v2-deep)">Voor aanvragen</span>}
               </div>
               <p className="mt-1 text-sm opacity-80">{p.kort}</p>
               <p className="mt-5 flex items-baseline gap-2">
-                <span className="v2-mono text-4xl font-medium tracking-tight">{p.maand === 0 ? "€ 0" : eur(jaar ? p.jaar : p.maand)}</span>
+                <span key={String(jaar)} className="v2-wissel v2-mono text-4xl font-medium tracking-tight">{p.maand === 0 ? "€ 0" : eur(jaar ? p.jaar : p.maand)}</span>
                 <span className="text-sm opacity-80">{p.maand === 0 ? "altijd gratis" : jaar ? "per jaar" : "per maand"}</span>
               </p>
               <p className="mt-1 h-5 text-sm font-semibold">
