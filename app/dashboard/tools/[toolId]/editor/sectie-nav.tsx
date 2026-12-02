@@ -62,7 +62,7 @@ export function SectieMenu({
   const items = zonderAanvraagEnResultaat ? MENU_ITEMS.filter((i) => i.paneel !== "resultaat" && i.paneel !== "aanvraag") : MENU_ITEMS;
   return (
     <nav aria-label="Onderdelen van de rekentool aanpassen" className={className}>
-      <ul className="flex flex-col gap-2">
+      <ul className="flex flex-col gap-2 md:gap-1.5">
         {items.map((m) => {
           const Icoon = m.icoon;
           return (
@@ -70,14 +70,14 @@ export function SectieMenu({
               <button
                 type="button"
                 onClick={() => onKies(m.paneel)}
-                className="flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-xl border border-border bg-card px-4 py-2 text-left hover:bg-secondary focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                className="flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-xl border border-border bg-card px-4 py-2 text-left md:min-h-12 md:gap-2.5 md:px-3 md:py-1.5 hover:bg-secondary focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
               >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent text-primary">
-                  <Icoon className="h-5 w-5" aria-hidden="true" />
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent text-primary md:h-8 md:w-8">
+                  <Icoon className="h-5 w-5 md:h-4 md:w-4" aria-hidden="true" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-base font-semibold text-foreground">{m.label}</span>
-                  <span className="block truncate text-sm text-muted-foreground">{m.uitleg}</span>
+                  <span className="block truncate text-base font-semibold text-foreground md:text-sm">{m.label}</span>
+                  <span className="block truncate text-sm text-muted-foreground md:text-xs">{m.uitleg}</span>
                 </span>
                 {m.paneel === "checklist" && open > 0 && (
                   <Badge variant="warning" className="h-5 min-w-5 shrink-0 justify-center px-1.5" aria-label={`${open} ${open === 1 ? "punt" : "punten"} open`}>
