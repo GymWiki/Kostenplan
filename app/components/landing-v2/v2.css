@@ -21,12 +21,18 @@
   -webkit-font-smoothing: antialiased;
 }
 /* Donker thema: dezelfde tokens, andere waarden. Het product (website-mockup, aanvragen, offerte) blijft licht, zoals de echte rekentool. */
+/* Zonder eigen keuze volgt de pagina het apparaat; de knop in de header zet data-v2-thema op <html> ("licht" of "donker") en wint dan. */
 @media (prefers-color-scheme: dark) {
-  .v2 {
+  html:not([data-v2-thema="licht"]) .v2 {
     --v2-bg: #0a100d; --v2-surface: #111a15; --v2-ink: #e9f2ec; --v2-ink2: #9bb0a3; --v2-line: #1f2e26; --v2-soft: #0e1912;
     --v2-green: #6fd69c; --v2-green-hover: #8fe3b4; --v2-accent: #6fd69c; --v2-on-green: #06150d; --v2-input: #6f8b7b;
     color-scheme: dark;
   }
+}
+html[data-v2-thema="donker"] .v2 {
+  --v2-bg: #0a100d; --v2-surface: #111a15; --v2-ink: #e9f2ec; --v2-ink2: #9bb0a3; --v2-line: #1f2e26; --v2-soft: #0e1912;
+  --v2-green: #6fd69c; --v2-green-hover: #8fe3b4; --v2-accent: #6fd69c; --v2-on-green: #06150d; --v2-input: #6f8b7b;
+  color-scheme: dark;
 }
 .v2 .v2-light {
   --v2-bg: #f5f7f5; --v2-surface: #ffffff; --v2-ink: #0c1a13; --v2-ink2: #4a5b51; --v2-line: #dde4de; --v2-soft: #e9f2ec;
@@ -282,8 +288,9 @@ html:has(.v2) { scroll-padding-top: 5rem; scroll-behavior: smooth; }
   min-height: 100vh;
 }
 @media (prefers-color-scheme: dark) {
-  .v2-site { --warning: #fbbf24; --destructive: #f87171; }
+  html:not([data-v2-thema="licht"]) .v2-site { --warning: #fbbf24; --destructive: #f87171; }
 }
+html[data-v2-thema="donker"] .v2-site { --warning: #fbbf24; --destructive: #f87171; }
 .v2-site :where(h1, h2, h3, h4) { font-family: var(--font-v2-sans), ui-sans-serif, system-ui, sans-serif; }
 /* Lopende tekst en bestaande komponenten nemen het lettertype van de schil over. */
 .v2-site button, .v2-site input, .v2-site select, .v2-site textarea { font-family: inherit; }
@@ -308,7 +315,8 @@ html:has(.v2) { scroll-padding-top: 5rem; scroll-behavior: smooth; }
 /* Icoon-bolletjes (h-9 w-9 / h-11 w-11 met bg-primary/10) volgen de chip van de homepage */
 .v2-site span.rounded-full.bg-primary\/10, .v2-site span.rounded-lg.bg-primary\/10 { background: var(--v2-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--v2-accent) 22%, transparent); }
 .v2-site span.rounded-full.bg-primary.text-primary-foreground { background: var(--v2-deep); color: #cdeed9; }
-@media (prefers-color-scheme: dark) { .v2-site span.rounded-full.bg-primary.text-primary-foreground { background: var(--v2-soft); color: var(--v2-accent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--v2-accent) 30%, transparent); } }
+@media (prefers-color-scheme: dark) { html:not([data-v2-thema="licht"]) .v2-site span.rounded-full.bg-primary.text-primary-foreground { background: var(--v2-soft); color: var(--v2-accent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--v2-accent) 30%, transparent); } }
+html[data-v2-thema="donker"] .v2-site span.rounded-full.bg-primary.text-primary-foreground { background: var(--v2-soft); color: var(--v2-accent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--v2-accent) 30%, transparent); }
 .v2-site .shadow-xl, .v2-site .shadow-lg { box-shadow: 0 1px 2px rgb(12 26 19 / 0.05), 0 28px 44px -28px rgb(12 26 19 / 0.4); }
 .v2-site .blur-2xl { display: none; }
 /* Antwoordblok bovenaan (GeoAnswer) */

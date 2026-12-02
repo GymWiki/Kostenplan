@@ -10,7 +10,7 @@ import { V2Footer } from "@/app/components/landing-v2/footer";
 export function MarketingShell({ children }: { children: React.ReactNode }) {
   return (
     <div data-lp className={`v2 v2-site ${v2FontClasses} flex min-h-screen flex-col`}>
-      <V2Header variant="site" />
+      <V2Header />
       {children}
       <V2Footer />
     </div>
