@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { HomepagePagina } from "@/app/components/landing-v2/pagina";
+import { Pagina } from "@/app/components/landing-v2/pagina-sjabloon";
+import { OFFERTE_CALCULATOR } from "@/app/components/landing-v2/paginas";
 
 const TITLE = "Offerte calculator: automatisch offertes voorbereiden";
 const DESCRIPTION =
@@ -26,7 +27,6 @@ export const metadata: Metadata = {
   },
 };
 
-// Toont precies de inhoud van de homepage, met een eigen kop.
 export default function OfferteCalculatorPage() {
-  return <HomepagePagina h1="Een offerte calculator: rekenen én aanvragen in één stap" />;
+  return <Pagina inhoud={OFFERTE_CALCULATOR} />;
 }

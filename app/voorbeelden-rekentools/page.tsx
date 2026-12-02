@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { HomepagePagina } from "@/app/components/landing-v2/pagina";
+import { Pagina } from "@/app/components/landing-v2/pagina-sjabloon";
+import { VOORBEELDEN_REKENTOOLS } from "@/app/components/landing-v2/paginas";
 
 const TITLE = "Voorbeelden van rekentools voor websites";
 const DESCRIPTION =
@@ -26,7 +27,6 @@ export const metadata: Metadata = {
   },
 };
 
-// Toont precies de inhoud van de homepage, met een eigen kop.
 export default function VoorbeeldenRekentoolsPage() {
-  return <HomepagePagina h1="Voorbeelden van rekentools voor websites" />;
+  return <Pagina inhoud={VOORBEELDEN_REKENTOOLS} />;
 }
