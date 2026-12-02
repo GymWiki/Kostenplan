@@ -27,7 +27,7 @@ export function V2Menu({ links, className = "" }: { links: MenuLink[]; className
         aria-controls="v2-menu-paneel"
         aria-label={open ? "Menu sluiten" : "Menu openen"}
         onClick={() => setOpen((o) => !o)}
-        className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-(--v2-soft)"
+        className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-(--v2-soft)"
       >
         {open ? <X className="h-5 w-5" aria-hidden="true" strokeWidth={1.75} /> : <Menu className="h-5 w-5" aria-hidden="true" strokeWidth={1.75} />}
       </button>

@@ -4,6 +4,7 @@ import { Logo } from "@/app/components/ui/logo";
 import { LinkButton } from "@/app/components/shadcn/link-button";
 import "@/app/components/landing-v2/v2.css";
 import { v2FontClasses } from "@/app/components/landing-v2/fonts";
+import { ThemaScript } from "@/app/components/landing-v2/thema";
 
 // Vangt elke notFound()/onbekende route af die geen eigen not-found.tsx
 // heeft — met name /portaal/[slug] met een onbekende slug, de drukste
@@ -13,6 +14,7 @@ import { v2FontClasses } from "@/app/components/landing-v2/fonts";
 export default function NotFound() {
   return (
     <div data-lp className={`v2 v2-site ${v2FontClasses} v2-hero-bg flex min-h-screen flex-col items-center justify-center gap-6 px-4 py-12 text-center`}>
+      <ThemaScript />
       <Link href="/" className="flex items-center gap-2 text-lg font-semibold text-foreground">
         <Logo />
         Kostenplan

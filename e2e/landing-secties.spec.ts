@@ -177,3 +177,57 @@ test("afsluiter: groot websiteveld, knop eronder en 'zonder website' als tekstli
   await page.waitForURL(/\/probeer\?site=/);
   expect(decodeURIComponent(new URL(page.url()).searchParams.get("site") ?? "")).toContain("jouwtuinbedrijf.nl");
 });
+
+test.describe("themaknop in de header", () => {
+  const bg = (page: import("@playwright/test").Page) => page.evaluate(() => getComputedStyle(document.querySelector(".v2")!).backgroundColor);
+
+  test("wisselt tussen licht en donker, onthoudt de keuze en geldt op andere pagina's", async ({ browser }) => {
+    const ctx = await browser.newContext({ colorScheme: "light", reducedMotion: "reduce", viewport: { width: 1280, height: 900 } });
+    const page = await ctx.newPage();
+    await page.goto("http://localhost:3200/");
+    expect(await bg(page)).toBe("rgb(245, 247, 245)");
+    const knop = page.getByRole("button", { name: "Schakel naar donkere weergave" });
+    await expect(knop).toBeVisible();
+    await knop.click();
+    expect(await bg(page)).toBe("rgb(10, 16, 13)");
+    await expect(page.getByRole("button", { name: "Schakel naar lichte weergave" })).toBeVisible();
+    // Blijft na verversen en op een andere pagina (ook zonder header, zoals inloggen).
+    await page.reload();
+    expect(await bg(page)).toBe("rgb(10, 16, 13)");
+    await page.goto("http://localhost:3200/prijzen");
+    expect(await bg(page)).toBe("rgb(10, 16, 13)");
+    await page.goto("http://localhost:3200/login");
+    expect(await bg(page)).toBe("rgb(10, 16, 13)");
+    // Terug naar licht.
+    await page.goto("http://localhost:3200/");
+    await page.getByRole("button", { name: "Schakel naar lichte weergave" }).click();
+    expect(await bg(page)).toBe("rgb(245, 247, 245)");
+    await ctx.close();
+  });
+
+  test("zonder keuze volgt de pagina het apparaat; een keuze wint van het apparaat", async ({ browser }) => {
+    const ctx = await browser.newContext({ colorScheme: "dark", reducedMotion: "reduce", viewport: { width: 1280, height: 900 } });
+    const page = await ctx.newPage();
+    await page.goto("http://localhost:3200/");
+    expect(await bg(page)).toBe("rgb(10, 16, 13)");
+    await page.getByRole("button", { name: "Schakel naar lichte weergave" }).click();
+    expect(await bg(page)).toBe("rgb(245, 247, 245)");
+    await page.reload();
+    expect(await bg(page)).toBe("rgb(245, 247, 245)");
+    await ctx.close();
+  });
+
+  test("past in de header op een smalle telefoon en is met het toetsenbord te bedienen", async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: 320, height: 700 }, reducedMotion: "reduce" });
+    const page = await ctx.newPage();
+    await page.goto("http://localhost:3200/");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    const knop = page.getByRole("button", { name: /Schakel naar/ });
+    const b = (await knop.boundingBox())!;
+    expect(b.width).toBeGreaterThanOrEqual(44);
+    await knop.focus();
+    await page.keyboard.press("Enter");
+    expect(await bg(page)).toBe("rgb(10, 16, 13)");
+    await ctx.close();
+  });
+});
