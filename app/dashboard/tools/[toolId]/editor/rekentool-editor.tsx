@@ -94,6 +94,10 @@ type Opslag = { status: AutosaveStatus; fout: string | null; ongeldig: boolean; 
 const KLAAR: Opslag = { status: "klaar", fout: null, ongeldig: false, opnieuw: () => {} };
 
 const mobielQuery = "(max-width: 767px)";
+// Onder deze breedte (in pixels) wordt de voorvertoning verkleind getoond.
+const VOORBEELD_MIN_BREEDTE = 900;
+// Kleiner dan dit wordt de tekst in de voorvertoning te klein om te lezen.
+const VOORBEELD_MIN_SCHAAL = 0.75;
 function useIsMobiel() {
   return useSyncExternalStore(
     (cb) => {
@@ -144,6 +148,18 @@ export function RekentoolEditor(props: EditorProps) {
   const setModus = setModusState;
   const repo = useEditorRepository();
   const [apparaat, setApparaat] = useState<"desktop" | "mobiel">("desktop");
+  // De voorvertoning toont de rekentool op de breedte van het vak. Is dat vak smal (tablet, kleine laptop, of een breed paneel ernaast),
+  // dan tonen we hem als op een breder scherm en verkleinen we hem, zodat je alle onderdelen in één oogopslag ziet.
+  const canvasRef = useRef<HTMLDivElement>(null);
+  const [canvasMaat, setCanvasMaat] = useState({ b: 0, h: 0 });
+  const voorbeeldSchaal = apparaat === "mobiel" || canvasMaat.b === 0 ? 1 : Math.max(VOORBEELD_MIN_SCHAAL, Math.min(1, canvasMaat.b / VOORBEELD_MIN_BREEDTE));
+  useEffect(() => {
+    const el = canvasRef.current;
+    if (!el) return;
+    const waarnemer = new ResizeObserver(([e]) => setCanvasMaat({ b: e.contentRect.width, h: e.contentRect.height }));
+    waarnemer.observe(el);
+    return () => waarnemer.disconnect();
+  }, []);
   const [opslag, setOpslag] = useState<Opslag>(KLAAR);
   const [volgordeBezig, setVolgordeBezig] = useState(false);
   // Telt hoe vaak er een opslag is afgerond, zodat het publicatielabel weet
@@ -853,7 +869,7 @@ export function RekentoolEditor(props: EditorProps) {
         <Badge variant={props.toolStatus === "GEPUBLICEERD" ? "success" : "secondary"} className={cn("hidden shrink-0", !gast && "sm:inline-flex")}>
           {props.toolStatus === "GEPUBLICEERD" ? "Live" : props.toolStatus === "GEPAUZEERD" ? "Gepauzeerd" : "Concept"}
         </Badge>
-        <div aria-live="polite" className="ml-auto min-w-0 shrink-0 text-xs sm:ml-0 sm:flex-1 sm:text-sm">
+        <div aria-live="polite" className="ml-auto min-w-0 shrink-0 text-xs sm:ml-0 sm:shrink sm:flex-1 sm:overflow-hidden sm:whitespace-nowrap sm:text-sm">
           <OpslaanStatus
             status={volgordeBezig && opslag.status === "klaar" ? "opslaan" : opslag.status}
             ongeldig={opslag.ongeldig}
@@ -900,7 +916,7 @@ export function RekentoolEditor(props: EditorProps) {
           <Globe className="h-4 w-4" aria-hidden="true" /> Zet op mijn website
         </Button>
         {gast && (
-          <Link href="/login" className="hidden h-11 shrink-0 items-center rounded-md px-3 text-sm font-semibold text-foreground hover:bg-secondary md:inline-flex">
+          <Link href="/login" className="hidden h-11 shrink-0 items-center rounded-md px-3 text-sm font-semibold text-foreground hover:bg-secondary xl:inline-flex">
             Inloggen
           </Link>
         )}
@@ -918,27 +934,34 @@ export function RekentoolEditor(props: EditorProps) {
       <div className="flex min-h-0 flex-1">
         {/* Canvas */}
         <div
-          className={cn("relative min-w-0 flex-1 bg-muted", apparaat === "mobiel" && "flex justify-center p-4")}
+          ref={canvasRef}
+          className={cn("relative min-w-0 flex-1 overflow-hidden bg-muted", apparaat === "mobiel" && "flex justify-center p-4")}
         >
           <iframe
             ref={iframeRef}
             title={`Voorbeeld van ${naam}`}
             src={props.voorbeeldUrl ?? `/voorbeeld/${toolId}`}
+            style={
+              voorbeeldSchaal < 1
+                ? { width: canvasMaat.b / voorbeeldSchaal, height: canvasMaat.h / voorbeeldSchaal, transform: `scale(${voorbeeldSchaal})`, transformOrigin: "top left" }
+                : undefined
+            }
             className={cn(
-              "h-full border-0 bg-white",
-              apparaat === "mobiel" ? "w-[390px] max-w-full rounded-2xl border border-border shadow-lg" : "w-full"
+              "border-0 bg-white",
+              voorbeeldSchaal < 1 ? "max-w-none" : "h-full",
+              apparaat === "mobiel" ? "w-[390px] max-w-full rounded-2xl border border-border shadow-lg" : voorbeeldSchaal < 1 ? "" : "w-full"
             )}
           />
         </div>
 
         {/* Paneel (desktop) */}
         {modus === "bewerken" && (
-          <aside aria-label="Aanpassen" className="relative w-[400px] shrink-0 overflow-y-auto overscroll-contain border-l border-border bg-background p-4">
+          <aside aria-label="Aanpassen" className="relative w-[340px] shrink-0 overflow-y-auto overscroll-contain border-l border-border bg-background p-3 xl:w-[400px] xl:p-4">
             {paneelInhoud}
           </aside>
         )}
         {modus === "uitproberen" && (
-          <aside aria-label="Testmodus" className="w-[280px] shrink-0 border-l border-border bg-background p-4">
+          <aside aria-label="Testmodus" className="w-[240px] shrink-0 border-l border-border bg-background p-4 xl:w-[280px]">
             <h2 className="font-bold text-foreground">Je probeert je rekentool uit</h2>
             <p className="mt-1 text-sm text-muted-foreground">Zo ziet je klant het. Testmodus: er wordt geen aanvraag verstuurd.</p>
             <Button type="button" variant="outline" className="mt-3 h-11" onClick={() => setModus("bewerken")}>

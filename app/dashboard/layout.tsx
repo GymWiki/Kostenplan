@@ -31,7 +31,7 @@ export default async function DashboardLayout({
   return (
     <KopProvider>
     <div data-admin-theme className={`flex min-h-screen bg-background text-foreground md:has-[[data-editor-root]]:h-dvh md:has-[[data-editor-root]]:overflow-hidden ${adminFontClasses}`}>
-      <aside className="hidden w-64 shrink-0 overflow-y-auto border-r border-border md:flex">
+      <aside className="hidden w-52 shrink-0 overflow-y-auto border-r border-border md:flex xl:w-64">
         <Sidebar />
       </aside>
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
