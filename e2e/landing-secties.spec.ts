@@ -231,3 +231,99 @@ test.describe("themaknop in de header", () => {
     await ctx.close();
   });
 });
+
+test.describe("één menubalk op alle publieke pagina's", () => {
+  const PAGINAS = ["/", "/voor/hoveniers", "/rekentool", "/prijzen", "/features", "/kennisbank", "/blog", "/probeer", "/privacybeleid", "/algemene-voorwaarden", "/login"];
+
+  test("elke pagina heeft dezelfde balk: drie hoofdlinks, Meer, themaknop en hoofdknop", async ({ page }, info) => {
+    test.skip(info.project.name === "mobiel", "desktop-balk");
+    for (const pad of PAGINAS.filter((p) => p !== "/login")) {
+      await page.goto(pad);
+      const nav = page.locator("header").first().getByRole("navigation", { name: "Hoofdnavigatie" });
+      await expect(nav.getByRole("link"), pad).toHaveText(["Zo werkt het", "Prijzen", "Vragen"]);
+      await expect(nav.getByRole("button", { name: "Meer" }), pad).toBeVisible();
+      await expect(page.locator("header").first().getByRole("button", { name: /Schakel naar/ }), pad).toBeVisible();
+      await expect(page.locator("header").first().getByRole("link", { name: "Maak rekentool" }), pad).toBeVisible();
+    }
+  });
+
+  test("Meer klapt open met alle overige pagina's, sluit met Escape en een klik buiten, en is met het toetsenbord te bedienen", async ({ page }, info) => {
+    test.skip(info.project.name === "mobiel", "desktop-balk");
+    await page.goto("/blog");
+    const meer = page.getByRole("button", { name: "Meer" });
+    await expect(meer).toHaveAttribute("aria-expanded", "false");
+    await meer.click();
+    await expect(meer).toHaveAttribute("aria-expanded", "true");
+    const paneel = page.locator("#" + (await meer.getAttribute("aria-controls")));
+    for (const naam of ["Functionaliteiten", "Voor hoveniers", "Voorbeelden van rekentools", "Rekentool templates", "Op je eigen website", "Kennisbank", "Blog", "Wat is een rekentool?", "Online offerte maken", "Offerte calculator", "Prijs calculator"]) {
+      await expect(paneel.getByRole("link", { name: naam, exact: true }), naam).toBeVisible();
+    }
+    await page.keyboard.press("Escape");
+    await expect(meer).toHaveAttribute("aria-expanded", "false");
+    await expect(meer).toBeFocused();
+    await meer.click();
+    await page.mouse.click(5, 400);
+    await expect(meer).toHaveAttribute("aria-expanded", "false");
+    // Toetsenbord: Enter opent, Tab gaat het paneel in, een link kiezen navigeert en sluit.
+    await meer.focus();
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Tab");
+    await expect(paneel.getByRole("link").first()).toBeFocused();
+    await page.keyboard.press("Enter");
+    await page.waitForURL("**/features");
+    await expect(page.getByRole("button", { name: "Meer" })).toHaveAttribute("aria-expanded", "false");
+  });
+
+  test("het paneel valt binnen het scherm (ook op 768 px) en de balk loopt nergens over", async ({ browser }) => {
+    for (const w of [768, 820, 1024, 1280, 1440]) {
+      const ctx = await browser.newContext({ viewport: { width: w, height: 800 }, reducedMotion: "reduce" });
+      const page = await ctx.newPage();
+      await page.goto("http://localhost:3200/voor/hoveniers");
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${w}: geen overflow`).toBe(true);
+      await page.getByRole("button", { name: "Meer" }).click();
+      const b = (await page.locator(".v2-meer").boundingBox())!;
+      expect(b.x, `${w}: paneel links in beeld`).toBeGreaterThanOrEqual(0);
+      expect(b.x + b.width, `${w}: paneel rechts in beeld`).toBeLessThanOrEqual(w);
+      await page.keyboard.press("Escape");
+      const balk = await page.evaluate(() => {
+        const W = window.innerWidth;
+        const zichtbaar = [...document.querySelectorAll("header a, header button")].filter((e) => {
+          const r = e.getBoundingClientRect();
+          return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== "hidden";
+        });
+        return {
+          buiten: zichtbaar.filter((e) => e.getBoundingClientRect().right > W + 0.5 || e.getBoundingClientRect().left < -0.5).map((e) => (e.textContent || e.getAttribute("aria-label") || "").trim()),
+          meerRegels: [...document.querySelectorAll("header nav a, header nav button")].filter((e) => e.getBoundingClientRect().height > 50).length,
+        };
+      });
+      expect(balk.buiten, `${w}: niets van de balk valt buiten het scherm`).toEqual([]);
+      expect(balk.meerRegels, `${w}: links op één regel`).toBe(0);
+      await ctx.close();
+    }
+  });
+
+  test("telefoon: dezelfde pagina's staan in het menu", async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: 360, height: 700 }, reducedMotion: "reduce" });
+    const page = await ctx.newPage();
+    await page.goto("http://localhost:3200/kennisbank");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await page.getByRole("button", { name: "Menu openen" }).click();
+    const menu = page.locator("#v2-menu-paneel");
+    for (const naam of ["Zo werkt het", "Prijzen", "Vragen", "Functionaliteiten", "Kennisbank", "Blog", "Prijs calculator", "Inloggen"]) {
+      await expect(menu.getByRole("link", { name: naam, exact: true }), naam).toBeVisible();
+    }
+    const m = (await menu.boundingBox())!;
+    expect(m.y + m.height, "menu past in het scherm of scrolt zelf").toBeLessThanOrEqual(700);
+    await page.keyboard.press("Escape");
+    await expect(menu).toHaveCount(0);
+    await ctx.close();
+  });
+
+  test("een hoofdlink vanaf een andere pagina brengt je naar het onderdeel op de homepage", async ({ page }, info) => {
+    test.skip(info.project.name === "mobiel", "desktop-balk");
+    await page.goto("/blog");
+    await page.getByRole("navigation", { name: "Hoofdnavigatie" }).getByRole("link", { name: "Prijzen" }).click();
+    await page.waitForURL("**/#prijzen");
+    await expect(page.locator("#h-prijzen")).toBeInViewport();
+  });
+});
