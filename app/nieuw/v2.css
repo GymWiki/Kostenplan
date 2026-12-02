@@ -259,3 +259,7 @@ html:has(.v2) { scroll-padding-top: 5rem; scroll-behavior: smooth; }
     .v2 details[open]::details-content { block-size: auto; }
   }
 }
+
+/* "Nee" in de prijsvergelijking: gedempt, maar nog steeds met genoeg contrast (geen opacity). */
+.v2 .v2-nee { color: var(--v2-ink2); }
+.v2 .v2-lit .v2-nee { color: #b9d2c3; }

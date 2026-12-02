@@ -58,10 +58,10 @@ export function V2Prijzen() {
                   const w = r.waarden[k];
                   const nee = w === "Nee";
                   return (
-                    <li key={r.label} className={`flex items-start gap-2.5 ${nee ? "opacity-55" : ""}`}>
+                    <li key={r.label} className="flex items-start gap-2.5">
                       <Check aria-hidden="true" className={`mt-0.5 h-4 w-4 shrink-0 ${nee ? "invisible" : ""}`} />
-                      <span>
-                        {r.label}: <span className="font-semibold">{nee ? "Nee" : w}</span>
+                      <span className={nee ? "v2-nee" : ""}>
+                        {r.label}: <span className={nee ? "" : "font-semibold"}>{nee ? "Nee" : w}</span>
                       </span>
                     </li>
                   );
