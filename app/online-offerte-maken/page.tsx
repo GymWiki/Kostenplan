@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { HomepagePagina } from "@/app/components/landing-v2/pagina";
+import { Pagina } from "@/app/components/landing-v2/pagina-sjabloon";
+import { ONLINE_OFFERTE_MAKEN } from "@/app/components/landing-v2/paginas";
 
 const TITLE = "Online een offerte maken, zonder losse PDF's";
 const DESCRIPTION =
@@ -26,7 +27,6 @@ export const metadata: Metadata = {
   },
 };
 
-// Toont precies de inhoud van de homepage, met een eigen kop.
 export default function OnlineOfferteMakenPage() {
-  return <HomepagePagina h1="Van prijsberekening naar geaccepteerde offerte, zonder losse PDF’s" />;
+  return <Pagina inhoud={ONLINE_OFFERTE_MAKEN} />;
 }

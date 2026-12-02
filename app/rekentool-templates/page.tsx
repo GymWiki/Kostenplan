@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { HomepagePagina } from "@/app/components/landing-v2/pagina";
+import { Pagina } from "@/app/components/landing-v2/pagina-sjabloon";
+import { REKENTOOL_TEMPLATES } from "@/app/components/landing-v2/paginas";
 
 const TITLE = "Rekentool templates voor vakbedrijven";
 const DESCRIPTION =
@@ -26,7 +27,6 @@ export const metadata: Metadata = {
   },
 };
 
-// Toont precies de inhoud van de homepage, met een eigen kop.
 export default function RekentoolTemplatesPage() {
-  return <HomepagePagina h1="Rekentool templates voor vakbedrijven" />;
+  return <Pagina inhoud={REKENTOOL_TEMPLATES} />;
 }
