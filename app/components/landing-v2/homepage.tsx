@@ -175,21 +175,23 @@ export function HomepageInhoud({ h1 = HOME_H1 }: { h1?: string }) {
 
         {/* EDITOR: hoe makkelijk het is, en hoeveel vrijheid de hovenier heeft */}
         <section id="editor" aria-labelledby="h-editor" className="border-t v2-bd">
-          <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
-            <h2 id="h-editor" className="max-w-2xl text-4xl leading-[1.05] sm:text-5xl">
-              Zo gemaakt, helemaal van jou
-            </h2>
-            <p className="mt-6 max-w-2xl text-lg v2-ink2">Kies je onderdelen en je ziet meteen je rekentool, zoals je klant hem ziet. Daarna stel je alles zelf in.</p>
+          <div className="mx-auto grid max-w-6xl gap-x-14 px-4 py-20 sm:px-6 sm:py-28 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-rows-[auto_auto] lg:content-center lg:py-16">
+            <div className="lg:self-end">
+              <h2 id="h-editor" className="max-w-2xl text-4xl leading-[1.05] sm:text-5xl">
+                Zo gemaakt, helemaal van jou
+              </h2>
+              <p className="mt-6 max-w-2xl text-lg v2-ink2">Kies je onderdelen en je ziet meteen je rekentool, zoals je klant hem ziet. Daarna stel je alles zelf in.</p>
+            </div>
 
             <div
-              className="v2-ed v2-onthul mt-14"
+              className="v2-ed v2-onthul mt-14 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:self-center"
               role="img"
               aria-label="De editor van Kostenplan op een computerscherm en op een telefoon. Je ziet de instellingen van het onderdeel Bestrating en terras: zichtbaarheid, rekenmethode, materialen en prijzen, werktempo en vaste kosten."
             >
               <div aria-hidden="true">
                 <div className="ed-mon">
                   <div className="ed-mon-body">
-                    <Image src="/landing/editor-desktop.webp" alt="" width={1920} height={1120} unoptimized sizes="(min-width: 1024px) 900px, 100vw" />
+                    <Image src="/landing/editor-desktop.webp" alt="" width={1920} height={1120} unoptimized sizes="(min-width: 1024px) 700px, 100vw" />
                   </div>
                   <div className="ed-neck" />
                   <div className="ed-base" />
@@ -197,20 +199,20 @@ export function HomepageInhoud({ h1 = HOME_H1 }: { h1?: string }) {
                 <div className="ed-phone">
                   <span className="ed-notch" />
                   <div className="ed-screen">
-                    <Image src="/landing/editor-mobiel.webp" alt="" width={780} height={1688} unoptimized sizes="(min-width: 1024px) 260px, 36vw" />
+                    <Image src="/landing/editor-mobiel.webp" alt="" width={780} height={1688} unoptimized sizes="(min-width: 1024px) 200px, 36vw" />
                   </div>
                 </div>
               </div>
             </div>
 
-            <ul className="mt-16 grid gap-10 md:grid-cols-3 md:gap-8">
+            <ul className="mt-16 grid gap-10 md:grid-cols-3 md:gap-8 lg:col-start-1 lg:row-start-2 lg:mt-8 lg:grid-cols-1 lg:gap-5 lg:self-start">
               {VRIJHEID.map((v, i) => (
-                <li key={v.titel} style={{ ["--i" as string]: i }} className="v2-onthul border-t v2-bd pt-6">
-                  <span className="flex items-center gap-3 text-(--v2-accent)">
+                <li key={v.titel} style={{ ["--i" as string]: i }} className="v2-onthul border-t v2-bd pt-5 lg:grid lg:grid-cols-[1.5rem_1fr] lg:gap-x-4 lg:pt-4">
+                  <span className="flex items-center gap-3 text-(--v2-accent) lg:row-span-2 lg:items-start lg:pt-0.5">
                     <v.icoon aria-hidden="true" className="h-6 w-6" strokeWidth={1.75} />
                   </span>
-                  <h3 className="mt-4 text-xl">{v.titel}</h3>
-                  <p className="mt-2 text-base leading-relaxed v2-ink2">{v.tekst}</p>
+                  <h3 className="mt-4 text-xl lg:mt-0">{v.titel}</h3>
+                  <p className="mt-2 text-base leading-relaxed v2-ink2 lg:mt-1">{v.tekst}</p>
                 </li>
               ))}
             </ul>
