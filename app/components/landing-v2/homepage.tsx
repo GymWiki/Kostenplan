@@ -159,7 +159,7 @@ export function HomepageInhoud({ h1 = HOME_H1 }: { h1?: string }) {
             </h2>
             <ol className="v2-lijn-v flex flex-col gap-10">
               {STAPPEN.map((s, i) => (
-                <li key={s.titel} id={s.anker} style={{ ["--i" as string]: i }} className="v2-onthul relative flex gap-6">
+                <li key={s.titel} id={s.anker} style={{ ["--i" as string]: i }} className="v2-onthul relative z-10 flex gap-6">
                   <span className="v2-chip v2-chip-solid relative">
                     <s.icoon aria-hidden="true" className="h-5 w-5" />
                   </span>
@@ -236,7 +236,7 @@ export function HomepageInhoud({ h1 = HOME_H1 }: { h1?: string }) {
 
           <ol className="v2-lijn-h mt-14 grid gap-8 md:grid-cols-3 md:gap-8" aria-label="Van prijs naar offerte">
             {FLOW.map((f, i) => (
-              <li key={f.titel} style={{ ["--i" as string]: i }} className="v2-onthul relative flex items-start gap-4 md:flex-col md:gap-0">
+              <li key={f.titel} style={{ ["--i" as string]: i }} className="v2-onthul relative z-10 flex items-start gap-4 md:flex-col md:gap-0">
                 <span className="v2-chip v2-chip-solid relative !h-14 !w-14 md:!h-20 md:!w-20 md:!rounded-3xl">
                   <f.icoon aria-hidden="true" className="h-7 w-7 md:h-9 md:w-9" strokeWidth={1.75} />
                 </span>
