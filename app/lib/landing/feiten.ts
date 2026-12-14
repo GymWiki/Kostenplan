@@ -7,7 +7,7 @@ import { PLAN_LIMITS, PRIJZEN } from "@/app/lib/subscription";
 export const SITE_URL = "https://www.kostenplan.nl";
 
 export const DEFINITIE =
-  "Kostenplan is een online rekentool voor hoveniers in Nederland waarmee klanten op de website van de hovenier zelf de prijs van bijvoorbeeld een schutting, terras of gazon berekenen en een aanvraag versturen.";
+  "Kostenplan is een online rekentool voor vakspecialisten in Nederland waarmee klanten op de website van het bedrijf zelf de prijs van bijvoorbeeld een schutting, terras of gazon berekenen en een aanvraag versturen.";
 
 export const KOPREGEL = "Je klant weet de prijs al voordat hij belt.";
 

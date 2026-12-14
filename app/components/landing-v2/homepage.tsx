@@ -99,12 +99,12 @@ export function HomepageInhoud({ h1 = HOME_H1 }: { h1?: string }) {
           <section aria-labelledby="h-hero" className="mx-auto max-w-6xl px-4 pb-20 pt-10 sm:px-6 sm:pb-28 sm:pt-14">
             <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-14">
               <div className="flex flex-col items-start">
-                <p className="v2-eyebrow v2-in" style={{ ["--d" as string]: 0 }}>Rekentool voor hoveniers</p>
+                <p className="v2-eyebrow v2-in" style={{ ["--d" as string]: 0 }}>Rekentool voor vakspecialisten</p>
                 <h1 id="h-hero" className="mt-3 text-[2.5rem] leading-[1.06] sm:text-6xl lg:text-5xl">
                   {h1}
                 </h1>
                 <div className="v2-in mt-6 flex max-w-xl flex-col gap-3 text-[15px] leading-relaxed v2-ink2 sm:text-base" style={{ ["--d" as string]: 140 }}>
-                  <p>Kostenplan is een online rekentool voor hoveniers. Klanten berekenen op jouw website zelf de kosten van bijvoorbeeld een schutting, terras of gazon.</p>
+                  <p>Kostenplan is een online rekentool voor vakspecialisten. Klanten berekenen op jouw website zelf de kosten van bijvoorbeeld een schutting, terras of gazon.</p>
                   <p>De klant vult zijn wensen en maten in en ziet direct een prijsindicatie en kan vervolgens eenvoudig een aanvraag versturen.</p>
                   <p className="font-bold text-(--v2-ink)">Minder rekenwerk, meer concrete aanvragen</p>
                 </div>
@@ -263,7 +263,7 @@ export function HomepageInhoud({ h1 = HOME_H1 }: { h1?: string }) {
         <section id="vragen" aria-labelledby="h-vragen" className="v2-soft">
           <div className="mx-auto max-w-3xl px-4 py-20 sm:px-6 sm:py-28">
             <h2 id="h-vragen" className="mb-10 text-4xl leading-[1.05] sm:text-5xl">
-              Vragen van hoveniers
+              Vragen van vakspecialisten
             </h2>
             <V2Vragen />
           </div>

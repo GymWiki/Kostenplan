@@ -12,7 +12,7 @@ describe("landing-feiten", () => {
   it("de vergelijking heeft drie waarden per rij", () => {
     for (const r of VERGELIJKING) expect(r.waarden).toHaveLength(3);
   });
-  it("de definitiezin noemt hoveniers", () => {
-    expect(DEFINITIE).toMatch(/hoveniers in Nederland/);
+  it("de definitiezin noemt vakspecialisten", () => {
+    expect(DEFINITIE).toMatch(/vakspecialisten in Nederland/);
   });
 });
