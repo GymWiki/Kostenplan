@@ -14,7 +14,7 @@ test("volgorde van de secties; ankers uit de navigatie en oude ankerlinks bestaa
     "Zo gemaakt, helemaal van jou",
     "Hij rekent op jouw site. Ook als jij niet werkt.",
     "Wat Kostenplan kost",
-    "Vragen van hoveniers",
+    "Vragen van vakspecialisten",
     "Bouw je rekentool vanavond nog.",
     "Hoe gebruiken we jouw Google-gegevens?",
   ]);
