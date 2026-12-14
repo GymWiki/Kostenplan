@@ -220,11 +220,11 @@ html:has(.v2) { scroll-padding-top: 5rem; scroll-behavior: smooth; }
 
 /* Lijnen: de basislijn staat er altijd, de accentlijn trekt zich mee met het scrollen (zonder ondersteuning blijft alleen de basislijn). */
 .v2-lijn-v { position: relative; }
-.v2-lijn-v::before, .v2-lijn-v::after { content: ""; position: absolute; left: 1.5rem; top: 1.5rem; bottom: 1.5rem; width: 1px; }
+.v2-lijn-v::before, .v2-lijn-v::after { content: ""; position: absolute; z-index: 0; left: 1.5rem; top: 1.5rem; bottom: 1.5rem; width: 1px; }
 .v2-lijn-v::before { background: var(--v2-line); }
 .v2-lijn-h { position: relative; }
 @media (min-width: 768px) {
-  .v2-lijn-h::before, .v2-lijn-h::after { content: ""; position: absolute; left: 2.5rem; right: 2.5rem; top: 2.5rem; height: 1px; }
+  .v2-lijn-h::before, .v2-lijn-h::after { content: ""; position: absolute; z-index: 0; left: 2.5rem; right: 2.5rem; top: 2.5rem; height: 1px; }
   .v2-lijn-h::before { background: var(--v2-line); }
 }
 
