@@ -88,7 +88,7 @@ export async function rustig(page: Page) {
 }
 
 // Maskeert wat per dag verandert (datums, "x dagen geleden") bij visuele regressie.
-export const dynamisch = (page: Page) => [page.locator("time"), page.getByText(/\d+ (dagen?|uur|minuten) (geleden|te laat)|oktober|november|september|\d{1,2}-\d{1,2}-\d{4}/)];
+export const dynamisch = (page: Page) => [page.locator("time"), page.getByText(/\d+ (dagen?|uur|minuten) (geleden|te laat)|januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december|\d{1,2}-\d{1,2}-\d{4}/)];
 
 // Mobiel en desktop draaien parallel: wie data wijzigt, gebruikt een eigen kopie van hovenier A (mobiel = a1, desktop = a2).
 export const eigenA = (projectNaam: string): "a1" | "a2" => (projectNaam === "mobiel" ? "a1" : "a2");
