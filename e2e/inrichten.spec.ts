@@ -1,0 +1,168 @@
+import { execFileSync } from "node:child_process";
+import { test, expect, seed } from "./fixtures";
+
+// "Wij richten je rekentool in": de hovenier stuurt een prijslijst in, ziet alleen Ontvangen / In behandeling / Klaar, en kan niets
+// van de interne verwerking lezen. De verwerking zelf draait in de testomgeving met een vaste vervanger voor het taalmodel.
+const sql = (q: string) => execFileSync("psql", [process.env.DATABASE_URL ?? "postgresql://postgres@127.0.0.1:5433/kp", "-t", "-A", "-c", q]).toString().trim();
+const q = (s: string) => s.replace(/'/g, "''");
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const { cookie, GEBRUIKERS } = require("../scripts/test/ids.js");
+
+test.describe.configure({ mode: "serial" });
+test.beforeEach(({}, info) => test.skip(info.project.name === "mobiel", "desktop"));
+
+const NETTE_CSV = "Onderdeel;Eenheid;Prijs\nSchutting douglas;m2;85,50\nSchutting beton;m2;110\n";
+const csv = (tekst: string, naam = "prijslijst.csv") => ({ name: naam, mimeType: "text/csv", buffer: Buffer.from(tekst) });
+
+test.describe("gratis account (hovenier B)", () => {
+  test.beforeEach(async ({ context }) => {
+    await context.addCookies([cookie(GEBRUIKERS.b, "http://localhost:3200")]);
+  });
+  const bedrijf = () => seed().b.company1;
+  async function leegMaken() {
+    sql(`DELETE FROM "ImportJob" WHERE "companyId"='${bedrijf()}'`);
+    sql(`DELETE FROM "AdminInstelling"`);
+  }
+  async function herstel() {
+    sql(`DELETE FROM "ImportJob" WHERE "companyId"='${bedrijf()}'`);
+    sql(`DELETE FROM "AdminInstelling"`);
+    sql(`INSERT INTO "ImportJob" (id, "companyId", "toolId", status, "updatedAt") VALUES ('seedjobb1', '${bedrijf()}', '${seed().b.tools.rekentool}', 'CONCEPT', now())`);
+  }
+
+  test("filter, bestandscontrole en een gewone aanvraag: Ontvangen en daarna een concept voor beheer", async ({ page }) => {
+    await leegMaken();
+    try {
+      await page.goto("/dashboard/inrichten");
+      await expect(page.getByRole("heading", { name: "Wij richten je rekentool in" })).toBeVisible();
+      const verstuur = page.getByRole("button", { name: "Prijslijst versturen" });
+
+      // Zonder KvK of website: een melding bij het veld, niets bewaard.
+      await page.locator("#inr-bestand").setInputFiles(csv(NETTE_CSV));
+      await verstuur.click();
+      await expect(page.getByText("Vul je KvK-nummer of de website van je bedrijf in.")).toBeVisible();
+      expect(sql(`SELECT count(*) FROM "ImportJob" WHERE "companyId"='${bedrijf()}'`)).toBe("0");
+      // Een ongeldig KvK-nummer en webadres.
+      await page.locator("#inr-kvk").fill("123");
+      await verstuur.click();
+      await expect(page.getByText("Een KvK-nummer heeft 8 cijfers.")).toBeVisible();
+      await page.locator("#inr-kvk").fill("");
+      await page.locator("#inr-website").fill("geen website!");
+      await verstuur.click();
+      await expect(page.getByText("Vul een geldig webadres in")).toBeVisible();
+      await page.locator("#inr-website").fill("");
+      await page.locator("#inr-kvk").fill("12345678");
+
+      // Onbruikbare bestanden: leeg, geen prijslijst, binair, te groot.
+      for (const [bestand, melding] of [
+        [csv(""), /Kies een bestand/],
+        [csv("Product;Prijs\n"), /geen onderdelen of prijzen/],
+        [{ name: "plaatje.csv", mimeType: "text/csv", buffer: Buffer.from([0x89, 0x50, 0x4e, 0x47, 0, 0, 0, 1]) }, /Excel-bestand \(\.xlsx\) of een CSV/],
+        [{ name: "groot.csv", mimeType: "text/csv", buffer: Buffer.alloc(5 * 1024 * 1024 + 10, "a") }, /groter dan 5 MB/],
+      ] as const) {
+        await page.locator("#inr-bestand").setInputFiles(bestand);
+        await verstuur.click();
+        await expect(page.getByText(melding).first()).toBeVisible({ timeout: 15000 });
+      }
+      // Een negatief uurtarief.
+      await page.locator("#inr-bestand").setInputFiles(csv(NETTE_CSV));
+      await page.locator("#inr-uurtarief").fill("-5");
+      await verstuur.click();
+      await expect(page.getByText(/moet een bedrag van 0 of meer zijn/)).toBeVisible();
+      await page.locator("#inr-uurtarief").fill("52,50");
+      expect(sql(`SELECT count(*) FROM "ImportJob" WHERE "companyId"='${bedrijf()}'`)).toBe("0");
+
+      // Goede aanvraag.
+      await page.locator("#inr-bestand").setInputFiles(csv(NETTE_CSV, "mijn prijslijst.csv"));
+      await verstuur.click();
+      await expect(page).toHaveURL(/\/dashboard\/inrichten$/);
+      await expect(page.getByRole("status")).toContainText("Ons team");
+      await expect(page.getByRole("listitem").filter({ hasText: "Ontvangen" })).toHaveAttribute("aria-current", "step");
+      // In de database: bestand in de opslag, vragenlijst en filter; een willekeurig pad zonder de bestandsnaam.
+      const rij = sql(`SELECT "bestandPad", "kvkNummer", vragenlijst->>'uurtarief', "bestandType" FROM "ImportJob" WHERE "companyId"='${bedrijf()}'`).split("|");
+      expect(rij[0]).toMatch(new RegExp(`^${bedrijf()}/[0-9a-f-]{36}\\.csv$`));
+      expect(rij.slice(1)).toEqual(["12345678", "52.5", "csv"]);
+      // Op de achtergrond wordt het concept gemaakt; de hovenier blijft "In behandeling" zien.
+      await expect.poll(() => sql(`SELECT status FROM "ImportJob" WHERE "companyId"='${bedrijf()}'`), { timeout: 30000 }).toBe("CONCEPT");
+      expect(sql(`SELECT jsonb_array_length("conceptDraft"->'calculator'->'werkzaamheden') FROM "ImportJob" WHERE "companyId"='${bedrijf()}'`)).toBe("1");
+      expect(sql(`SELECT "aiMetadata"->>'model' FROM "ImportJob" WHERE "companyId"='${bedrijf()}'`)).toBe("test");
+      await page.reload();
+      await expect(page.getByRole("listitem").filter({ hasText: "In behandeling" })).toHaveAttribute("aria-current", "step");
+
+      // De hovenier ziet niets van de interne verwerking, ook niet in de HTML en de data die de pagina meestuurt.
+      const html = await page.content();
+      for (const verboden of ["CONCEPT", "IN_REVIEW", "aiMetadata", "conceptDraft", "vragenlijst", "parseSamenvatting", "mijn prijslijst", "bestandPad", "ImportJob", "stub", "Sonnet", "Claude"]) {
+        expect(html, `bevat "${verboden}"`).not.toContain(verboden);
+      }
+      const r = await page.request.get("/dashboard/inrichten", { headers: { rsc: "1" } });
+      const rsc = await r.text();
+      for (const verboden of ["aiMetadata", "conceptDraft", "bestandPad", "parseSamenvatting"]) expect(rsc, `RSC bevat "${verboden}"`).not.toContain(verboden);
+      // De rekentools-pagina noemt alleen de neutrale status.
+      await page.goto("/dashboard/tools");
+      await expect(page.getByText("Je aanvraag: In behandeling.")).toBeVisible();
+
+      // Een tweede aanvraag van een gratis account kan niet.
+      await page.goto("/dashboard/inrichten");
+      await expect(page.getByRole("button", { name: "Prijslijst versturen" })).toHaveCount(0);
+      await expect(page.getByRole("status")).toBeVisible();
+      sql(`DELETE FROM "ImportJob" WHERE "companyId"='${bedrijf()}' AND "bestandPad" IS NOT NULL AND id <> 'seedjobb1'`);
+      sql(`INSERT INTO "ImportJob" (id, "companyId", status, "updatedAt") VALUES ('tweedejob', '${bedrijf()}', 'ONTVANGEN', now()) ON CONFLICT DO NOTHING`);
+      await page.goto("/dashboard/inrichten");
+      await expect(page.getByRole("button", { name: "Prijslijst versturen" })).toHaveCount(0);
+    } finally {
+      await herstel();
+    }
+  });
+
+  test("weekmaximum: daarboven komt de aanvraag op de wachtlijst; de hovenier ziet Ontvangen", async ({ page }) => {
+    await leegMaken();
+    try {
+      sql(`INSERT INTO "AdminInstelling" (id, "maxGratisConceptenPerWeek", "updatedAt") VALUES ('global', 0, now())`);
+      await page.goto("/dashboard/inrichten");
+      await page.locator("#inr-bestand").setInputFiles(csv(NETTE_CSV));
+      await page.locator("#inr-website").fill("www.tuinmanbakker.nl");
+      await page.getByRole("button", { name: "Prijslijst versturen" }).click();
+      await expect(page).toHaveURL(/\/dashboard\/inrichten$/);
+      await expect(page.getByRole("listitem").filter({ hasText: "Ontvangen" })).toHaveAttribute("aria-current", "step");
+      expect(sql(`SELECT status FROM "ImportJob" WHERE "companyId"='${bedrijf()}'`)).toBe("WACHTLIJST");
+      expect(sql(`SELECT "websiteUrl" FROM "ImportJob" WHERE "companyId"='${bedrijf()}'`)).toBe("https://www.tuinmanbakker.nl/");
+      // Een wachtlijst-aanvraag wordt niet verwerkt.
+      await page.waitForTimeout(2000);
+      expect(sql(`SELECT status || ':' || coalesce("conceptDraft"::text, '-') FROM "ImportJob" WHERE "companyId"='${bedrijf()}'`)).toBe("WACHTLIJST:-");
+    } finally {
+      await herstel();
+    }
+  });
+});
+
+test.describe("Pro-account (hovenier A)", () => {
+  test.use({ gebruiker: "a2" });
+  test("geen KvK of website nodig; een Excel-bestand wordt ook verwerkt", async ({ page }) => {
+    const bedrijf = seed().a2.company1;
+    sql(`DELETE FROM "ImportJob" WHERE "companyId"='${bedrijf}'`);
+    try {
+      await page.goto("/dashboard/inrichten");
+      await expect(page.locator("#inr-kvk")).toHaveCount(0);
+      await expect(page.locator("#inr-website")).toHaveCount(0);
+      await page.locator("#inr-bestand").setInputFiles(csv("Product;Eenheid;Prijs\nHaag beuk;m1;12,50\n"));
+      await page.locator("#inr-basis").selectOption("INKOOP");
+      await page.locator("#inr-marge").fill("20");
+      await page.getByRole("button", { name: "Prijslijst versturen" }).click();
+      await expect(page).toHaveURL(/\/dashboard\/inrichten$/);
+      await expect.poll(() => sql(`SELECT status FROM "ImportJob" WHERE "companyId"='${bedrijf}'`), { timeout: 30000 }).toBe("CONCEPT");
+      expect(sql(`SELECT vragenlijst->>'prijsBasis' || ':' || (vragenlijst->>'marge') FROM "ImportJob" WHERE "companyId"='${bedrijf}'`)).toBe("INKOOP:20");
+      // Marge in code: 12,50 × 1,20 = 15.
+      expect(sql(`SELECT "conceptDraft"->'calculator'->'werkzaamheden'->0->'draft'->'materialen'->0->>'prijs' FROM "ImportJob" WHERE "companyId"='${bedrijf}'`)).toBe("15");
+    } finally {
+      sql(`DELETE FROM "ImportJob" WHERE "companyId"='${bedrijf}'`);
+    }
+  });
+});
+
+test.describe("beheer ziet de verwerking", () => {
+  test.use({ gebruiker: "admin" });
+  test("details van de aanvraag staan alleen in het beheer", async ({ page }) => {
+    const bedrijf = seed().b.company1;
+    await page.goto(`/admin/klanten/${bedrijf}`);
+    await expect(page.locator("[data-import-job]").first()).toContainText("Concept");
+  });
+});

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/app/lib/prisma";
 import { effectiveTier, PLAN_LABELS } from "@/app/lib/subscription";
 import { INTERNE_STATUS_LABEL } from "@/app/lib/admin-status";
-import { startAdminModusAction, zetOverrideTierAction } from "@/app/lib/actions/admin";
+import { startAdminModusAction, verwerkImportOpnieuwAction, zetOverrideTierAction } from "@/app/lib/actions/admin";
 import { Badge } from "@/app/components/shadcn/badge";
 import { Button } from "@/app/components/shadcn/button";
 import { NativeSelect } from "@/app/components/shadcn/native-select";
@@ -99,7 +99,31 @@ export default async function AdminKlant({ params, searchParams }: { params: Pro
       {bedrijf.importJobs.length > 0 && (
         <section aria-labelledby="k-jobs" className="flex flex-col gap-2">
           <h2 id="k-jobs" className="text-lg font-bold text-foreground">Inrichtingsaanvragen</h2>
-          <ul className="text-sm text-foreground">{bedrijf.importJobs.map((j) => <li key={j.id}>{INTERNE_STATUS_LABEL[j.status]} <span className="text-muted-foreground">· {j.createdAt.toLocaleString("nl-NL")}</span></li>)}</ul>
+          <ul className="flex flex-col gap-3 text-sm text-foreground">
+            {bedrijf.importJobs.map((j) => {
+              const meta = j.aiMetadata as { meldingen?: { ernst: string }[]; blokkerend?: boolean; model?: string } | null;
+              const fouten = (j.fouten as { tijd: string; tekst: string }[] | null) ?? [];
+              const aantalMeldingen = meta?.meldingen?.length ?? 0;
+              return (
+                <li key={j.id} className="rounded-lg border border-border p-3" data-import-job={j.id}>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge variant="outline">{INTERNE_STATUS_LABEL[j.status]}</Badge>
+                    <span className="text-muted-foreground">{j.createdAt.toLocaleString("nl-NL")}</span>
+                    {j.bestandNaam && <span>· {j.bestandNaam} ({j.bestandType}, {j.bestandGrootte ? Math.round(j.bestandGrootte / 1024) : 0} kB)</span>}
+                  </div>
+                  {(j.kvkNummer || j.websiteUrl) && <p className="text-muted-foreground">KvK: {j.kvkNummer ?? "–"} · Website: {j.websiteUrl ?? "–"}</p>}
+                  {j.conceptDraft && <p className="text-muted-foreground">Concept gemaakt · {aantalMeldingen} meldingen{meta?.blokkerend ? " (met blokkades)" : ""}{meta?.model ? ` · ${meta.model}` : ""}</p>}
+                  {fouten.map((f, i) => <p key={i} role="alert" className="text-destructive">{f.tekst}</p>)}
+                  {j.status === "ONTVANGEN" && (
+                    <form action={verwerkImportOpnieuwAction} className="mt-2">
+                      <input type="hidden" name="jobId" value={j.id} />
+                      <Button type="submit" variant="outline" size="sm">Verwerk nu</Button>
+                    </form>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
         </section>
       )}
 

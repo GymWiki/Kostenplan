@@ -47,6 +47,13 @@ http.createServer(async (req, res) => {
     fs.writeFileSync(file, b);
     return res.end(JSON.stringify({ Key: up[1], Id: "x" }));
   }
+  // Een bestand uit een privé-bucket ophalen (zoals supabase-js download() dat doet).
+  const priv = url.match(/^\/storage\/v1\/object\/(?!public\/)(.+)$/);
+  if (priv && req.method === "GET") {
+    const file = path.join(ROOT, priv[1]);
+    if (fs.existsSync(file)) { res.setHeader("content-type", "application/octet-stream"); return res.end(fs.readFileSync(file)); }
+    res.statusCode = 404; return res.end(JSON.stringify({ statusCode: "404", error: "not_found", message: "Object not found" }));
+  }
   const pub = url.match(/^\/storage\/v1\/object\/public\/(.+)$/);
   if (pub && req.method === "GET") {
     const file = path.join(ROOT, pub[1]);

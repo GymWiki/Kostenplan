@@ -6,6 +6,7 @@ import { requireAdmin } from "@/app/lib/admin";
 import { logAdminActie } from "@/app/lib/admin-log";
 import { leesAdminSessie, maakAdminSessie, stopAdminSessie } from "@/app/lib/admin-modus";
 import { prismaBasis } from "@/app/lib/prisma";
+import { verwerkImport } from "@/app/lib/import/verwerk";
 
 // Elke actie hier begint met requireAdmin(): niet-beheerders krijgen een 404, ook bij een rechtstreekse aanroep.
 
@@ -62,4 +63,19 @@ export async function slaAdminInstellingAction(formData: FormData): Promise<void
   await logAdminActie(admin, { model: "AdminInstelling", actie: "upsert", recordId: "global", oud: { maxGratisConceptenPerWeek: huidig?.maxGratisConceptenPerWeek ?? null }, nieuw: { maxGratisConceptenPerWeek: max } });
   revalidatePath("/admin/instellingen");
   redirect("/admin/instellingen?opgeslagen=1");
+}
+
+// Een aanvraag die vastliep (of nog niet verwerkt is) opnieuw laten verwerken.
+export async function verwerkImportOpnieuwAction(formData: FormData): Promise<void> {
+  const admin = await requireAdmin();
+  const jobId = String(formData.get("jobId") ?? "");
+  if (!IDS.test(jobId)) redirect("/admin");
+  const job = await prismaBasis.importJob.findUnique({ where: { id: jobId }, select: { companyId: true, status: true } });
+  if (!job) redirect("/admin");
+  // Een vergrendeling van een eerdere (afgebroken) poging opheffen; de verwerking zelf controleert de status.
+  await prismaBasis.importJob.updateMany({ where: { id: jobId, status: "ONTVANGEN" }, data: { verwerkingStartOp: null } });
+  const uitkomst = await verwerkImport(jobId);
+  await logAdminActie(admin, { companyId: job.companyId, model: "ImportJob", actie: "verwerk-opnieuw", recordId: jobId, nieuw: { uitkomst } });
+  revalidatePath(`/admin/klanten/${job.companyId}`);
+  redirect(`/admin/klanten/${job.companyId}?opgeslagen=1`);
 }
