@@ -93,7 +93,7 @@ test.describe("beheerder", () => {
     await expect(page).not.toHaveURL(new RegExp(`/dashboard/tools/${b.tools.rekentool}$`));
   });
 
-  test("handmatig abonnement zetten en weekmaximum opslaan, beide in het log", async ({ page }) => {
+  test("handmatig abonnement zetten, met een regel in het log", async ({ page }) => {
     const b = seed().b;
     try {
       await page.goto(`/admin/klanten/${b.company1}`);
@@ -103,21 +103,8 @@ test.describe("beheerder", () => {
       expect(sql(`SELECT "overrideTier" FROM "Company" WHERE id='${b.company1}'`)).toBe("PLUS");
       expect(sql(`SELECT count(*) FROM "AdminAuditLog" WHERE "companyId"='${b.company1}' AND model='Company' AND nieuw->>'overrideTier'='PLUS'`)).toBe("1");
 
-      await page.goto("/admin/instellingen");
-      await expect(page.getByText("Concepten gemaakt")).toBeVisible();
-      await page.getByLabel("Maximaal per week").fill("7");
-      await page.getByRole("button", { name: "Opslaan" }).click();
-      await expect(page.getByText("Opgeslagen.")).toBeVisible();
-      expect(sql(`SELECT "maxGratisConceptenPerWeek" FROM "AdminInstelling" WHERE id='global'`)).toBe("7");
-      // Ongeldig wordt niet opgeslagen.
-      await page.getByLabel("Maximaal per week").fill("-3");
-      await page.getByRole("button", { name: "Opslaan" }).click();
-      // De browser houdt het formulier tegen (min/max); de server controleert nogmaals.
-      expect(await page.getByLabel("Maximaal per week").evaluate((e) => (e as HTMLInputElement).validity.valid)).toBe(false);
-      expect(sql(`SELECT "maxGratisConceptenPerWeek" FROM "AdminInstelling" WHERE id='global'`)).toBe("7");
     } finally {
       sql(`UPDATE "Company" SET "overrideTier"=NULL WHERE id='${b.company1}'`);
-      sql(`DELETE FROM "AdminInstelling"`);
       sql(`DELETE FROM "AdminAuditLog" WHERE "companyId"='${b.company1}' OR "companyId" IS NULL`);
     }
   });

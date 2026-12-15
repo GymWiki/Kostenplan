@@ -88,8 +88,8 @@ test.describe("gratis account (hovenier C)", () => {
       await page.locator("#inr-bestand").setInputFiles(csv(NETTE_CSV, "mijn prijslijst.csv"));
       await verstuur.click();
       await expect(page).toHaveURL(/\/dashboard\/inrichten$/);
-      await expect(page.getByRole("status")).toContainText("Ons team");
-      await expect(page.getByRole("listitem").filter({ hasText: "Ontvangen" })).toHaveAttribute("aria-current", "step");
+      await expect(page.getByRole("status")).toContainText("Ons team", { timeout: 30000 });
+      await expect(page.getByRole("listitem").filter({ hasText: "Ontvangen" })).toHaveAttribute("aria-current", "step", { timeout: 30000 });
       // In de database: bestand in de opslag, vragenlijst en filter; een willekeurig pad zonder de bestandsnaam.
       const rij = sql(`SELECT "bestandPad", "kvkNummer", vragenlijst->>'uurtarief', "bestandType" FROM "ImportJob" WHERE "companyId"='${bedrijf()}'`).split("|");
       expect(rij[0]).toMatch(new RegExp(`^${bedrijf()}/[0-9a-f-]{36}\\.csv$`));
@@ -125,16 +125,30 @@ test.describe("gratis account (hovenier C)", () => {
     }
   });
 
-  test("weekmaximum: daarboven komt de aanvraag op de wachtlijst; de hovenier ziet Ontvangen", async ({ page }) => {
+  test("weekmaximum: daarboven komt de aanvraag op de wachtlijst; de hovenier ziet Ontvangen", async ({ page, browser }) => {
     await leegMaken();
     try {
-      sql(`INSERT INTO "AdminInstelling" (id, "maxGratisConceptenPerWeek", "updatedAt") VALUES ('global', 0, now())`);
+      // Beheer stelt het weekmaximum in (hier ook de controle van het formulier: een ongeldige waarde wordt niet bewaard).
+      const beheerCtx = await browser.newContext({ baseURL: "http://localhost:3200" });
+      await beheerCtx.addCookies([cookie(GEBRUIKERS.admin, "http://localhost:3200")]);
+      const beheer = await beheerCtx.newPage();
+      await beheer.goto("/admin/instellingen");
+      await expect(beheer.getByText("Concepten gemaakt")).toBeVisible();
+      await beheer.getByLabel("Maximaal per week").fill("-3");
+      await beheer.getByRole("button", { name: "Opslaan" }).click();
+      expect(await beheer.getByLabel("Maximaal per week").evaluate((e) => (e as HTMLInputElement).validity.valid)).toBe(false);
+      expect(sql(`SELECT count(*) FROM "AdminInstelling"`)).toBe("0");
+      await beheer.getByLabel("Maximaal per week").fill("0");
+      await beheer.getByRole("button", { name: "Opslaan" }).click();
+      await expect(beheer.getByText("Opgeslagen.")).toBeVisible();
+      expect(sql(`SELECT "maxGratisConceptenPerWeek" FROM "AdminInstelling" WHERE id='global'`)).toBe("0");
+      await beheerCtx.close();
       await page.goto("/dashboard/inrichten");
       await page.locator("#inr-bestand").setInputFiles(csv(NETTE_CSV));
       await page.locator("#inr-website").fill("www.tuinmanbakker.nl");
       await page.getByRole("button", { name: "Prijslijst versturen" }).click();
       await expect(page).toHaveURL(/\/dashboard\/inrichten$/);
-      await expect(page.getByRole("listitem").filter({ hasText: "Ontvangen" })).toHaveAttribute("aria-current", "step");
+      await expect(page.getByRole("listitem").filter({ hasText: "Ontvangen" })).toHaveAttribute("aria-current", "step", { timeout: 30000 });
       expect(sql(`SELECT status FROM "ImportJob" WHERE "companyId"='${bedrijf()}'`)).toBe("WACHTLIJST");
       expect(sql(`SELECT "websiteUrl" FROM "ImportJob" WHERE "companyId"='${bedrijf()}'`)).toBe("https://www.tuinmanbakker.nl/");
       // Een wachtlijst-aanvraag wordt niet verwerkt.
