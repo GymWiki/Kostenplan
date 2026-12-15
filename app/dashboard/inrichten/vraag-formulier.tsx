@@ -1,21 +1,22 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { beantwoordVraagAction } from "@/app/lib/actions/inrichten";
 import { Button } from "@/app/components/shadcn/button";
 import { Textarea } from "@/app/components/shadcn/textarea";
 
 export function VraagFormulier({ id, vraag, antwoord }: { id: string; vraag: string; antwoord: string | null }) {
-  const router = useRouter();
   const [tekst, setTekst] = useState("");
   const [fout, setFout] = useState<string | null>(null);
+  // Het antwoord staat direct in beeld; de pagina haalt de vraag bij het volgende bezoek zelf weer op.
+  const [verstuurd, setVerstuurd] = useState<string | null>(null);
+  const getoond = antwoord ?? verstuurd;
   const [bezig, start] = useTransition();
   return (
     <div className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4">
       <p className="text-base font-medium text-foreground">{vraag}</p>
-      {antwoord !== null ? (
-        <p className="text-sm text-muted-foreground">Jouw antwoord: {antwoord}</p>
+      {getoond !== null ? (
+        <p className="text-sm text-muted-foreground">Jouw antwoord: {getoond}</p>
       ) : (
         <form
           className="flex flex-col gap-2"
@@ -23,7 +24,7 @@ export function VraagFormulier({ id, vraag, antwoord }: { id: string; vraag: str
             e.preventDefault();
             start(async () => {
               const r = await beantwoordVraagAction(id, tekst);
-              if (r.ok) router.refresh();
+              if (r.ok) setVerstuurd(tekst.trim());
               else setFout(r.fout);
             });
           }}

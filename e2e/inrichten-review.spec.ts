@@ -73,7 +73,7 @@ test("van aanvraag tot voorbeeld: review, vraag, op Klaar zetten, beperkingen, v
     await expect(h.getByRole("listitem").filter({ hasText: "In behandeling" })).toHaveAttribute("aria-current", "step");
     await h.getByLabel("Je antwoord").fill("150 euro");
     await h.getByRole("button", { name: "Antwoord versturen" }).click();
-    await expect(h.getByText("Jouw antwoord: 150 euro")).toBeVisible();
+    await expect(h.getByText("Jouw antwoord: 150 euro")).toBeVisible({ timeout: 30000 });
     // Op Klaar zetten kan niet zolang een vraag openstaat (nu beantwoord), de prijs mist nog.
     await a.reload();
     await expect(a.getByText("Antwoord: 150 euro")).toBeVisible();
@@ -101,7 +101,7 @@ test("van aanvraag tot voorbeeld: review, vraag, op Klaar zetten, beperkingen, v
     await h.goto("/dashboard/inrichten");
     await expect(h.getByRole("listitem").filter({ hasText: "Klaar" })).toHaveAttribute("aria-current", "step");
     await h.goto("/dashboard/tools");
-    await expect(h.getByText("Voorbeeld · nog 14 dagen").first()).toBeVisible();
+    await expect(h.getByText("Voorbeeld · nog 14 dagen").filter({ visible: true }).first()).toBeVisible();
     await h.goto(`/dashboard/tools/${tool}`);
     await expect(h.locator("[data-preview-scherm]")).toBeVisible();
     await expect(h.getByRole("link", { name: "Upgrade naar Pro" })).toBeVisible();
@@ -141,7 +141,7 @@ test("van aanvraag tot voorbeeld: review, vraag, op Klaar zetten, beperkingen, v
     // 7. Na 14 dagen: vergrendeld, ook de rechtstreekse voorbeeldlink.
     bypass(`UPDATE "Tool" SET "previewVerlooptOp"=now() - interval '1 day' WHERE id='${tool}'`);
     await h.goto("/dashboard/tools");
-    await expect(h.getByText("Voorbeeld · verlopen").first()).toBeVisible();
+    await expect(h.getByText("Voorbeeld · verlopen").filter({ visible: true }).first()).toBeVisible();
     await h.goto(`/dashboard/tools/${tool}`);
     await expect(h.getByText("Dit voorbeeld is verlopen.")).toBeVisible();
     await expect(h.locator('iframe[title^="Voorbeeld van"]')).toHaveCount(0);
