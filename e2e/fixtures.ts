@@ -7,7 +7,7 @@ import { execFileSync } from "node:child_process";
 const { cookie, GEBRUIKERS } = require("../scripts/test/ids.js");
 
 export type Gebruiker = keyof typeof GEBRUIKERS;
-export type Seed = { a1: SeedA; a2: SeedA; a3: SeedA; b: { company1: string; tools: { rekentool: string } }; c: { company1: string } };
+export type Seed = { a1: SeedA; a2: SeedA; a3: SeedA; b: { company1: string; tools: { rekentool: string } }; c: { company1: string }; d: { company1: string } };
 export type SeedA = { bedrijfSlug: string; tuinaanlegSlug: string; factuurTokens: Record<string, string>; offerteTokens: Record<string, string>; company1: string; company2: string; tools: { tuinaanleg: string; onderhoud: string; heggen: string }; leads: Record<string, string>; facturen: Record<string, string> };
 
 export const seed = (): Seed => JSON.parse(fs.readFileSync(path.join(__dirname, "../test-results/seed.json"), "utf8"));

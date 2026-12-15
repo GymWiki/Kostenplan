@@ -25,7 +25,7 @@ const csv = (tekst: string) => ({ name: "prijslijst.csv", mimeType: "text/csv", 
 
 test("van aanvraag tot voorbeeld: review, vraag, op Klaar zetten, beperkingen, verval en upgrade", async ({ browser }) => {
   test.setTimeout(240_000);
-  const C = seed().c.company1;
+  const C = seed().d.company1;
   const opruimen = () => {
     const tools = sql(`SELECT id FROM "Tool" WHERE "companyId"='${C}'`).split("\n").filter(Boolean);
     for (const t of tools) bypass(`DELETE FROM "Tool" WHERE id='${t}'`);
@@ -36,7 +36,7 @@ test("van aanvraag tot voorbeeld: review, vraag, op Klaar zetten, beperkingen, v
   };
   opruimen();
   const hovenier = await browser.newContext({ baseURL: "http://localhost:3200" });
-  await hovenier.addCookies([cookie(GEBRUIKERS.c, "http://localhost:3200")]);
+  await hovenier.addCookies([cookie(GEBRUIKERS.d, "http://localhost:3200")]);
   const beheer = await browser.newContext({ baseURL: "http://localhost:3200" });
   await beheer.addCookies([cookie(GEBRUIKERS.admin, "http://localhost:3200")]);
   const h = await hovenier.newPage();
@@ -116,7 +116,7 @@ test("van aanvraag tot voorbeeld: review, vraag, op Klaar zetten, beperkingen, v
     await expect(frame.locator("body")).toContainText(/Testmodus|Stel je project samen/i, { timeout: 20000 });
     // Niet publiek: niet via de link en niet via de insluiting.
     const slug = sql(`SELECT slug FROM "Tool" WHERE id='${tool}'`);
-    const t = await h.request.get(`/t/groenhof-c/${slug}`);
+    const t = await h.request.get(`/t/dijkstra-d/${slug}`);
     expect(await t.text()).not.toContain("Schutting douglas");
     const e = await h.request.get(`/embed/${tool}`);
     expect(await e.text()).not.toContain("Schutting douglas");

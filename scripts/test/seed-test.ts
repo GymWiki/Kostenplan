@@ -212,11 +212,19 @@ async function seedC() {
   return { email, userId: uid, company1: c.id };
 }
 
+async function seedD() {
+  const email = GEBRUIKERS.d;
+  const uid = await maakGebruiker(email);
+  const c = await db.company.create({ data: { naam: "Dijkstra Tuinen", slug: "dijkstra-d", createdBy: uid, subscriptionTier: "GRATIS", subscriptionStatus: "GEEN", onboardingVoltooid: true, onboardingPortaalBekeken: true, members: { create: { userId: uid } } } });
+  return { email, userId: uid, company1: c.id };
+}
+
 async function main() {
   const uit: Uit = {};
   for (const n of [1, 2, 3]) uit[`a${n}`] = await seedA(n);
   uit.b = await seedB();
   uit.c = await seedC();
+  uit.d = await seedD();
   uit.nieuw = { email: GEBRUIKERS.nieuw };
   fs.mkdirSync("test-results", { recursive: true });
   fs.writeFileSync("test-results/seed.json", JSON.stringify(uit, null, 2));
