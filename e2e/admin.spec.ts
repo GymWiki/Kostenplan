@@ -8,7 +8,7 @@ const sql = (q: string) => execFileSync("psql", [process.env.DATABASE_URL ?? "po
 test.describe.configure({ mode: "serial" });
 
 test.describe("toegang", () => {
-  test.skip(({}, info) => info.project.name === "mobiel", "desktop");
+  test.beforeEach(({}, info) => test.skip(info.project.name === "mobiel", "desktop"));
 
   test("zonder inlog: naar de inlogpagina", async ({ page }) => {
     await page.goto("/admin");
@@ -28,13 +28,13 @@ test.describe("toegang", () => {
 
 test.describe("beheerder", () => {
   test.use({ gebruiker: "admin" });
-  test.skip(({}, info) => info.project.name === "mobiel", "desktop");
+  test.beforeEach(({}, info) => test.skip(info.project.name === "mobiel", "desktop"));
 
   test("klantenlijst: zoeken en filteren", async ({ page }) => {
     await page.goto("/admin");
     await expect(page.getByRole("heading", { name: "Klanten" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Tuinman Bakker" })).toBeVisible();
-    await page.getByLabel("Zoeken").fill("bakker");
+    await page.getByRole("textbox", { name: "Zoeken" }).fill("bakker");
     await page.getByRole("button", { name: "Filter" }).click();
     await expect(page).toHaveURL(/q=bakker/);
     await expect(page.getByRole("link", { name: "Tuinman Bakker" })).toBeVisible();
@@ -112,7 +112,8 @@ test.describe("beheerder", () => {
       // Ongeldig wordt niet opgeslagen.
       await page.getByLabel("Maximaal per week").fill("-3");
       await page.getByRole("button", { name: "Opslaan" }).click();
-      await expect(page.getByText("Vul een geheel getal van 0 tot 1000 in.")).toBeVisible();
+      // De browser houdt het formulier tegen (min/max); de server controleert nogmaals.
+      expect(await page.getByLabel("Maximaal per week").evaluate((e) => (e as HTMLInputElement).validity.valid)).toBe(false);
       expect(sql(`SELECT "maxGratisConceptenPerWeek" FROM "AdminInstelling" WHERE id='global'`)).toBe("7");
     } finally {
       sql(`UPDATE "Company" SET "overrideTier"=NULL WHERE id='${b.company1}'`);
@@ -123,7 +124,7 @@ test.describe("beheerder", () => {
 });
 
 test.describe("interne tabellen", () => {
-  test.skip(({}, info) => info.project.name === "mobiel", "desktop");
+  test.beforeEach(({}, info) => test.skip(info.project.name === "mobiel", "desktop"));
   test("RLS aan en zonder policies: niet leesbaar voor anon/authenticated (ook niet via de API)", async () => {
     for (const t of ["ImportJob", "ReviewSessie", "AdminAuditLog", "AdminSessie", "AdminInstelling"]) {
       expect(sql(`SELECT relrowsecurity FROM pg_class WHERE relname='${t}' AND relnamespace='public'::regnamespace`), `${t}: RLS`).toBe("t");
