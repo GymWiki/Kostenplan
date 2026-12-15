@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/app/lib/supabase/server";
 import { getBaseUrl } from "@/app/lib/url";
 import { veiligVolgende } from "@/app/lib/volgende";
+import { isAdminClaim } from "@/app/lib/admin-rechten";
 import { registerSchema, loginSchema, requestPasswordResetSchema } from "@/app/lib/validation";
 
 export type AuthFormState = {
@@ -80,7 +81,9 @@ export async function loginAction(
     return { error: "Onjuist e-mailadres of wachtwoord" };
   }
 
-  redirect(veiligVolgende(formData.get("next")));
+  // Een beheerder komt na het inloggen in het support-dashboard (tenzij een bepaalde pagina gevraagd was).
+  const { data: { user } } = await supabase.auth.getUser();
+  redirect(veiligVolgende(formData.get("next"), isAdminClaim(user) ? "/admin" : "/dashboard"));
 }
 
 // Stuurt (indien het adres bestaat) een reset-link naar het opgegeven

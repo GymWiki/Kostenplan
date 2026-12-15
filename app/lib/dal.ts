@@ -94,6 +94,8 @@ export const requireActiveCompany = cache(async () => {
   // Company — stuur ze naar de onboarding-pagina om er zelf één aan te maken
   // in plaats van automatisch iets te verzinnen op basis van hun e-mailadres.
   if (memberships.length === 0) {
+    // Een beheerder zonder eigen bedrijf hoort in het support-dashboard, niet bij het aanmaken van een bedrijf.
+    if (isAdminClaim(authUser)) redirect("/admin");
     redirect("/onboarding/bedrijf");
   }
 

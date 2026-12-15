@@ -15,6 +15,15 @@ test.describe("toegang", () => {
     await expect(page).toHaveURL(/\/login/);
   });
 
+  test("inloggen als beheerder brengt je naar het support-dashboard", async ({ page }) => {
+    await page.goto("/login");
+    await page.getByLabel(/e-?mail/i).first().fill("admin@test.kostenplan.nl");
+    await page.getByLabel(/wachtwoord/i).first().fill("Test1234!");
+    await page.getByRole("button", { name: /inloggen/i }).click();
+    await expect(page).toHaveURL(/\/admin/, { timeout: 20000 });
+    await expect(page.getByRole("heading", { name: "Klanten" })).toBeVisible();
+  });
+
   test("een gewone hovenier krijgt een 404, ook voor de onderliggende pagina's", async ({ page, context }) => {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { cookie, GEBRUIKERS } = require("../scripts/test/ids.js");
