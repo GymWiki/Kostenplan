@@ -1417,6 +1417,25 @@ model ImportJob {
   // Gezet zodra de status op Klaar komt (voor de conversie van preview naar Pro).
   klaarOp   DateTime?
 
+  // Het bestand van de hovenier staat in een privé-bucket (pad = willekeurig id, nooit de bestandsnaam).
+  bestandPad     String?
+  bestandNaam    String?
+  bestandGrootte Int?
+  bestandType    String?
+  // Antwoorden op de korte vragenlijst (uurtarief, werkgebied, minimum, voorrij, btw, prijsbasis).
+  vragenlijst    Json?
+  // Filter voor accounts zonder Pro: KvK-nummer of website (minstens één).
+  kvkNummer      String?
+  websiteUrl     String?
+  // Alles hieronder is alleen voor beheer: verwerking, meldingen en wat er is ingelezen.
+  fouten         Json?
+  parseSamenvatting Json?
+  aiMetadata     Json?
+  // Het concept in dezelfde vorm als een concept uit de browser (Draft); pas een rekentool als het op Klaar gaat.
+  conceptDraft   Json?
+  verwerkingStartOp DateTime?
+  verwerktOp     DateTime?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
