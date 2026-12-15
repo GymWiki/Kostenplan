@@ -12,7 +12,7 @@ import { WEBSITEBOUWERS } from "@/app/lib/landing/feiten";
 const KAART = {
   licht: { kaart: "v2-card", chip: "v2-chip", tekst: "v2-ink2" },
   zacht: { kaart: "v2-soft rounded-3xl border v2-bd", chip: "v2-chip v2-chip-solid", tekst: "v2-ink2" },
-  donker: { kaart: "v2-lit rounded-3xl", chip: "v2-chip !bg-white/10 !text-(--v2-mint)", tekst: "text-[#cfe7d8]" },
+  donker: { kaart: "v2-lit rounded-3xl", chip: "v2-chip !bg-white/10 !text-(--v2-mint)", tekst: "text-[#dbe8c0]" },
 } as const;
 
 const VRIJHEID = [
@@ -278,7 +278,7 @@ export function HomepageInhoud({ h1 = HOME_H1 }: { h1?: string }) {
               <h2 id="h-afsluiter" className="text-4xl leading-[1.05] text-white sm:text-5xl">
                 Bouw je rekentool vanavond nog.
               </h2>
-              <p className="mt-4 max-w-xl text-lg text-[#cfe7d8]">Vul je website in en je ziet je rekentool met je eigen logo en kleuren. Gratis, zonder account.</p>
+              <p className="mt-4 max-w-xl text-lg text-[#dbe8c0]">Vul je website in en je ziet je rekentool met je eigen logo en kleuren. Gratis, zonder account.</p>
             </div>
             <div>
               <V2WebsiteInvoer bron="afsluiter" />
