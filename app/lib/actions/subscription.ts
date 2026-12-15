@@ -31,7 +31,9 @@ async function startCheckout(
   _prevState: CheckoutFormState,
   formData: FormData
 ): Promise<CheckoutFormState> {
-  const { user, company } = await requireActiveCompany();
+  const { user, company, adminModus } = await requireActiveCompany();
+  // Een beheerder die namens een klant meekijkt, start nooit een betaling.
+  if (adminModus) return { error: "Betalen kan niet in de beheerdersmodus." };
 
   const parsed = checkoutSchema.safeParse({
     plan: formData.get("plan"),

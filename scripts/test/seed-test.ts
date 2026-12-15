@@ -200,6 +200,8 @@ async function seedB() {
   const uid = await maakGebruiker(email);
   const c = await db.company.create({ data: { naam: "Tuinman Bakker", slug: "bakker-b", createdBy: uid, subscriptionTier: "GRATIS", subscriptionStatus: "GEEN", onboardingVoltooid: true, onboardingPortaalBekeken: true, members: { create: { userId: uid } } } });
   const t = await maakTool(c.id, "Mijn rekentool", "mijn-rekentool-b", ["schutting"], 0);
+  // Een inrichtingsaanvraag in de interne lijst (voor de test van het support-dashboard).
+  await db.importJob.create({ data: { companyId: c.id, toolId: t.id, status: "CONCEPT" } });
   return { email, userId: uid, company1: c.id, tools: { rekentool: t.id } };
 }
 

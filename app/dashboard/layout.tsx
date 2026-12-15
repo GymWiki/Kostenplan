@@ -10,13 +10,14 @@ import { MobielBasis } from "@/app/components/mobile/mobiel-basis";
 import { laadOfferteGegevens } from "@/app/lib/offerte/gegevens-server";
 import { ontbrekendeVerplichteGegevens } from "@/app/lib/offerte/gegevens";
 import { adminFontClasses } from "@/app/lib/admin-fonts";
+import { AdminBanner } from "@/app/components/dashboard/admin-banner";
 
 export default async function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const { company, alleBedrijven } = await requireActiveCompany();
+  const { company, alleBedrijven, adminModus } = await requireActiveCompany();
   // Badge op de tabbalk (alleen mobiel). Een mislukte telling mag het
   // dashboard nooit breken.
   // Telt ook offertes met een reactie van de klant die de hovenier nog niet heeft gezien.
@@ -35,6 +36,7 @@ export default async function DashboardLayout({
         <Sidebar />
       </aside>
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        {adminModus && <AdminBanner bedrijfsnaam={company.naam} />}
         <MobieleKop />
         <Topbar
           bedrijfsnaam={company.naam}

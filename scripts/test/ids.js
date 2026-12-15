@@ -14,6 +14,8 @@ const GEBRUIKERS = {
   a3: "hovenier-a3@test.kostenplan.nl",
   b: "hovenier-b@test.kostenplan.nl",
   nieuw: "nieuw@test.kostenplan.nl",
+  // Beheerder: de nep-Supabase geeft dit account de claim app_metadata.rol = "admin".
+  admin: "admin@test.kostenplan.nl",
 };
 const WACHTWOORD = "Testwachtwoord1!";
 

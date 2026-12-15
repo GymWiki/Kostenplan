@@ -11,6 +11,8 @@ import { zijnBasisTarievenNogDefault } from "@/app/lib/presets/basis-tarieven";
 import { resolveCostSettings, type AccountDefaults } from "@/app/lib/tools";
 import { legeModulaireCalculatorConfig } from "@/app/lib/calculator-engine";
 import type { Prisma } from "@/app/generated/prisma/client";
+import { isAdminClaim } from "@/app/lib/admin-rechten";
+import { leesAdminSessie, type AdminModus } from "@/app/lib/admin-modus";
 
 // Onthoudt welk bedrijf de gebruiker laatst actief had gekozen (zie de
 // bedrijfsswitcher en switchActiveCompanyAction). Alleen relevant zodra
@@ -65,6 +67,21 @@ export async function requireUser() {
 // gemigreerde gebruikers met precies één bedrijf levert dat altijd exact
 // hetzelfde bedrijf op, ongeacht de cookie.
 export const requireActiveCompany = cache(async () => {
+  // Admin-modus ("Open in editor namens klant"): alleen met de admin-claim én een geldige server-side sessie. Het bedrijf is dan
+  // dat van de klant, en `user` is de eigenaar van dat bedrijf, zodat schermen niets van de beheerder tonen. Elke schrijfactie komt
+  // in het auditlog (zie app/lib/prisma.ts).
+  const authUser = await verifySupabaseUser();
+  if (isAdminClaim(authUser)) {
+    const sessieVanAdmin = await leesAdminSessie();
+    if (sessieVanAdmin && sessieVanAdmin.adminUserId === authUser.id) {
+      const klant = await prisma.company.findUnique({ where: { id: sessieVanAdmin.companyId }, include: { creator: true } });
+      if (klant) {
+        const { creator, ...company } = klant;
+        return { user: creator, company, alleBedrijven: [company], adminModus: sessieVanAdmin as AdminModus | null };
+      }
+    }
+  }
+
   const user = await requireUser();
   const memberships = await prisma.companyMember.findMany({
     where: { userId: user.id },
@@ -100,6 +117,7 @@ export const requireActiveCompany = cache(async () => {
     user,
     company,
     alleBedrijven: memberships.map((m) => (m.company.id === company.id ? company : m.company)),
+    adminModus: null as AdminModus | null,
   };
 });
 
