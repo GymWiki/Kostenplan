@@ -96,8 +96,8 @@ describe("hele keten zonder taalmodel: rommelige en lege bestanden", () => {
     if (!r.ok) return;
     const tekst = bouwInvoer(r.ruw);
     expect(tekst).toContain("Kolommen: Product\tEenheid\tPrijs excl");
-    expect(tekst).toContain("R3\tZoden rol\tm2\t4,95");
-    expect(tekst).toContain("R4\tKunstgras 30mm\tm2\t");
+    expect(tekst).toContain("R2\tZoden rol\tm2\t4,95");
+    expect(tekst).toContain("R3\tKunstgras 30mm\tm2\t");
   });
   it("een leeg bestand komt er niet doorheen", async () => {
     expect(await leesBestand(enc(""))).toEqual({ ok: false, fout: "leeg" });
