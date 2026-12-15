@@ -1,55 +1,59 @@
 /* Alleen voor /nieuw. Eigen tokens (--v2-*), geen wijzigingen aan globals.css. */
 .v2 {
-  --v2-bg: #f5f7f5;
+  --v2-bg: #f6f8f1;
   --v2-surface: #ffffff;
-  --v2-ink: #0c1a13;
-  --v2-ink2: #4a5b51;
-  --v2-line: #dde4de;
-  --v2-deep: #0b2e20;
-  --v2-deep2: #12432f;
-  --v2-green: #17703f;
-  --v2-green-hover: #0f5a31;
-  --v2-mint: #8fe3b4;
-  --v2-soft: #e9f2ec;
-  --v2-accent: #17703f;
+  --v2-ink: #1a2110;
+  --v2-ink2: #55603f;
+  --v2-line: #dfe5cf;
+  --v2-deep: #1f2b10;
+  --v2-deep2: #2c3d17;
+  --v2-green: #4f6a26;
+  --v2-green-hover: #3f561e;
+  --v2-mint: #c3dc8f;
+  --v2-soft: #edf2e1;
+  --v2-accent: #4f6a26;
+  --v2-brand: #73923e;
   --v2-on-green: #ffffff;
-  --v2-input: #6f8277;
+  --v2-input: #7a8a5f;
   background: var(--v2-bg);
   color: var(--v2-ink);
   color-scheme: light;
-  font-family: var(--font-v2-sans), ui-sans-serif, system-ui, sans-serif;
+  font-family: "Avenir Next", Avenir, var(--font-v2-sans), ui-sans-serif, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 /* Donker thema: dezelfde tokens, andere waarden. Het product (website-mockup, aanvragen, offerte) blijft licht, zoals de echte rekentool. */
 /* Zonder eigen keuze volgt de pagina het apparaat; de knop in de header zet data-v2-thema op <html> ("licht" of "donker") en wint dan. */
 @media (prefers-color-scheme: dark) {
   html:not([data-v2-thema="licht"]) .v2 {
-    --v2-bg: #0a100d; --v2-surface: #111a15; --v2-ink: #e9f2ec; --v2-ink2: #9bb0a3; --v2-line: #1f2e26; --v2-soft: #0e1912;
-    --v2-green: #6fd69c; --v2-green-hover: #8fe3b4; --v2-accent: #6fd69c; --v2-on-green: #06150d; --v2-input: #6f8b7b;
+    --v2-bg: #0f140a; --v2-surface: #171e0f; --v2-ink: #edf2e1; --v2-ink2: #aab890; --v2-line: #2a3519; --v2-soft: #131a0c;
+    --v2-green: #a9c76d; --v2-green-hover: #c3dc8f; --v2-accent: #a9c76d; --v2-on-green: #10160a; --v2-input: #8a9a6b;
     color-scheme: dark;
   }
 }
 html[data-v2-thema="donker"] .v2 {
-  --v2-bg: #0a100d; --v2-surface: #111a15; --v2-ink: #e9f2ec; --v2-ink2: #9bb0a3; --v2-line: #1f2e26; --v2-soft: #0e1912;
-  --v2-green: #6fd69c; --v2-green-hover: #8fe3b4; --v2-accent: #6fd69c; --v2-on-green: #06150d; --v2-input: #6f8b7b;
+  --v2-bg: #0f140a; --v2-surface: #171e0f; --v2-ink: #edf2e1; --v2-ink2: #aab890; --v2-line: #2a3519; --v2-soft: #131a0c;
+  --v2-green: #a9c76d; --v2-green-hover: #c3dc8f; --v2-accent: #a9c76d; --v2-on-green: #10160a; --v2-input: #8a9a6b;
   color-scheme: dark;
 }
 .v2 .v2-light {
-  --v2-bg: #f5f7f5; --v2-surface: #ffffff; --v2-ink: #0c1a13; --v2-ink2: #4a5b51; --v2-line: #dde4de; --v2-soft: #e9f2ec;
-  --v2-green: #17703f; --v2-green-hover: #0f5a31; --v2-accent: #17703f; --v2-on-green: #ffffff; --v2-input: #6f8277;
+  --v2-bg: #f6f8f1; --v2-surface: #ffffff; --v2-ink: #1a2110; --v2-ink2: #55603f; --v2-line: #dfe5cf; --v2-soft: #edf2e1;
+  --v2-green: #4f6a26; --v2-green-hover: #3f561e; --v2-accent: #4f6a26; --v2-on-green: #ffffff; --v2-input: #7a8a5f;
   color: var(--v2-ink);
 }
-.v2 h1, .v2 h2, .v2 h3 { font-weight: 600; letter-spacing: -0.035em; text-wrap: balance; }
+.v2 h1, .v2 h2 { font-family: var(--font-v2-head), ui-sans-serif, system-ui, sans-serif; font-weight: 700; letter-spacing: -0.04em; text-wrap: balance; }
+.v2 h3 { font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
+.v2 ::selection { background: color-mix(in srgb, var(--v2-brand) 40%, transparent); }
 .v2 p, .v2 li { text-wrap: pretty; }
 .v2 :focus-visible { outline: 3px solid var(--v2-accent); outline-offset: 2px; border-radius: 6px; }
 .v2 .on-deep :focus-visible { outline-color: var(--v2-mint); }
-.v2-mono { font-family: var(--font-v2-mono), ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+.v2-mono { font-family: var(--font-v2-head), ui-sans-serif, system-ui, sans-serif; font-weight: 600; font-variant-numeric: tabular-nums; }
 .v2-ink2 { color: var(--v2-ink2); }
 .v2-surface { background: var(--v2-surface); }
 .v2-soft { background: var(--v2-soft); }
-.v2-deep { background: var(--v2-deep); color: #eaf5ee; }
+.v2-deep { background: var(--v2-deep); color: #f1f6e6; }
 .v2-bd { border-color: var(--v2-line); }
-.v2-eyebrow { font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.01em; color: var(--v2-accent); }
+.v2-eyebrow { display: inline-flex; align-items: center; gap: 0.6rem; font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--v2-accent); }
+.v2-eyebrow::before { content: ""; width: 1.75rem; height: 3px; border-radius: 2px; background: var(--v2-brand); }
 .on-deep .v2-eyebrow { color: var(--v2-mint); }
 
 .v2-btn {
@@ -83,8 +87,8 @@ html[data-v2-thema="donker"] .v2 {
 .v2 input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 40px; background: transparent; cursor: pointer; touch-action: manipulation; }
 .v2 input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: 999px; background: var(--v2-line); }
 .v2 input[type="range"]::-moz-range-track { height: 4px; border-radius: 999px; background: var(--v2-line); }
-.v2 input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; height: 22px; width: 22px; margin-top: -9px; border-radius: 999px; background: var(--v2-green); border: 3px solid #fff; box-shadow: 0 1px 6px rgb(11 46 32 / 0.4); }
-.v2 input[type="range"]::-moz-range-thumb { height: 18px; width: 18px; border-radius: 999px; background: var(--v2-green); border: 3px solid #fff; box-shadow: 0 1px 6px rgb(11 46 32 / 0.4); }
+.v2 input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; height: 22px; width: 22px; margin-top: -9px; border-radius: 999px; background: var(--v2-green); border: 3px solid #fff; box-shadow: 0 1px 6px rgb(31 43 16 / 0.4); }
+.v2 input[type="range"]::-moz-range-thumb { height: 18px; width: 18px; border-radius: 999px; background: var(--v2-green); border: 3px solid #fff; box-shadow: 0 1px 6px rgb(31 43 16 / 0.4); }
 
 .v2 details > summary { list-style: none; cursor: pointer; }
 .v2 details > summary::-webkit-details-marker { display: none; }
@@ -104,20 +108,20 @@ html:has(.v2) { scroll-padding-top: 5rem; scroll-behavior: smooth; }
 /* Donkere vlakken: een lichtrand bovenaan en een diepe, zachte schaduw. */
 .v2-lit {
   position: relative;
-  background: linear-gradient(180deg, #0f3b29 0%, #0b2e20 55%);
-  color: #eaf5ee;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 0 0 1px rgb(255 255 255 / 0.05), 0 40px 80px -40px rgb(11 46 32 / 0.55);
+  background: linear-gradient(180deg, #2a3a15 0%, #1f2b10 55%);
+  color: #f1f6e6;
+  box-shadow: inset 0 3px 0 var(--v2-brand), 0 0 0 1px rgb(255 255 255 / 0.05), 0 40px 80px -40px rgb(31 43 16 / 0.55);
 }
 /* Kaarten: haarlijn, zachte lift bij hover. */
 .v2-card {
   background: var(--v2-surface); border: 1px solid var(--v2-line); border-radius: 1.5rem;
-  box-shadow: 0 1px 2px rgb(12 26 19 / 0.04);
+  box-shadow: 0 1px 2px rgb(26 33 16 / 0.04);
 }
 .v2-card-hover { transition: transform 240ms ease, box-shadow 240ms ease, border-color 240ms ease; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .v2-card-hover:hover { transform: translateY(-3px); box-shadow: 0 22px 44px -26px rgb(12 26 19 / 0.35); border-color: #c3d1c6; }
+  .v2-card-hover:hover { transform: translateY(-3px); box-shadow: 0 22px 44px -26px rgb(26 33 16 / 0.35); border-color: #cdd8b4; }
 }
-.v2-chip { display: inline-flex; height: 3rem; width: 3rem; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 1rem; background: var(--v2-soft); color: var(--v2-accent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--v2-accent) 22%, transparent); }
+.v2-chip { display: inline-flex; height: 3rem; width: 3rem; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 1rem; background: color-mix(in srgb, var(--v2-brand) 16%, var(--v2-surface)); color: var(--v2-accent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--v2-brand) 40%, transparent); }
 .v2-chip-solid { background: var(--v2-surface); }
 
 /* Zachte onthulling bij scrollen; zonder ondersteuning staat alles gewoon zichtbaar. */
@@ -126,18 +130,18 @@ html:has(.v2) { scroll-padding-top: 5rem; scroll-behavior: smooth; }
     .v2-onthul { animation: v2-rijs linear both; animation-timeline: view(); animation-range: entry calc(var(--i, 0) * 6%) entry calc(30% + var(--i, 0) * 6%); }
   }
 }
-.v2 h1 { letter-spacing: -0.045em; }
+.v2 h1 { letter-spacing: -0.05em; }
 
 
 /* ---- Hero-beeld: computerscherm + telefoon met de website van de hovenier ----
    Alles in em, gekoppeld aan de breedte van de container (cqw): het beeld schaalt mee zonder JavaScript. */
 .v2-devices { container-type: inline-size; position: relative; width: 100%; aspect-ratio: 100 / 80; }
-.mk { --mk-ink: #0c1a13; --mk-ink2: #4a5b51; --mk-line: #dde4de; color: var(--mk-ink); line-height: 1.35; font-family: var(--font-v2-sans), ui-sans-serif, system-ui, sans-serif; }
-.mk-win { position: absolute; left: 0; top: 0; width: 94%; font-size: 1.55cqw; background: #fff; border-radius: 1.1em; overflow: hidden; box-shadow: 0 0 0 1px rgb(12 26 19 / 0.1), 0 28px 44px -28px rgb(12 26 19 / 0.4); }
-.mk-bar { display: flex; align-items: center; gap: 0.8em; padding: 0.75em 1em; background: #f5f7f5; border-bottom: 1px solid var(--mk-line); }
+.mk { --mk-ink: #1a2110; --mk-ink2: #55603f; --mk-line: #dfe5cf; color: var(--mk-ink); line-height: 1.35; font-family: var(--font-v2-sans), ui-sans-serif, system-ui, sans-serif; }
+.mk-win { position: absolute; left: 0; top: 0; width: 94%; font-size: 1.55cqw; background: #fff; border-radius: 1.1em; overflow: hidden; box-shadow: 0 0 0 1px rgb(26 33 16 / 0.1), 0 28px 44px -28px rgb(26 33 16 / 0.4); }
+.mk-bar { display: flex; align-items: center; gap: 0.8em; padding: 0.75em 1em; background: #f6f8f1; border-bottom: 1px solid var(--mk-line); }
 .mk-dots { display: flex; gap: 0.45em; }
 .mk-dots i { display: block; width: 0.65em; height: 0.65em; border-radius: 50%; background: #d3dcd5; }
-.mk-url { flex: 1; text-align: center; font-size: 0.85em; color: var(--mk-ink2); font-family: var(--font-v2-mono), ui-monospace, monospace; }
+.mk-url { flex: 1; text-align: center; font-size: 0.85em; color: var(--mk-ink2); font-family: var(--font-v2-sans), ui-sans-serif, system-ui, sans-serif; }
 .mk-head { display: flex; align-items: center; justify-content: space-between; gap: 1em; padding: 0.9em 1.3em; border-bottom: 1px solid var(--mk-line); background: #fff; }
 .mk-brand { display: flex; align-items: center; gap: 0.7em; font-weight: 600; font-size: 1em; }
 .mk-logo { display: grid; place-items: center; width: 2.1em; height: 2.1em; border-radius: 0.55em; background: var(--mk-brand); color: #fff; font-weight: 700; font-family: Georgia, serif; font-size: 1em; }
@@ -166,9 +170,9 @@ html:has(.v2) { scroll-padding-top: 5rem; scroll-behavior: smooth; }
 .mk-total b { font-size: 1.55em; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .mk-btn { margin-top: 0.7em; background: var(--mk-brand); color: #fff; text-align: center; border-radius: 0.75em; padding: 0.8em; font-weight: 600; font-size: 0.9em; }
 
-.mk-phone { position: absolute; right: 0; bottom: 0; width: 34%; font-size: 1.32cqw; background: #0e1612; border-radius: 3em; padding: 0.6em; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14), 0 24px 36px -22px rgb(12 26 19 / 0.55); }
+.mk-phone { position: absolute; right: 0; bottom: 0; width: 34%; font-size: 1.32cqw; background: #14190d; border-radius: 3em; padding: 0.6em; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14), 0 24px 36px -22px rgb(26 33 16 / 0.55); }
 .mk-screen { position: relative; background: #fff; border-radius: 2.5em; overflow: hidden; padding-top: 2.2em; }
-.mk-notch { position: absolute; top: 0.7em; left: 50%; width: 26%; height: 0.8em; transform: translateX(-50%); background: #0e1612; border-radius: 1em; }
+.mk-notch { position: absolute; top: 0.7em; left: 50%; width: 26%; height: 0.8em; transform: translateX(-50%); background: #14190d; border-radius: 1em; }
 .mk-phone .mk-head { padding: 0.8em 1em; }
 .mk-burger { display: flex; flex-direction: column; gap: 0.3em; }
 .mk-burger i { display: block; height: 0.14em; width: 1.5em; background: var(--mk-ink); }
@@ -189,14 +193,14 @@ html:has(.v2) { scroll-padding-top: 5rem; scroll-behavior: smooth; }
 /* ---- Editor-sectie: computerscherm + telefoon met screenshots van de echte editor ---- */
 .v2-ed { container-type: inline-size; position: relative; width: 100%; max-width: 64rem; margin-inline: auto; aspect-ratio: 100 / 66; }
 .ed-mon { position: absolute; right: 0; top: 0; width: 90%; }
-.ed-mon-body { background: #0e1612; border-radius: 1.6cqw; padding: 1.1cqw; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12), 0 3cqw 4cqw -2.4cqw rgb(12 26 19 / 0.55); }
+.ed-mon-body { background: #14190d; border-radius: 1.6cqw; padding: 1.1cqw; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12), 0 3cqw 4cqw -2.4cqw rgb(26 33 16 / 0.55); }
 .ed-mon-body img { display: block; width: 100%; height: auto; border-radius: 0.7cqw; background: #fff; }
-.ed-neck { width: 7cqw; height: 5cqw; margin: 0 auto; background: linear-gradient(90deg, #1b2620, #2a3830 50%, #1b2620); }
-.ed-base { width: 20cqw; height: 1.1cqw; margin: 0 auto; border-radius: 1cqw; background: #1b2620; box-shadow: 0 1cqw 2cqw -1cqw rgb(12 26 19 / 0.5); }
-.ed-phone { position: absolute; left: 0; bottom: 0; width: 25%; background: #0e1612; border-radius: 3.4cqw; padding: 0.9cqw; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14), 0 3cqw 4cqw -2cqw rgb(12 26 19 / 0.65); }
-.ed-screen { background: #f7faf8; border-radius: 2.6cqw; overflow: hidden; padding-top: 2.6cqw; }
-.ed-phone img { display: block; width: 100%; height: auto; background: #f7faf8; }
-.ed-notch { position: absolute; top: 1.5cqw; left: 50%; width: 6cqw; height: 1.1cqw; transform: translateX(-50%); background: #0e1612; border-radius: 1cqw; z-index: 1; }
+.ed-neck { width: 7cqw; height: 5cqw; margin: 0 auto; background: linear-gradient(90deg, #232b17, #2a3830 50%, #232b17); }
+.ed-base { width: 20cqw; height: 1.1cqw; margin: 0 auto; border-radius: 1cqw; background: #232b17; box-shadow: 0 1cqw 2cqw -1cqw rgb(26 33 16 / 0.5); }
+.ed-phone { position: absolute; left: 0; bottom: 0; width: 25%; background: #14190d; border-radius: 3.4cqw; padding: 0.9cqw; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14), 0 3cqw 4cqw -2cqw rgb(26 33 16 / 0.65); }
+.ed-screen { background: #f8faf3; border-radius: 2.6cqw; overflow: hidden; padding-top: 2.6cqw; }
+.ed-phone img { display: block; width: 100%; height: auto; background: #f8faf3; }
+.ed-notch { position: absolute; top: 1.5cqw; left: 50%; width: 6cqw; height: 1.1cqw; transform: translateX(-50%); background: #14190d; border-radius: 1cqw; z-index: 1; }
 @media (max-width: 639px) {
   .v2-ed { aspect-ratio: 100 / 80; }
   .ed-phone { width: 36%; border-radius: 5cqw; padding: 1.3cqw; }
@@ -215,7 +219,7 @@ html:has(.v2) { scroll-padding-top: 5rem; scroll-behavior: smooth; }
 @keyframes v2-wissel { from { opacity: 0; translate: 0 5px; } to { opacity: 1; translate: 0 0; } }
 @keyframes v2-teken-v { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 @keyframes v2-teken-h { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes v2-kopschaduw { from { box-shadow: 0 0 0 rgb(12 26 19 / 0); } to { box-shadow: 0 12px 28px -20px rgb(12 26 19 / 0.4); } }
+@keyframes v2-kopschaduw { from { box-shadow: 0 0 0 rgb(26 33 16 / 0); } to { box-shadow: 0 12px 28px -20px rgb(26 33 16 / 0.4); } }
 @keyframes v2-telefoon-scroll { from { translate: -26px 22px; } to { translate: 0 0; } }
 
 /* Lijnen: de basislijn staat er altijd, de accentlijn trekt zich mee met het scrollen (zonder ondersteuning blijft alleen de basislijn). */
@@ -236,7 +240,7 @@ html:has(.v2) { scroll-padding-top: 5rem; scroll-behavior: smooth; }
   .v2-wissel { animation: v2-wissel 240ms ease-out both; }
 
   .v2-btn { transition: background-color 180ms ease, transform 180ms ease, box-shadow 180ms ease; }
-  .v2-btn:hover { transform: translateY(-1px); box-shadow: 0 10px 22px -14px rgb(11 46 32 / 0.6); }
+  .v2-btn:hover { transform: translateY(-1px); box-shadow: 0 10px 22px -14px rgb(31 43 16 / 0.6); }
   .v2-btn:active { transform: translateY(0) scale(0.98); box-shadow: none; }
   .v2 .v2-header a:not(.v2-btn) { transition: background-color 160ms ease, color 160ms ease; }
 }
@@ -268,7 +272,7 @@ html:has(.v2) { scroll-padding-top: 5rem; scroll-behavior: smooth; }
 
 /* "Nee" in de prijsvergelijking: gedempt, maar nog steeds met genoeg contrast (geen opacity). */
 .v2 .v2-nee { color: var(--v2-ink2); }
-.v2 .v2-lit .v2-nee { color: #b9d2c3; }
+.v2 .v2-lit .v2-nee { color: #c9d6aa; }
 
 
 /* ---- Publieke pagina's (marketing, kennisbank, blog, inloggen, juridisch): dezelfde stijl via tokens ----
@@ -300,11 +304,11 @@ html[data-v2-thema="donker"] .v2-site { --warning: #fbbf24; --destructive: #f871
 .v2-site .rounded-xl.border.bg-card {
   border-radius: 1.5rem;
   border-color: var(--v2-line);
-  box-shadow: 0 1px 2px rgb(12 26 19 / 0.04);
+  box-shadow: 0 1px 2px rgb(26 33 16 / 0.04);
 }
 @media (prefers-reduced-motion: no-preference) {
   .v2-site a.group.rounded-xl.border { transition: transform 240ms ease, box-shadow 240ms ease, border-color 240ms ease; }
-  .v2-site a.group.rounded-xl.border:hover { transform: translateY(-3px); box-shadow: 0 22px 44px -26px rgb(12 26 19 / 0.35); border-color: color-mix(in srgb, var(--v2-accent) 35%, var(--v2-line)); }
+  .v2-site a.group.rounded-xl.border:hover { transform: translateY(-3px); box-shadow: 0 22px 44px -26px rgb(26 33 16 / 0.35); border-color: color-mix(in srgb, var(--v2-accent) 35%, var(--v2-line)); }
 }
 /* Knoppen (LinkButton/Button): pil, zelfde hoogte en gewicht als .v2-btn */
 .v2-site a.inline-flex.rounded-md, .v2-site button.inline-flex.rounded-md { border-radius: 999px; font-weight: 600; }
@@ -317,7 +321,7 @@ html[data-v2-thema="donker"] .v2-site { --warning: #fbbf24; --destructive: #f871
 .v2-site span.rounded-full.bg-primary.text-primary-foreground { background: var(--v2-deep); color: #cdeed9; }
 @media (prefers-color-scheme: dark) { html:not([data-v2-thema="licht"]) .v2-site span.rounded-full.bg-primary.text-primary-foreground { background: var(--v2-soft); color: var(--v2-accent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--v2-accent) 30%, transparent); } }
 html[data-v2-thema="donker"] .v2-site span.rounded-full.bg-primary.text-primary-foreground { background: var(--v2-soft); color: var(--v2-accent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--v2-accent) 30%, transparent); }
-.v2-site .shadow-xl, .v2-site .shadow-lg { box-shadow: 0 1px 2px rgb(12 26 19 / 0.05), 0 28px 44px -28px rgb(12 26 19 / 0.4); }
+.v2-site .shadow-xl, .v2-site .shadow-lg { box-shadow: 0 1px 2px rgb(26 33 16 / 0.05), 0 28px 44px -28px rgb(26 33 16 / 0.4); }
 .v2-site .blur-2xl { display: none; }
 /* Antwoordblok bovenaan (GeoAnswer) */
 .v2-geo { border: 1px solid color-mix(in srgb, var(--v2-accent) 22%, var(--v2-line)); background: var(--v2-soft); border-radius: 1.25rem; padding: 1.1rem 1.4rem; font-size: 1rem; line-height: 1.6; }
