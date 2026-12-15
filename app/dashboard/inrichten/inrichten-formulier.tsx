@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import { startInrichtingAction, type InrichtFormState } from "@/app/lib/actions/inrichten";
 import { Button } from "@/app/components/shadcn/button";
 import { Input } from "@/app/components/shadcn/input";
@@ -12,8 +12,17 @@ export function InrichtFormulier({ pro }: { pro: boolean }) {
   const [state, actie, bezig] = useActionState<InrichtFormState, FormData>(startInrichtingAction, null);
   const [prijsBasis, setPrijsBasis] = useState("VERKOOP");
   const f = state?.fouten ?? {};
+  // Geen action={...} op het formulier: React zou het na elke poging leegmaken (ook het gekozen bestand).
   return (
-    <form action={actie} className="flex flex-col gap-5" noValidate>
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        const data = new FormData(e.currentTarget);
+        startTransition(() => actie(data));
+      }}
+      className="flex flex-col gap-5"
+      noValidate
+    >
       {state?.error && <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm font-medium text-destructive">{state.error}</p>}
 
       <Field label="Je prijslijst" htmlFor="inr-bestand" hint="Excel (.xlsx) of CSV, maximaal 5 MB. Met een kopregel en per rij een onderdeel of materiaal met een prijs." error={f.bestand}>

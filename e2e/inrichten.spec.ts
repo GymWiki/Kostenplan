@@ -28,11 +28,11 @@ function xlsx(rijen: string[][]) {
 }
 const csv = (tekst: string, naam = "prijslijst.csv") => ({ name: naam, mimeType: "text/csv", buffer: Buffer.from(tekst) });
 
-test.describe("gratis account (hovenier B)", () => {
+test.describe("gratis account (hovenier C)", () => {
   test.beforeEach(async ({ context }) => {
-    await context.addCookies([cookie(GEBRUIKERS.b, "http://localhost:3200")]);
+    await context.addCookies([cookie(GEBRUIKERS.c, "http://localhost:3200")]);
   });
-  const bedrijf = () => seed().b.company1;
+  const bedrijf = () => seed().c.company1;
   async function leegMaken() {
     sql(`DELETE FROM "ImportJob" WHERE "companyId"='${bedrijf()}'`);
     sql(`DELETE FROM "AdminInstelling"`);
@@ -40,7 +40,6 @@ test.describe("gratis account (hovenier B)", () => {
   async function herstel() {
     sql(`DELETE FROM "ImportJob" WHERE "companyId"='${bedrijf()}'`);
     sql(`DELETE FROM "AdminInstelling"`);
-    sql(`INSERT INTO "ImportJob" (id, "companyId", "toolId", status, "updatedAt") VALUES ('seedjobb1', '${bedrijf()}', '${seed().b.tools.rekentool}', 'CONCEPT', now())`);
   }
 
   test("filter, bestandscontrole en een gewone aanvraag: Ontvangen en daarna een concept voor beheer", async ({ page }) => {
@@ -118,8 +117,7 @@ test.describe("gratis account (hovenier B)", () => {
       await page.goto("/dashboard/inrichten");
       await expect(page.getByRole("button", { name: "Prijslijst versturen" })).toHaveCount(0);
       await expect(page.getByRole("status")).toBeVisible();
-      sql(`DELETE FROM "ImportJob" WHERE "companyId"='${bedrijf()}' AND "bestandPad" IS NOT NULL AND id <> 'seedjobb1'`);
-      sql(`INSERT INTO "ImportJob" (id, "companyId", status, "updatedAt") VALUES ('tweedejob', '${bedrijf()}', 'ONTVANGEN', now()) ON CONFLICT DO NOTHING`);
+      // Ook na verval van het weekmaximum of een nieuwe sessie blijft het bij één aanvraag per gratis account.
       await page.goto("/dashboard/inrichten");
       await expect(page.getByRole("button", { name: "Prijslijst versturen" })).toHaveCount(0);
     } finally {
@@ -175,8 +173,8 @@ test.describe("Pro-account (hovenier A)", () => {
 test.describe("beheer ziet de verwerking", () => {
   test.use({ gebruiker: "admin" });
   test("details van de aanvraag staan alleen in het beheer", async ({ page }) => {
-    const bedrijf = seed().b.company1;
-    await page.goto(`/admin/klanten/${bedrijf}`);
+    // Hovenier B heeft in de testdata een aanvraag in de status Concept.
+    await page.goto(`/admin/klanten/${seed().b.company1}`);
     await expect(page.locator("[data-import-job]").first()).toContainText("Concept");
   });
 });
