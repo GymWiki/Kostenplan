@@ -114,6 +114,7 @@ export default async function AdminKlant({ params, searchParams }: { params: Pro
                   {(j.kvkNummer || j.websiteUrl) && <p className="text-muted-foreground">KvK: {j.kvkNummer ?? "–"} · Website: {j.websiteUrl ?? "–"}</p>}
                   {j.conceptDraft && <p className="text-muted-foreground">Concept gemaakt · {aantalMeldingen} meldingen{meta?.blokkerend ? " (met blokkades)" : ""}{meta?.model ? ` · ${meta.model}` : ""}</p>}
                   {fouten.map((f, i) => <p key={i} role="alert" className="text-destructive">{f.tekst}</p>)}
+                  {j.conceptDraft && <Link href={`/admin/inrichtingen/${j.id}`} className="mt-2 inline-block text-sm font-semibold underline">Open review</Link>}
                   {j.status === "ONTVANGEN" && (
                     <form action={verwerkImportOpnieuwAction} className="mt-2">
                       <input type="hidden" name="jobId" value={j.id} />

@@ -366,6 +366,11 @@ model Tool {
   // Sleutel van het browser-concept waaruit deze rekentool is aangemaakt (idempotent importeren).
   importSleutel String?
 
+  // Een voorbeeld dat ons team voor een gratis account heeft ingericht: tot deze datum te bekijken en uit te proberen, maar niet live te
+  // zetten, in te sluiten, te delen of te wijzigen. Leeg = een gewone rekentool. Het beperken zelf gebeurt in de database (trigger
+  // kp_blokkeer_preview) zolang het bedrijf geen Pro heeft; bij Pro vervalt de beperking meteen.
+  previewVerlooptOp DateTime?
+
   naam   String
   // Uniek binnen het bedrijf (niet globaal) — de publieke URL is
   // /t/[bedrijfsslug]/[toolslug], dus alleen de combinatie hoeft uniek te
@@ -1440,6 +1445,9 @@ model ImportJob {
   updatedAt DateTime @updatedAt
 
   reviewSessies ReviewSessie[]
+  vragen        ImportVraag[]
+  // Welke onderdelen (id in het concept) bij de review zijn goedgekeurd.
+  goedgekeurd   Json?
 
   @@index([companyId])
   @@index([status, createdAt])
@@ -1493,4 +1501,18 @@ model AdminInstelling {
   // Maximaal aantal gratis concepten per week; daarboven komt een aanvraag op de wachtlijst.
   maxGratisConceptenPerWeek Int      @default(10)
   updatedAt                 DateTime @updatedAt
+}
+
+// Een vraag van ons team aan de hovenier bij een inrichtingsaanvraag (bijv. een ontbrekende prijs), en het antwoord.
+model ImportVraag {
+  id           String    @id @default(cuid())
+  importJobId  String
+  importJob    ImportJob @relation(fields: [importJobId], references: [id], onDelete: Cascade)
+  vraag        String
+  antwoord     String?
+  gesteldDoor  String
+  gesteldOp    DateTime  @default(now())
+  beantwoordOp DateTime?
+
+  @@index([importJobId])
 }

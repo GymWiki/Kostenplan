@@ -110,3 +110,15 @@ export async function startInrichtingAction(_vorige: InrichtFormState, formData:
   revalidatePath("/dashboard/inrichten");
   redirect("/dashboard/inrichten");
 }
+
+// Het antwoord van de hovenier op een vraag van ons team. Alleen een vraag van de eigen aanvraag, en maar één keer.
+export async function beantwoordVraagAction(vraagId: string, antwoord: string): Promise<{ ok: true } | { ok: false; fout: string }> {
+  const { company, adminModus } = await requireActiveCompany();
+  if (adminModus) return { ok: false, fout: "Dit kan niet in de beheerdersmodus." };
+  const tekst = antwoord.replace(/[\u0000-\u001f\u007f<>]/g, " ").trim().slice(0, 1000);
+  if (tekst.length < 1) return { ok: false, fout: "Schrijf eerst je antwoord." };
+  const r = await prisma.importVraag.updateMany({ where: { id: vraagId, antwoord: null, importJob: { companyId: company.id } }, data: { antwoord: tekst, beantwoordOp: new Date() } });
+  if (r.count === 0) return { ok: false, fout: "Deze vraag is al beantwoord of bestaat niet meer." };
+  revalidatePath("/dashboard/inrichten");
+  return { ok: true };
+}

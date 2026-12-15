@@ -8,7 +8,7 @@ import path from "node:path";
 const TOEGESTAAN = [
   /^app\/admin\//,
   /^app\/lib\/admin[^/]*\.(ts|tsx)$/,
-  /^app\/lib\/actions\/admin\.ts$/,
+  /^app\/lib\/actions\/admin(-inrichten)?\.ts$/,
   /^app\/lib\/prisma\.ts$/,
   /^app\/components\/dashboard\/admin-banner\.tsx$/,
   // De inrichting: alleen de verwerking (beheer) en de ene plek die de interne status vertaalt naar wat de hovenier mag zien.
@@ -44,13 +44,15 @@ describe("interne tabellen", () => {
 
 describe("admin-acties", () => {
   it("elke actie begint met requireAdmin()", () => {
-    const tekst = fs.readFileSync("app/lib/actions/admin.ts", "utf8");
+    for (const bestand of ["app/lib/actions/admin.ts", "app/lib/actions/admin-inrichten.ts"]) {
+    const tekst = fs.readFileSync(bestand, "utf8");
     const delen = tekst.split(/export async function /).slice(1);
     expect(delen.length).toBeGreaterThan(0);
     for (const d of delen) {
       const naam = d.split("(")[0];
       const eersteRegels = d.split("\n").slice(0, 3).join("\n");
       expect(eersteRegels, `${naam} moet met requireAdmin() beginnen`).toContain("await requireAdmin()");
+    }
     }
   });
 

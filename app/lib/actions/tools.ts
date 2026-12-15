@@ -294,6 +294,8 @@ export async function duplicateToolAction(formData: FormData) {
     },
   });
   if (!origineel) return;
+  // Een voorbeeld van ons team kan niet worden gekopieerd tot een gewone rekentool.
+  if (origineel.previewVerlooptOp && effectiveTier(company) !== "PRO") return;
 
   if (!(await canCreateTool(company.id, effectiveTier(company)))) return;
 
@@ -458,6 +460,8 @@ export async function updateToolStatusAction(toolId: string, status: ToolStatus)
   const { company, tool } = await requireActiveTool(toolId);
 
   if (status === "GEPUBLICEERD" && tool.status !== "GEPUBLICEERD") {
+    // Een voorbeeld gaat pas live met Pro (de database houdt dit ook tegen).
+    if (tool.previewVerlooptOp && effectiveTier(company) !== "PRO") return;
     if (!(await canPublishTool(company.id, effectiveTier(company)))) return;
   }
 

@@ -14,6 +14,8 @@ import type { VragenlijstType } from "./vragenlijst";
 export type Melding = { onderdeel: string | null; veld: string; ernst: "blokkerend" | "let-op" | "info"; tekst: string; bronRij?: number };
 
 export type OnderdeelBron = {
+  // Het id van het onderdeel in het concept, zodat de bron ook na aanpassen en weghalen bij het juiste onderdeel blijft.
+  id: string;
   template: string;
   zekerheid: number;
   opmerking: string;
@@ -60,7 +62,8 @@ export function bouwConcept(invoer: { bedrijfsnaam: string; ruw: Pick<Ruwe, "rij
       } else meld("eenheid", "blokkerend", "Geen eenheid in het bestand en geen standaard bekend.");
     }
 
-    const bron: OnderdeelBron = { template: template?.id ?? "overig", zekerheid: o.zekerheid, opmerking: kort(o.opmerking, 300), materialen: [], extras: [] };
+    const werkId = nieuweId();
+    const bron: OnderdeelBron = { id: werkId, template: template?.id ?? "overig", zekerheid: o.zekerheid, opmerking: kort(o.opmerking, 300), materialen: [], extras: [] };
 
     const lees = (r: { bronRij: number; naam: string; prijsTekst: string; zekerheid: number }, soort: "materiaal" | "extra") => {
       const cellen = rijen.get(r.bronRij);
@@ -158,7 +161,7 @@ export function bouwConcept(invoer: { bedrijfsnaam: string; ruw: Pick<Ruwe, "rij
     const fout = eenheid ? valideerDraft(draft) : null;
     // Ontbrekende prijzen zijn al gemeld; een andere afkeuring van de bestaande controle komt er als melding bij.
     if (fout && !fout.toLowerCase().includes("prijs")) meld("onderdeel", "blokkerend", fout);
-    werkzaamheden.push({ id: nieuweId(), actief: true, icoon: preset?.icoon ?? null, presetId: preset?.id ?? null, draft });
+    werkzaamheden.push({ id: werkId, actief: true, icoon: preset?.icoon ?? null, presetId: preset?.id ?? null, draft });
     bronnen.push(bron);
   }
 

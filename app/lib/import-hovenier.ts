@@ -5,11 +5,16 @@ import { hovenierStatus, type HovenierStatus } from "@/app/lib/admin-status";
 
 // Wat de hovenier van zijn aanvraag mag zien: een neutrale status en de datum. Geen interne status, bestand, vragenlijst of
 // verwerkingsdetails (die staan alleen in de beheertabellen en komen hier nooit uit).
-export type InrichtStatus = { status: HovenierStatus; aangevraagdOp: Date };
+export type InrichtVraag = { id: string; vraag: string; antwoord: string | null };
+export type InrichtStatus = { status: HovenierStatus; aangevraagdOp: Date; vragen: InrichtVraag[] };
 
 export async function laadInrichtStatus(companyId: string): Promise<InrichtStatus | null> {
-  const job = await prisma.importJob.findFirst({ where: { companyId }, orderBy: { createdAt: "desc" }, select: { status: true, createdAt: true } });
-  return job ? { status: hovenierStatus(job.status), aangevraagdOp: job.createdAt } : null;
+  const job = await prisma.importJob.findFirst({
+    where: { companyId },
+    orderBy: { createdAt: "desc" },
+    select: { status: true, createdAt: true, vragen: { orderBy: { gesteldOp: "asc" }, select: { id: true, vraag: true, antwoord: true } } },
+  });
+  return job ? { status: hovenierStatus(job.status), aangevraagdOp: job.createdAt, vragen: job.vragen } : null;
 }
 
 export async function heeftAanvraagVoorGebruiker(userId: string): Promise<boolean> {

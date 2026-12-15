@@ -8,6 +8,10 @@ export const MAILTEKSTEN = {
     onderwerp: "We hebben je prijslijst ontvangen",
     tekst: (bedrijf: string) => `Hallo ${bedrijf},\n\nBedankt! Ons team heeft je prijslijst ontvangen en gaat ermee aan de slag. Je ziet de voortgang in je dashboard onder Rekentools. We laten het je weten zodra je rekentool klaarstaat.\n\nHet team van Kostenplan`,
   },
+  vraag: {
+    onderwerp: "Ons team heeft een vraag over je prijslijst",
+    tekst: (bedrijf: string) => `Hallo ${bedrijf},\n\nOns team heeft een vraag over je prijslijst, zodat we je rekentool goed kunnen inrichten. Je vindt de vraag in je dashboard onder Wij richten je rekentool in.\n\nHet team van Kostenplan`,
+  },
   klaar: {
     onderwerp: "Je rekentool staat klaar",
     tekst: (bedrijf: string) => `Hallo ${bedrijf},\n\nJe rekentool staat klaar. Ons team heeft hem voor je ingericht. Open je dashboard onder Rekentools om hem te bekijken en uit te proberen.\n\nHet team van Kostenplan`,

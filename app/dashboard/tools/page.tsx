@@ -7,6 +7,7 @@ import { bouwStatistiek } from "@/app/lib/weergave/statistiek";
 import { RekentoolsLijst } from "./rekentools-lijst";
 import { laadInrichtStatus } from "@/app/lib/import-hovenier";
 import { InrichtKaart } from "./inrichten-kaart";
+import { isPreviewBeperkt, previewStatus, previewTekst } from "@/app/lib/preview";
 
 export const metadata: Metadata = { title: "Rekentools" };
 
@@ -57,6 +58,7 @@ export default async function ToolsOverzichtPage({
         id: t.id,
         naam: t.naam,
         live: t.status === "GEPUBLICEERD",
+        voorbeeld: isPreviewBeperkt(previewStatus(t.previewVerlooptOp, tier)) ? previewTekst(previewStatus(t.previewVerlooptOp, tier)) : undefined,
         aantalWerkzaamheden: t._count.products,
         leadsDezeMaand: perTool.get(t.id) ?? 0,
         nieuweLeads: nieuwePerTool.get(t.id) ?? 0,

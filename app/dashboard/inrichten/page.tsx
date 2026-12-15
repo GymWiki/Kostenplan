@@ -5,6 +5,7 @@ import { requireActiveCompany } from "@/app/lib/dal";
 import { effectiveTier } from "@/app/lib/subscription";
 import { laadInrichtStatus } from "@/app/lib/import-hovenier";
 import { InrichtFormulier } from "./inrichten-formulier";
+import { VraagFormulier } from "./vraag-formulier";
 
 export const metadata: Metadata = { title: "Wij richten je rekentool in" };
 // De verwerking draait na het versturen op de achtergrond van deze pagina.
@@ -42,6 +43,12 @@ export default async function InrichtenPage() {
           })}
         </ol>
         <p role="status" className="text-base text-foreground">{UITLEG[status.status]}</p>
+        {status.vragen.length > 0 && (
+          <section aria-labelledby="inr-vragen" className="flex flex-col gap-3">
+            <h2 id="inr-vragen" className="text-lg font-bold text-foreground">Een vraag van ons team</h2>
+            {status.vragen.map((v) => <VraagFormulier key={v.id} id={v.id} vraag={v.vraag} antwoord={v.antwoord} />)}
+          </section>
+        )}
         <Link href="/dashboard/tools" className="w-fit text-sm font-semibold underline">Naar Rekentools</Link>
       </div>
     );

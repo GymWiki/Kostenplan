@@ -205,7 +205,8 @@ export const requireDraftCalculatorConfig = cache(async (toolId: string) => {
 export async function canCreateTool(companyId: string, tier: ReturnType<typeof effectiveTier>) {
   const limiet = PLAN_LIMITS[tier].maxActiveTools;
   if (limiet === null) return true;
-  const aantal = await prisma.tool.count({ where: { companyId, deletedAt: null } });
+  // Een voorbeeld van ons team telt niet mee voor de limiet.
+  const aantal = await prisma.tool.count({ where: { companyId, deletedAt: null, previewVerlooptOp: null } });
   return aantal < limiet;
 }
 
@@ -220,7 +221,8 @@ export async function canCreateTool(companyId: string, tier: ReturnType<typeof e
 export async function canPublishTool(companyId: string, tier: ReturnType<typeof effectiveTier>) {
   const limiet = PLAN_LIMITS[tier].maxActiveTools;
   if (limiet === null) return true;
-  const aantal = await prisma.tool.count({ where: { companyId, deletedAt: null } });
+  // Een voorbeeld van ons team telt niet mee voor de limiet.
+  const aantal = await prisma.tool.count({ where: { companyId, deletedAt: null, previewVerlooptOp: null } });
   return aantal <= limiet;
 }
 
