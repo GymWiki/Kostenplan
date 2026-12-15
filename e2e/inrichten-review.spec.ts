@@ -165,7 +165,7 @@ test("van aanvraag tot voorbeeld: review, vraag, op Klaar zetten, beperkingen, v
 
 test("een Pro-account krijgt de rekentool meteen volledig vrijgegeven (geen voorbeeld)", async ({ browser }) => {
   test.setTimeout(180_000);
-  const A = seed().a2.company1;
+  const A = seed().a3.company1;
   const opruimen = () => {
     for (const t of sql(`SELECT id FROM "Tool" WHERE "companyId"='${A}' AND "importSleutel" LIKE 'inrichting-%'`).split("\n").filter(Boolean)) sql(`DELETE FROM "Tool" WHERE id='${t}'`);
     sql(`DELETE FROM "ImportJob" WHERE "companyId"='${A}'`);
@@ -173,7 +173,7 @@ test("een Pro-account krijgt de rekentool meteen volledig vrijgegeven (geen voor
   };
   opruimen();
   const hovenier = await browser.newContext({ baseURL: "http://localhost:3200" });
-  await hovenier.addCookies([cookie(GEBRUIKERS.a2, "http://localhost:3200")]);
+  await hovenier.addCookies([cookie(GEBRUIKERS.a3, "http://localhost:3200")]);
   const beheer = await browser.newContext({ baseURL: "http://localhost:3200" });
   await beheer.addCookies([cookie(GEBRUIKERS.admin, "http://localhost:3200")]);
   const h = await hovenier.newPage();
