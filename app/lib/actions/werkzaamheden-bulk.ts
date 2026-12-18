@@ -1,7 +1,8 @@
 "use server";
 
 import { requireActiveCompany, requireActiveTool } from "@/app/lib/dal";
-import { prisma, prismaBasis } from "@/app/lib/prisma";
+import { prisma } from "@/app/lib/prisma";
+import { logAdminActie } from "@/app/lib/admin-log";
 import { bulkAudit } from "@/app/lib/bulk-audit";
 import { leesAdminSessie } from "@/app/lib/admin-modus";
 import { CONFLICT_MELDING, draftBasis, draftVanProduct, type ProductMetRelaties, type WerkzaamheidDraft } from "@/app/lib/werkzaamheid";
@@ -69,18 +70,10 @@ export async function slaWerkzaamhedenBulkAction(items: BulkItem[]): Promise<Bul
   }
 
   if (sessie) {
-    await prismaBasis.adminAuditLog
-      .create({
-        data: {
-          adminUserId: sessie.adminUserId,
-          adminEmail: sessie.adminEmail,
-          companyId: sessie.companyId,
-          model: "Product",
-          actie: "bulk-update",
-          nieuw: { rijen: items.length, onderdelen: items.map((i) => i.productId).slice(0, 50) },
-        },
-      })
-      .catch((e) => console.error("[admin-audit] bulk loggen mislukt", e));
+    await logAdminActie(
+      { id: sessie.adminUserId, email: sessie.adminEmail },
+      { companyId: sessie.companyId, model: "Product", actie: "bulk-update", nieuw: { rijen: items.length, onderdelen: items.map((i) => i.productId).slice(0, 50) } }
+    ).catch((e) => console.error("[admin-audit] bulk loggen mislukt", e));
   }
 
   const nu = await prisma.product.findMany({ where: { id: { in: items.map((i) => i.productId) } }, include: PRODUCT_INCLUDE });

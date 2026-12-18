@@ -712,7 +712,7 @@ export function RekentoolEditor(props: EditorProps) {
     </div>
   );
 
-  const zetTabelStatus = useCallback((s: TabelOpslagStatus) => setOpslag({ status: s.status, fout: s.fout, ongeldig: s.ongeldig, opnieuw: s.opnieuw }), []);
+  const zetTabelStatus = useCallback((s: TabelOpslagStatus) => setOpslag({ status: s.status, fout: s.fout, ongeldig: s.ongeldig, opnieuw: s.opnieuw }), [setOpslag]);
   const nietOpgeslagen = opslag.status === "fout" || opslag.ongeldig;
 
   // Terug (mobiel): eerst openstaande wijzigingen laten opslaan (het paneel
