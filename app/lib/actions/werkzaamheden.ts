@@ -165,7 +165,7 @@ export async function createWerkzaamheidAction(
 
   const limiet = PLAN_LIMITS[effectiveTier(company)].maxProductsPerCompany;
   if (limiet !== null) {
-    const aantal = await prisma.product.count({ where: { tool: { companyId: company.id } } });
+    const aantal = await prisma.product.count({ where: { tool: { companyId: company.id, previewVerlooptOp: null } } });
     if (aantal >= limiet) {
       return {
         ok: false,

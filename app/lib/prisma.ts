@@ -40,7 +40,7 @@ export const prismaHaak =
   globalVoorHaak.prismaHaak ?? new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL, max: 1 }) });
 globalVoorHaak.prismaHaak = prismaHaak;
 
-export const prisma = prismaBasis.$extends({
+const metSnapshotHaak = prismaBasis.$extends({
   name: "snapshot-publicatie",
   query: {
     $allModels: {
@@ -63,6 +63,59 @@ export const prisma = prismaBasis.$extends({
           plan.verwerkSchrijfactie(voorIds, na);
         } catch {
           // publiceren mag opslaan nooit laten mislukken
+        }
+        return resultaat;
+      },
+    },
+  },
+});
+
+// Auditlog voor de admin-modus ("Open in editor namens klant"): elke schrijfactie die een beheerder namens een klant doet, komt met
+// wie/wat/wanneer en de oude en nieuwe waarde in AdminAuditLog. Zonder admin-sessie (de gewone situatie) kost dit niets: één cookie-check.
+// Het log gebruikt de eigen verbinding van prismaHaak en mislukt nooit de schrijfactie zelf.
+export const prisma = metSnapshotHaak.$extends({
+  name: "admin-audit",
+  query: {
+    $allModels: {
+      async $allOperations({ model, operation, args, query }) {
+        const audit = await import("@/app/lib/admin-audit");
+        if (!audit.SCHRIJF_ACTIES.has(operation) || audit.NIET_AUDITEN.has(model)) return query(args);
+        const { leesAdminSessie } = await import("@/app/lib/admin-modus");
+        const sessie = await leesAdminSessie().catch(() => null);
+        if (!sessie) return query(args);
+
+        type Rij = Record<string, unknown>;
+        const delegate = (prismaHaak as unknown as Record<string, { findMany: (a: unknown) => Promise<Rij[]> }>)[model.charAt(0).toLowerCase() + model.slice(1)];
+        const where = (args as { where?: unknown }).where;
+        const leestOud = operation === "update" || operation === "updateMany" || operation === "upsert" || operation === "delete" || operation === "deleteMany";
+        let oud: Rij[] = [];
+        if (leestOud && delegate) oud = await delegate.findMany({ where, take: 20 }).catch(() => []);
+
+        const resultaat = await query(args);
+        try {
+          const enkel = resultaat && typeof resultaat === "object" && !Array.isArray(resultaat) && !("count" in (resultaat as object)) ? (resultaat as Rij) : null;
+          let verschil: { oud: Rij | null; nieuw: Rij | null };
+          if (operation === "create") verschil = audit.verschil(null, enkel);
+          else if (operation === "update" || operation === "upsert") verschil = audit.verschil(oud[0] ?? null, enkel);
+          else if (operation === "delete") verschil = audit.verschil(oud[0] ?? null, null);
+          else if (operation === "updateMany") verschil = { oud: { ids: oud.map((r) => r.id) }, nieuw: (args as { data?: Rij }).data ?? null };
+          else if (operation === "deleteMany") verschil = { oud: { ids: oud.map((r) => r.id) }, nieuw: null };
+          else verschil = { oud: null, nieuw: { aantal: Array.isArray(resultaat) ? resultaat.length : (resultaat as { count?: number })?.count ?? null } };
+          const json = (v: Rij | null) => (v === null ? undefined : (JSON.parse(JSON.stringify(v)) as import("@/app/generated/prisma/client").Prisma.InputJsonValue));
+          await prismaHaak.adminAuditLog.create({
+            data: {
+              adminUserId: sessie.adminUserId,
+              adminEmail: sessie.adminEmail,
+              companyId: sessie.companyId,
+              model,
+              actie: operation,
+              recordId: typeof enkel?.id === "string" ? enkel.id : typeof oud[0]?.id === "string" ? (oud[0].id as string) : null,
+              oud: json(verschil.oud),
+              nieuw: json(verschil.nieuw),
+            },
+          });
+        } catch (e) {
+          console.error("[admin-audit] loggen mislukt", e);
         }
         return resultaat;
       },

@@ -117,16 +117,18 @@ export async function kopieerWerkzaamheidAction(
   const { company, tool } = await requireActiveTool(doelToolId);
   const bron = await prisma.product.findFirst({
     where: { id: bronProductId, tool: { companyId: company.id, deletedAt: null } },
-    include: { materiaalCategorieen: { include: { materialen: true } }, extraOpties: true, tool: { select: { costSettings: { select: { arbeidStapEenheid: true } } } } },
+    include: { materiaalCategorieen: { include: { materialen: true } }, extraOpties: true, tool: { select: { previewVerlooptOp: true, costSettings: { select: { arbeidStapEenheid: true } } } } },
   });
   if (!bron) return { ok: false, error: "Dit onderdeel bestaat niet meer." };
+  // Onderdelen van een voorbeeld van ons team zijn niet te kopiëren.
+  if (bron.tool.previewVerlooptOp && effectiveTier(company) !== "PRO") return { ok: false, error: "Dit onderdeel kan niet worden gekopieerd." };
   // Rekent de andere rekentool in een andere eenheid? Dan houdt het gekopieerde onderdeel zijn eigen eenheid, zodat zijn werktempo niets anders gaat betekenen.
   const doelEenheid = (await prisma.costSettings.findUnique({ where: { toolId: doelToolId }, select: { arbeidStapEenheid: true } }))?.arbeidStapEenheid ?? "UUR";
   const bronEenheid = bron.werktempoEenheid ?? bron.tool.costSettings?.arbeidStapEenheid ?? "UUR";
   const kopieEenheid = bronEenheid === doelEenheid ? null : bronEenheid;
 
   const limiet = PLAN_LIMITS[effectiveTier(company)].maxProductsPerCompany;
-  if (limiet !== null && (await prisma.product.count({ where: { tool: { companyId: company.id } } })) >= limiet) {
+  if (limiet !== null && (await prisma.product.count({ where: { tool: { companyId: company.id, previewVerlooptOp: null } } })) >= limiet) {
     return { ok: false, error: `Je hebt de limiet van ${limiet} onderdelen voor het Gratis-pakket bereikt.` };
   }
   const order = await prisma.product.count({ where: { toolId: doelToolId } });

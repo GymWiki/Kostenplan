@@ -33,7 +33,7 @@ export async function laadEditorProps(toolId: string, paneel: string | undefined
     prisma.branding.findUnique({ where: { toolId } }).then((b) => b ?? prisma.branding.create({ data: { toolId } })),
     prisma.costSettings.findUnique({ where: { toolId } }).then((c) => c ?? prisma.costSettings.create({ data: { toolId } })),
     prisma.tool.findMany({
-      where: { companyId: company.id, deletedAt: null, id: { not: toolId } },
+      where: { companyId: company.id, deletedAt: null, id: { not: toolId }, previewVerlooptOp: null },
       orderBy: { order: "asc" },
       take: 50,
       select: { id: true, naam: true, products: { orderBy: { order: "asc" }, select: { id: true, naam: true } } },

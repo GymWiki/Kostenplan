@@ -7,7 +7,7 @@ import { execFileSync } from "node:child_process";
 const { cookie, GEBRUIKERS } = require("../scripts/test/ids.js");
 
 export type Gebruiker = keyof typeof GEBRUIKERS;
-export type Seed = { a1: SeedA; a2: SeedA; a3: SeedA; b: { company1: string; tools: { rekentool: string } } };
+export type Seed = { a1: SeedA; a2: SeedA; a3: SeedA; b: { company1: string; tools: { rekentool: string } }; c: { company1: string }; d: { company1: string } };
 export type SeedA = { bedrijfSlug: string; tuinaanlegSlug: string; factuurTokens: Record<string, string>; offerteTokens: Record<string, string>; company1: string; company2: string; tools: { tuinaanleg: string; onderhoud: string; heggen: string }; leads: Record<string, string>; facturen: Record<string, string> };
 
 export const seed = (): Seed => JSON.parse(fs.readFileSync(path.join(__dirname, "../test-results/seed.json"), "utf8"));
@@ -88,7 +88,7 @@ export async function rustig(page: Page) {
 }
 
 // Maskeert wat per dag verandert (datums, "x dagen geleden") bij visuele regressie.
-export const dynamisch = (page: Page) => [page.locator("time"), page.getByText(/\d+ (dagen?|uur|minuten) (geleden|te laat)|oktober|november|september|\d{1,2}-\d{1,2}-\d{4}/)];
+export const dynamisch = (page: Page) => [page.locator("time"), page.getByText(/\d+ (dagen?|uur|minuten) (geleden|te laat)|januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december|\d{1,2}-\d{1,2}-\d{4}/)];
 
 // Mobiel en desktop draaien parallel: wie data wijzigt, gebruikt een eigen kopie van hovenier A (mobiel = a1, desktop = a2).
 export const eigenA = (projectNaam: string): "a1" | "a2" => (projectNaam === "mobiel" ? "a1" : "a2");

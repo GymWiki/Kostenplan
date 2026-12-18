@@ -45,7 +45,7 @@ function revalidateToolPaths(toolId: string, companySlug: string, toolSlug: stri
 async function magNieuwProduct(company: ActiveCompany) {
   const limiet = PLAN_LIMITS[effectiveTier(company)].maxProductsPerCompany;
   if (limiet === null) return true;
-  const count = await prisma.product.count({ where: { tool: { companyId: company.id } } });
+  const count = await prisma.product.count({ where: { tool: { companyId: company.id, previewVerlooptOp: null } } });
   return count < limiet;
 }
 

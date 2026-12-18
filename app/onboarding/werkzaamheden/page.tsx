@@ -21,7 +21,7 @@ export default async function OnboardingWerkzaamhedenPage() {
 
   const [inTool, inBedrijf] = await Promise.all([
     prisma.product.count({ where: { toolId: tool.id } }),
-    prisma.product.count({ where: { tool: { companyId: company.id } } }),
+    prisma.product.count({ where: { tool: { companyId: company.id, previewVerlooptOp: null } } }),
   ]);
   // Terugknop na het aanmaken: niet nog een keer hetzelfde startpakket tonen.
   if (inTool > 0) redirect("/onboarding/klaar");

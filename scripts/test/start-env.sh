@@ -7,6 +7,8 @@ export DATABASE_URL=postgresql://postgres@127.0.0.1:5433/kp DIRECT_URL=postgresq
 export NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=x
 export PDOK_BASIS_URL=http://127.0.0.1:3299 OFFERTE_VOORBEELDEN=1 TEST_PAGES=1 CHROMIUM_PATH=${CHROMIUM_PATH:-/opt/pw-browsers/chromium-1194/chrome-linux/chrome}
 export MOLLIE_API_KEY=test_dummydummydummydummydummydummy
+# Inrichting: nep-opslag met een testsleutel en een vaste vervanger voor het taalmodel (geen echte aanroepen).
+export SUPABASE_SERVICE_ROLE_KEY=test-service-key IMPORT_AI_STUB=1
 if ! pg_isready -h 127.0.0.1 -p 5433 >/dev/null 2>&1; then
   rm -f /tmp/pgdata/postmaster.pid
   su postgres -c "/usr/lib/postgresql/16/bin/pg_ctl -D /tmp/pgdata -o '-p 5433 -k /tmp' -l /tmp/pg.log start" >/dev/null

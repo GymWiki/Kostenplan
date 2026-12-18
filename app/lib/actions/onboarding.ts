@@ -149,7 +149,7 @@ export async function createStartpakketAction(
   const stapEenheid = tarieven.data.arbeidStapEenheid;
 
   const limiet = PLAN_LIMITS[effectiveTier(company)].maxProductsPerCompany;
-  const bestaand = await prisma.product.count({ where: { tool: { companyId: company.id } } });
+  const bestaand = await prisma.product.count({ where: { tool: { companyId: company.id, previewVerlooptOp: null } } });
   const { aanmaken, over } = verdeelOverRuimte(presets, limiet === null ? null : limiet - bestaand);
 
   await prisma.$transaction(

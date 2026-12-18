@@ -200,13 +200,31 @@ async function seedB() {
   const uid = await maakGebruiker(email);
   const c = await db.company.create({ data: { naam: "Tuinman Bakker", slug: "bakker-b", createdBy: uid, subscriptionTier: "GRATIS", subscriptionStatus: "GEEN", onboardingVoltooid: true, onboardingPortaalBekeken: true, members: { create: { userId: uid } } } });
   const t = await maakTool(c.id, "Mijn rekentool", "mijn-rekentool-b", ["schutting"], 0);
+  // Een inrichtingsaanvraag in de interne lijst (voor de test van het support-dashboard).
+  await db.importJob.create({ data: { companyId: c.id, toolId: t.id, status: "CONCEPT" } });
   return { email, userId: uid, company1: c.id, tools: { rekentool: t.id } };
+}
+
+async function seedC() {
+  const email = GEBRUIKERS.c;
+  const uid = await maakGebruiker(email);
+  const c = await db.company.create({ data: { naam: "Groenhof Tuinen", slug: "groenhof-c", createdBy: uid, subscriptionTier: "GRATIS", subscriptionStatus: "GEEN", onboardingVoltooid: true, onboardingPortaalBekeken: true, members: { create: { userId: uid } } } });
+  return { email, userId: uid, company1: c.id };
+}
+
+async function seedD() {
+  const email = GEBRUIKERS.d;
+  const uid = await maakGebruiker(email);
+  const c = await db.company.create({ data: { naam: "Dijkstra Tuinen", slug: "dijkstra-d", createdBy: uid, subscriptionTier: "GRATIS", subscriptionStatus: "GEEN", onboardingVoltooid: true, onboardingPortaalBekeken: true, members: { create: { userId: uid } } } });
+  return { email, userId: uid, company1: c.id };
 }
 
 async function main() {
   const uit: Uit = {};
   for (const n of [1, 2, 3]) uit[`a${n}`] = await seedA(n);
   uit.b = await seedB();
+  uit.c = await seedC();
+  uit.d = await seedD();
   uit.nieuw = { email: GEBRUIKERS.nieuw };
   fs.mkdirSync("test-results", { recursive: true });
   fs.writeFileSync("test-results/seed.json", JSON.stringify(uit, null, 2));
