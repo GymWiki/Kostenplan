@@ -120,6 +120,8 @@ test.describe("tabelmodus", () => {
       await alleOpgeslagen(page);
       await expect.poll(() => sql(`SELECT naam FROM "Product" WHERE id='${a}'`)).toBe("Terras");
       // Naar de editor: het paneel van dit onderdeel toont dezelfde waarden (zelfde state, geen herlading).
+      // Op mobiel opent de editor het onderdeel in een bottom sheet via het voorbeeld; die flow heeft eigen tests, hier alleen de desktop-route.
+      test.skip(info.project.name === "mobiel", "paneel-route is desktop");
       await naarBewerken(page, info);
       await page.getByRole("button", { name: /^Onderdelen/ }).click();
       await page.getByRole("button", { name: /Terras/ }).first().click();
@@ -463,6 +465,7 @@ test.describe("tabelmodus", () => {
       const naamNa = await cel(rij(page, "Klinker"), "naam").boundingBox();
       expect(Math.abs((naamNa?.x ?? 0) - (naamVoor?.x ?? 0))).toBeLessThan(2);
       // Bewerken werkt met aanraken
+      await raster.evaluate((el) => (el.scrollLeft = 0));
       await zet(page, rij(page, "Klinker"), "prijs", "32");
       await alleOpgeslagen(page);
     } finally {
