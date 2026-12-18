@@ -53,6 +53,8 @@ export function maakPlakPlan(
   const enkel = data.length === 1 && data[0].length === 1;
 
   const probeer = (rij: TabelRij | undefined, kolom: Kolom | undefined, tekst: string) => {
+    // Een niet-bewerkbare cel die leeg is of al dezelfde waarde heeft (bv. de kolom Soort bij een geplakt blok uit deze tabel) is geen probleem.
+    if (rij && kolom && !rij.bewerkbaar.includes(kolom) && (tekst.trim() === "" || tekst.trim() === rij.waarden[kolom])) return;
     plan.cellen++;
     if (!rij || !rij.ref || !kolom || !rij.bewerkbaar.includes(kolom)) {
       plan.overgeslagen++;

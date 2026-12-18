@@ -100,8 +100,11 @@ export function TabelGrid(p: GridProps) {
   const focusRef = useRef<HTMLDivElement | null>(null);
   const bewerkt = p.bewerking !== null;
   const actiefKey = p.actief ? `${p.actief.rij}:${p.actief.kolom}` : "";
+  const wasBewerkt = useRef(false);
   useEffect(() => {
-    if (!bewerkt && focusRef.current && document.activeElement?.closest?.("[data-tabel-raster]")) focusRef.current.focus({ preventScroll: true });
+    const net = wasBewerkt.current && !bewerkt; // het invoerveld is net verdwenen: de focus is dan op <body> gevallen
+    wasBewerkt.current = bewerkt;
+    if (!bewerkt && focusRef.current && (net || document.activeElement?.closest?.("[data-tabel-raster]"))) focusRef.current.focus({ preventScroll: true });
   }, [bewerkt, actiefKey]);
 
   const alleGeselecteerd = rijen.some((r) => r.soort !== "groep") && rijen.filter((r) => r.soort !== "groep").every((r) => p.selectie.has(r.key));

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, Columns3, Copy, Download, Eye, EyeOff, FileUp, Plus, Redo2, Search, Trash2, Undo2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Columns3, Copy, Download, Eye, EyeOff, FileUp, Plus, Redo2, Search, SlidersHorizontal, Trash2, Undo2, X } from "lucide-react";
 import { Button } from "@/app/components/shadcn/button";
 import { Input } from "@/app/components/shadcn/input";
 import { NativeSelect } from "@/app/components/shadcn/native-select";
@@ -97,6 +97,7 @@ export function TabelEditor(props: Props) {
   );
 
   // --- Weergave
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [zoek, setZoek] = useState("");
   const [typeFilter, setTypeFilter] = useState<TypeFilter | null>(null);
   const [zichtbaarFilter, setZichtbaarFilter] = useState<Weergave["zichtbaar"]>("alle");
@@ -723,6 +724,12 @@ export function TabelEditor(props: Props) {
           <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <Input value={zoek} onChange={(e) => setZoek(e.target.value)} placeholder="Zoeken op naam" aria-label="Zoeken op naam" className="h-10 pl-8 text-base sm:text-sm" />
         </div>
+        {kleinScherm && (
+          <Button type="button" variant="outline" className="h-10" aria-expanded={filtersOpen} onClick={() => setFiltersOpen((v) => !v)}>
+            <SlidersHorizontal className="h-4 w-4" aria-hidden="true" /> Filters
+          </Button>
+        )}
+        <div className={cn("flex flex-wrap items-center gap-2", kleinScherm && !filtersOpen && "hidden", kleinScherm && "w-full")}>
         <NativeSelect aria-label="Onderdeel" value={props.focusProductId ?? ""} onChange={(e) => props.onFocusProduct(e.target.value || null)} className="h-10 w-44">
           <option value="">Alle onderdelen</option>
           {onderdeelOpties.map((o) => (
@@ -747,6 +754,7 @@ export function TabelEditor(props: Props) {
           <Checkbox checked={prijsOntbreekt} onCheckedChange={(v) => setPrijsOntbreekt(v === true)} aria-label="Prijs ontbreekt" />
           Prijs ontbreekt
         </label>
+        </div>
         {(filtersActief || sorteer) && (
           <Button
             type="button"
