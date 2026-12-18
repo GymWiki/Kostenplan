@@ -31,6 +31,17 @@ export type BulkUitkomst = {
 };
 
 const rond2 = (n: number) => Math.round((n + (n >= 0 ? 1e-9 : -1e-9)) * 100) / 100;
+export type PrijsOp = Extract<BulkOp, { soort: "prijsProcent" | "prijsBedrag" | "prijsZet" | "afronden" }>;
+// De nieuwe prijs bij een bulkactie: afgerond op centen, nooit onder 0.
+export function nieuwePrijs(op: PrijsOp, huidig: number): number {
+  let nieuw: number;
+  if (op.soort === "prijsProcent") nieuw = huidig * (1 + op.procent / 100);
+  else if (op.soort === "prijsBedrag") nieuw = huidig + op.bedrag;
+  else if (op.soort === "prijsZet") nieuw = op.bedrag;
+  else nieuw = op.stap > 0 ? Math.round(huidig / op.stap) * op.stap : huidig;
+  return Math.max(0, rond2(nieuw));
+}
+
 const getal = (t: string) => {
   const r = parseStreng(t, { soort: "bedrag" });
   return r.ok ? r.waarde : null;
@@ -84,12 +95,7 @@ export function bulkPas(alle: ProductMetRelaties[], toolId: string, refs: RijRef
           uit.overgeslagen++;
           continue;
         }
-        let nieuw: number;
-        if (op.soort === "prijsProcent") nieuw = huidig * (1 + op.procent / 100);
-        else if (op.soort === "prijsBedrag") nieuw = huidig + op.bedrag;
-        else if (op.soort === "prijsZet") nieuw = op.bedrag;
-        else nieuw = op.stap > 0 ? Math.round(huidig / op.stap) * op.stap : huidig;
-        edits.push({ ref, kolom: k, tekst: formatGetalInvoer(Math.max(0, rond2(nieuw))) });
+        edits.push({ ref, kolom: k, tekst: formatGetalInvoer(nieuwePrijs(op, huidig)) });
       }
     }
     if (edits.length === 0) continue;

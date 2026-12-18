@@ -444,7 +444,7 @@ export function pasWijzigingenToe(product: ProductMetRelaties, toolId: string, e
             break;
           }
           case "eenheid": {
-            const o = extraEenheidOpties(product.eenheid).find((x) => norm(x.label) === norm(t));
+            const o = extraEenheidOpties(product.eenheid).find((x) => norm(x.label) === norm(t) || (norm(t) === "per eenheid" && x.type === "PER_EENHEID"));
             if (!o) u = fout(`Onbekende eenheid. Kies uit: ${extraEenheidOpties(product.eenheid).map((x) => x.label).join(", ")}.`);
             else { zetExt(i, { type: o.type }); u = goed; }
             break;

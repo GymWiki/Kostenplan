@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Copy, Globe, HelpCircle, Monitor, Pencil, Smartphone, Trash2, X } from "lucide-react";
+import { TabelEditor, type TabelHandle, type TabelOpslagStatus } from "./tabel/tabel-editor";
 import { Badge } from "@/app/components/shadcn/badge";
 import { Logo } from "@/app/components/ui/logo";
 import { Button } from "@/app/components/shadcn/button";
@@ -24,7 +25,7 @@ import type { NaarVoorbeeld, VanVoorbeeld } from "@/app/voorbeeld/[toolId]/voorb
 import type { Waarschuwing } from "@/app/portaal/[slug]/bewerkbaar";
 import { useEditorRepository } from "./repository";
 import { OpslaanStatus } from "../producten/editor/opslaan-status";
-import { autosaveVangnet, useAutosave, type AutosaveStatus } from "../producten/editor/use-autosave";
+import { autosaveVangnet, useAutosave, wachtOpAutosaves, type AutosaveStatus } from "../producten/editor/use-autosave";
 import { useTarieven } from "../tarieven-context";
 import { scrollFocusEnMarkeer, veldDoel } from "./veld-doelen";
 import { PaneelAlgemeen } from "./paneel-algemeen";
@@ -96,6 +97,7 @@ export type EditorProps = {
   voorbeeldUrl?: string;
 };
 
+export type Modus = "bewerken" | "tabel" | "uitproberen";
 type Opslag = { status: AutosaveStatus; fout: string | null; ongeldig: boolean; opnieuw: () => void };
 const KLAAR: Opslag = { status: "klaar", fout: null, ongeldig: false, opnieuw: () => {} };
 
@@ -150,7 +152,12 @@ export function RekentoolEditor(props: EditorProps) {
   const [terugNaar, setTerugNaar] = useState<"start" | "menu">("menu");
   const gast = props.gast;
   // Een gast begint in Uitproberen: meteen een prijs zien.
-  const [modus, setModusState] = useState<"bewerken" | "uitproberen">(gast ? "uitproberen" : props.startModus ?? "bewerken");
+  const [modus, setModusState] = useState<Modus>(gast ? "uitproberen" : props.startModus ?? "bewerken");
+  // Tabelmodus: handle om op de laatste opslag te wachten, het onderdeel waarop de tabel is gefocust en of het voorbeeld ernaast open is.
+  const tabelRef = useRef<TabelHandle>(null);
+  const [tabelFocus, setTabelFocus] = useState<string | null>(null);
+  const [tabelVoorbeeld, setTabelVoorbeeld] = useState(true);
+  const [wisselt, setWisselt] = useState(false);
   // Eerste keer Uitproberen (echt account): onthouden voor de checklist "Probeer je rekentool uit".
   const uitgeprobeerdGemeld = useRef(false);
   // Rondleiding: start vanzelf alleen de eerste keer (nieuwe gebruiker), daarna alleen via "Rondleiding" in het menu.
@@ -160,12 +167,48 @@ export function RekentoolEditor(props: EditorProps) {
     setRondleidingOpen(false);
     void slaOnboardingOp({ soort: "rondleiding", status });
   }, []);
-  const setModus = (m: "bewerken" | "uitproberen") => {
+  const setModus = async (m: Modus) => {
+    if (m === modus || wisselt || (m === "tabel" && gast)) return;
+    if (modus === "tabel" || m === "tabel") {
+      setWisselt(true);
+      try {
+        if (modus === "tabel") {
+          // Eerst de tabel laten opslaan: het paneel (of het voorbeeld) begint daarna met de stand uit de database.
+          const klaar = await tabelRef.current?.wacht();
+          if (klaar === false) {
+            setMelding("De tabel is nog niet opgeslagen. Controleer je verbinding of de rode cellen en probeer het opnieuw.");
+            return;
+          }
+          if (m === "bewerken" && tabelFocus) setPaneel(`werkzaamheid:${tabelFocus}`);
+        } else {
+          // Naar de tabel: openstaande opslagen van het paneel afmaken en de actuele stand ophalen (zo hebben nieuwe rijen hun echte id).
+          await wachtOpAutosaves();
+          const r = await repo.laadAlleWerkzaamheden?.(toolId);
+          if (r?.ok) {
+            bewerkt.current = new Set(r.producten.map((x) => x.id));
+            setProducten(r.producten);
+          } else if (!repo.laadAlleWerkzaamheden) return;
+          setTabelFocus(paneelRef.current.startsWith("werkzaamheid:") ? paneelRef.current.slice(13) : null);
+        }
+        setModusState(m);
+      } finally {
+        setWisselt(false);
+      }
+      return;
+    }
     setModusState(m);
     if (m === "uitproberen" && !gast && !uitgeprobeerdGemeld.current) {
       uitgeprobeerdGemeld.current = true;
       void slaOnboardingOp({ soort: "uitgeprobeerd" });
     }
+  };
+  // Een paneel dat bij de editor hoort (bijvoorbeeld "Zet op mijn website") opent altijd in de visuele editor.
+  const openPaneel = async (p: string) => {
+    if (modus === "tabel") {
+      await setModus("bewerken");
+      if (modusRef.current === "tabel") return;
+    }
+    setPaneel(p);
   };
   useEffect(() => {
     if (props.startModus === "uitproberen" && !gast) void slaOnboardingOp({ soort: "uitgeprobeerd" });
@@ -314,8 +357,19 @@ export function RekentoolEditor(props: EditorProps) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [iframeKlaar, setIframeKlaar] = useState(false);
 
+  const modusRef = useRef(modus);
+  useEffect(() => {
+    modusRef.current = modus;
+  }, [modus]);
   const kiesDoel = useCallback(
-    (doel: string) => setPaneel(doel === "uiterlijk-tekst" ? "uiterlijk" : doel),
+    (doel: string) => {
+      // In de tabel kiest een klik op een onderdeel in het voorbeeld dat onderdeel in de tabel.
+      if (modusRef.current === "tabel") {
+        if (doel.startsWith("werkzaamheid:")) setTabelFocus(doel.slice(13));
+        return;
+      }
+      setPaneel(doel === "uiterlijk-tekst" ? "uiterlijk" : doel);
+    },
     [setPaneel]
   );
 
@@ -375,8 +429,10 @@ export function RekentoolEditor(props: EditorProps) {
       if (e.origin !== window.location.origin || e.source !== iframeRef.current?.contentWindow) return;
       const m = e.data as VanVoorbeeld;
       if (m.type === "kp:ready") setIframeKlaar(true);
-      else if (m.type === "kp:edit") openFieldInPanel(m.veld);
-      else if (m.type === "kp:select") kiesDoel(m.doel);
+      else if (m.type === "kp:edit") {
+        if (modusRef.current !== "tabel") openFieldInPanel(m.veld);
+      } else if (m.type === "kp:select") kiesDoel(m.doel);
+      else if (modusRef.current === "tabel") return;
       else if (m.type === "kp:verplaats") verplaats(m.doel.replace("werkzaamheid:", ""), m.richting);
       else if (m.type === "kp:sleep") sleep(m.van.replace("werkzaamheid:", ""), m.naar.replace("werkzaamheid:", ""));
       else if (m.type === "kp:toevoegen") setPaneel("toevoegen");
@@ -392,8 +448,8 @@ export function RekentoolEditor(props: EditorProps) {
       products: producten,
       branding,
       costSettings,
-      modus,
-      geselecteerd: modus === "bewerken" ? paneel : null,
+      modus: modus === "uitproberen" ? "uitproberen" : "bewerken",
+      geselecteerd: modus === "bewerken" ? paneel : modus === "tabel" && tabelFocus ? `werkzaamheid:${tabelFocus}` : null,
       waarschuwingen,
       toelichting: resultaat.toelichting.trim() || null,
       ctaTekst: resultaat.ctaTekst.trim() || null,
@@ -402,7 +458,7 @@ export function RekentoolEditor(props: EditorProps) {
       bedrijfsnaam: gast?.bedrijfsnaam,
     };
     iframeRef.current?.contentWindow?.postMessage(bericht, window.location.origin);
-  }, [iframeKlaar, producten, branding, costSettings, modus, paneel, waarschuwingen, resultaat, aanvraag, weergave, gast?.bedrijfsnaam]);
+  }, [iframeKlaar, producten, branding, costSettings, modus, paneel, tabelFocus, waarschuwingen, resultaat, aanvraag, weergave, gast?.bedrijfsnaam]);
 
   const updateProduct = useCallback((p: ProductMetRelaties) => {
     bewerkt.current.add(p.id);
@@ -656,6 +712,7 @@ export function RekentoolEditor(props: EditorProps) {
     </div>
   );
 
+  const zetTabelStatus = useCallback((s: TabelOpslagStatus) => setOpslag({ status: s.status, fout: s.fout, ongeldig: s.ongeldig, opnieuw: s.opnieuw }), []);
   const nietOpgeslagen = opslag.status === "fout" || opslag.ongeldig;
 
   // Terug (mobiel): eerst openstaande wijzigingen laten opslaan (het paneel
@@ -765,6 +822,31 @@ export function RekentoolEditor(props: EditorProps) {
     </>
   );
 
+  const tabelNode = modus === "tabel" ? (
+          <TabelEditor
+            toolId={toolId}
+            producten={producten}
+            setProducten={setProducten}
+            markeerBewerkt={(ids) => ids.forEach((id) => bewerkt.current.add(id))}
+            btw={tarieven.btwPercentage ?? 21}
+            focusProductId={tabelFocus}
+            onFocusProduct={setTabelFocus}
+            onStatus={zetTabelStatus}
+            onOpenInEditor={(id) => {
+              setTabelFocus(id);
+              void setModus("bewerken");
+            }}
+            onNieuwOnderdeel={() => {
+              void setModus("bewerken").then(() => setPaneel("toevoegen"));
+            }}
+            onProductVerwijderd={(id) => setTabelFocus((f) => (f === id ? null : f))}
+            previewOpen={tabelVoorbeeld}
+            onTogglePreview={() => setTabelVoorbeeld((v) => !v)}
+            handleRef={tabelRef}
+            kleinScherm={isMobiel}
+          />
+  ) : null;
+
   // Mobiel (< 768 px, echt account): eigen, rustige weergave. De desktop- en
   // gast-weergave hieronder blijven ongewijzigd.
   if (isMobiel) {
@@ -778,6 +860,7 @@ export function RekentoolEditor(props: EditorProps) {
           waarschuwingen={waarschuwingen}
           modus={modus}
           setModus={setModus}
+          tabel={tabelNode}
           paneel={paneel}
           setPaneel={setPaneel}
           kopNode={kopNode}
@@ -913,19 +996,20 @@ export function RekentoolEditor(props: EditorProps) {
           )}
         </div>
 
-        <div role="group" aria-label="Bewerken of uitproberen" data-tour="modus" className="hidden shrink-0 rounded-lg border border-border p-0.5 md:flex">
-          {(["bewerken", "uitproberen"] as const).map((m) => (
+        <div role="group" aria-label={gast ? "Bewerken of uitproberen" : "Bewerken, tabel of uitproberen"} data-tour="modus" className="hidden shrink-0 rounded-lg border border-border p-0.5 md:flex">
+          {((gast ? ["bewerken", "uitproberen"] : ["bewerken", "tabel", "uitproberen"]) as Modus[]).map((m) => (
             <button
               key={m}
               type="button"
               aria-pressed={modus === m}
-              onClick={() => setModus(m)}
+              disabled={wisselt}
+              onClick={() => void setModus(m)}
               className={cn(
                 "h-9 cursor-pointer rounded-md px-3 text-sm font-semibold",
                 modus === m ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-secondary"
               )}
             >
-              {m === "bewerken" ? "Bewerken" : "Uitproberen"}
+              {m === "bewerken" ? "Bewerken" : m === "tabel" ? "Tabel" : "Uitproberen"}
             </button>
           ))}
         </div>
@@ -944,7 +1028,7 @@ export function RekentoolEditor(props: EditorProps) {
           ))}
         </div>
         <DropdownMenu ariaLabel="Meer acties voor deze rekentool" items={menu} className="h-11 w-11" />
-        <Button type="button" data-tour="website" className="hidden h-11 shrink-0 md:inline-flex" onClick={() => setPaneel(gast ? "account" : "website")}>
+        <Button type="button" data-tour="website" className="hidden h-11 shrink-0 md:inline-flex" onClick={() => void openPaneel(gast ? "account" : "website")}>
           <Globe className="h-4 w-4" aria-hidden="true" /> Zet op mijn website
         </Button>
         {gast && (
@@ -964,11 +1048,16 @@ export function RekentoolEditor(props: EditorProps) {
       )}
 
       <div className="flex min-h-0 flex-1">
+        {tabelNode}
         {/* Canvas */}
         <div
           ref={canvasRef}
           data-tour="canvas"
-          className={cn("relative min-w-0 flex-1 overflow-hidden bg-muted", apparaat === "mobiel" && "flex justify-center p-4")}
+          className={cn(
+            "relative min-w-0 overflow-hidden bg-muted",
+            modus === "tabel" ? (tabelVoorbeeld ? "w-[360px] shrink-0 border-l border-border xl:w-[420px]" : "hidden") : "flex-1",
+            apparaat === "mobiel" && modus !== "tabel" && "flex justify-center p-4"
+          )}
         >
           <iframe
             ref={iframeRef}
