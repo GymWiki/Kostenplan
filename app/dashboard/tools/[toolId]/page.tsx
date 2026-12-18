@@ -13,9 +13,9 @@ export default async function RekentoolEditorPage({
   searchParams,
 }: {
   params: Promise<{ toolId: string }>;
-  searchParams: Promise<{ paneel?: string; sectie?: string }>;
+  searchParams: Promise<{ paneel?: string; sectie?: string; modus?: string }>;
 }) {
   const { toolId } = await params;
-  const { paneel, sectie } = await searchParams;
-  return <RekentoolEditor {...(await laadEditorProps(toolId, paneel, sectie))} />;
+  const { paneel, sectie, modus } = await searchParams;
+  return <RekentoolEditor {...(await laadEditorProps(toolId, paneel, sectie, modus))} />;
 }

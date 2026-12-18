@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Copy, Globe, Monitor, Pencil, Smartphone, Trash2, X } from "lucide-react";
+import { ArrowLeft, Copy, Globe, HelpCircle, Monitor, Pencil, Smartphone, Trash2, X } from "lucide-react";
 import { Badge } from "@/app/components/shadcn/badge";
 import { Logo } from "@/app/components/ui/logo";
 import { Button } from "@/app/components/shadcn/button";
@@ -49,6 +49,8 @@ import { Sheet } from "@/app/components/ui/sheet";
 import { WerkgebiedFormulier } from "@/app/components/werkgebied/werkgebied-formulier";
 import type { WerkgebiedInstellingen } from "@/app/lib/werkgebied/schema";
 import type { PublicatieStatus } from "@/app/lib/actions/publicatie";
+import { slaOnboardingOp } from "@/app/lib/actions/onboarding";
+import { Rondleiding } from "./rondleiding";
 
 export type EditorProps = {
   toolId: string;
@@ -80,6 +82,10 @@ export type EditorProps = {
   // Werkgebied en minimum: de instelling van het bedrijf en (als die afwijkt) die van deze rekentool.
   werkgebied?: { bedrijf: WerkgebiedInstellingen; tool: WerkgebiedInstellingen | null };
   startPaneel: string;
+  // Zachte onboarding: of de rondleiding vanzelf start (alleen de eerste keer) en welke hints al weggeklikt zijn.
+  onboarding?: { rondleiding: boolean; hintsGesloten: string[] };
+  // Openen in Uitproberen (link "Probeer je rekentool uit" op het dashboard).
+  startModus?: "bewerken" | "uitproberen";
   // Stand van de gepubliceerde kopie voor de embed (alleen bij een echt account).
   publicatie?: PublicatieStatus;
   // Alleen voor de probeer-flow (gast): dezelfde editor, met een
@@ -144,8 +150,27 @@ export function RekentoolEditor(props: EditorProps) {
   const [terugNaar, setTerugNaar] = useState<"start" | "menu">("menu");
   const gast = props.gast;
   // Een gast begint in Uitproberen: meteen een prijs zien.
-  const [modus, setModusState] = useState<"bewerken" | "uitproberen">(gast ? "uitproberen" : "bewerken");
-  const setModus = setModusState;
+  const [modus, setModusState] = useState<"bewerken" | "uitproberen">(gast ? "uitproberen" : props.startModus ?? "bewerken");
+  // Eerste keer Uitproberen (echt account): onthouden voor de checklist "Probeer je rekentool uit".
+  const uitgeprobeerdGemeld = useRef(false);
+  // Rondleiding: start vanzelf alleen de eerste keer (nieuwe gebruiker), daarna alleen via "Rondleiding" in het menu.
+  const [rondleidingOpen, setRondleidingOpen] = useState(Boolean(props.onboarding?.rondleiding) && !props.gast);
+  const [hintsGesloten, setHintsGesloten] = useState<string[]>(props.onboarding?.hintsGesloten ?? []);
+  const sluitRondleiding = useCallback((status: "afgerond" | "overgeslagen") => {
+    setRondleidingOpen(false);
+    void slaOnboardingOp({ soort: "rondleiding", status });
+  }, []);
+  const setModus = (m: "bewerken" | "uitproberen") => {
+    setModusState(m);
+    if (m === "uitproberen" && !gast && !uitgeprobeerdGemeld.current) {
+      uitgeprobeerdGemeld.current = true;
+      void slaOnboardingOp({ soort: "uitgeprobeerd" });
+    }
+  };
+  useEffect(() => {
+    if (props.startModus === "uitproberen" && !gast) void slaOnboardingOp({ soort: "uitgeprobeerd" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const repo = useEditorRepository();
   const [apparaat, setApparaat] = useState<"desktop" | "mobiel">("desktop");
   // De voorvertoning toont de rekentool op de breedte van het vak. Is dat vak smal (tablet, kleine laptop, of een breed paneel ernaast),
@@ -455,6 +480,7 @@ export function RekentoolEditor(props: EditorProps) {
         void duplicateToolAction(fd);
       },
     },
+    { label: "Rondleiding", icon: HelpCircle, onSelect: () => setRondleidingOpen(true) },
     { label: "Verwijderen", icon: Trash2, destructive: true, onSelect: () => setVerwijderTool(true) },
   ];
   const checklist = [
@@ -549,6 +575,11 @@ export function RekentoolEditor(props: EditorProps) {
           onZichtbaar={zetZichtbaar}
           onToevoegen={() => setPaneel("toevoegen")}
           onChecklistKlik={(p) => setPaneel(p)}
+          hintGesloten={gast ? true : hintsGesloten.includes("eerste-onderdeel")}
+          onSluitHint={() => {
+            setHintsGesloten((l) => [...l, "eerste-onderdeel"]);
+            void slaOnboardingOp({ soort: "hint", id: "eerste-onderdeel" });
+          }}
         />
       )}
       {geselecteerdProduct && (
@@ -808,6 +839,7 @@ export function RekentoolEditor(props: EditorProps) {
           )}
         />
         {dialogen}
+        <Rondleiding open={rondleidingOpen} onKlaar={sluitRondleiding} />
       </>
     );
     // Ingelogd levert het dashboard-layout de kop; de gast heeft er zelf één.
@@ -881,7 +913,7 @@ export function RekentoolEditor(props: EditorProps) {
           )}
         </div>
 
-        <div role="group" aria-label="Bewerken of uitproberen" className="hidden shrink-0 rounded-lg border border-border p-0.5 md:flex">
+        <div role="group" aria-label="Bewerken of uitproberen" data-tour="modus" className="hidden shrink-0 rounded-lg border border-border p-0.5 md:flex">
           {(["bewerken", "uitproberen"] as const).map((m) => (
             <button
               key={m}
@@ -912,7 +944,7 @@ export function RekentoolEditor(props: EditorProps) {
           ))}
         </div>
         <DropdownMenu ariaLabel="Meer acties voor deze rekentool" items={menu} className="h-11 w-11" />
-        <Button type="button" className="hidden h-11 shrink-0 md:inline-flex" onClick={() => setPaneel(gast ? "account" : "website")}>
+        <Button type="button" data-tour="website" className="hidden h-11 shrink-0 md:inline-flex" onClick={() => setPaneel(gast ? "account" : "website")}>
           <Globe className="h-4 w-4" aria-hidden="true" /> Zet op mijn website
         </Button>
         {gast && (
@@ -935,6 +967,7 @@ export function RekentoolEditor(props: EditorProps) {
         {/* Canvas */}
         <div
           ref={canvasRef}
+          data-tour="canvas"
           className={cn("relative min-w-0 flex-1 overflow-hidden bg-muted", apparaat === "mobiel" && "flex justify-center p-4")}
         >
           <iframe
@@ -956,7 +989,7 @@ export function RekentoolEditor(props: EditorProps) {
 
         {/* Paneel (desktop) */}
         {modus === "bewerken" && (
-          <aside aria-label="Aanpassen" className="relative w-[340px] shrink-0 overflow-y-auto overscroll-contain border-l border-border bg-background p-3 xl:w-[400px] xl:p-4">
+          <aside aria-label="Aanpassen" data-tour="paneel" className="relative w-[340px] shrink-0 overflow-y-auto overscroll-contain border-l border-border bg-background p-3 xl:w-[400px] xl:p-4">
             {paneelInhoud}
           </aside>
         )}
@@ -972,6 +1005,7 @@ export function RekentoolEditor(props: EditorProps) {
       </div>
 
       {dialogen}
+      <Rondleiding open={rondleidingOpen} onKlaar={sluitRondleiding} />
     </div>
   );
 }

@@ -1,10 +1,7 @@
-// Onboarding-checklist op het dashboard-overzicht. Alle drie stappen worden
-// live afgeleid van bestaande data (nooit apart opgeslagen) — sinds
-// Levering A (multi-tool) is ook "rekentool gepubliceerd" een natuurlijk
-// databaseer-spoor (Tool.status), dus is er geen aparte
-// "portaal bekeken"-vlag meer nodig zoals vóór multi-tool.
+// "Aan de slag"-checklist op het dashboard. Vijf stappen, bijna allemaal live afgeleid van bestaande data (nooit apart bijgehouden),
+// zodat ze vanzelf afvinken bij echte acties. Alleen "uitproberen" heeft geen eigen spoor in de data en staat per gebruiker opgeslagen.
 export type OnboardingStap = {
-  key: "eersteRekentool" | "catalogus" | "gepubliceerd";
+  key: "rekentool" | "onderdeel" | "uiterlijk" | "uitproberen" | "website";
   titel: string;
   beschrijving: string;
   href: string;
@@ -13,39 +10,26 @@ export type OnboardingStap = {
 
 export function bouwOnboardingStappen({
   heeftRekentool,
-  heeftCatalogusItem,
+  heeftOnderdeel,
+  heeftUiterlijk,
+  heeftUitgeprobeerd,
   heeftGepubliceerdeTool,
   eersteToolHref,
 }: {
   heeftRekentool: boolean;
-  heeftCatalogusItem: boolean;
+  heeftOnderdeel: boolean;
+  heeftUiterlijk: boolean;
+  heeftUitgeprobeerd: boolean;
   heeftGepubliceerdeTool: boolean;
-  // Waar "voeg je eerste product toe" en "publiceer" naartoe linken — de
-  // eerste (of enige) tool van het bedrijf, of het toolsoverzicht als er nog
-  // geen tool bestaat.
+  // De eerste (of enige) rekentool, of het overzicht als die er nog niet is.
   eersteToolHref: string;
 }): OnboardingStap[] {
+  const zonderTool = !heeftRekentool;
   return [
-    {
-      key: "eersteRekentool",
-      titel: "Maak je eerste rekentool",
-      beschrijving: "Geef je rekentool een naam — je richt de rest zo in.",
-      href: "/dashboard/tools",
-      voltooid: heeftRekentool,
-    },
-    {
-      key: "catalogus",
-      titel: "Zet je eerste onderdeel klaar",
-      beschrijving: "Bijvoorbeeld een schutting of bestrating — zo kunnen klanten direct een prijsindicatie berekenen.",
-      href: `${eersteToolHref}?paneel=toevoegen`,
-      voltooid: heeftCatalogusItem,
-    },
-    {
-      key: "gepubliceerd",
-      titel: "Publiceer je rekentool",
-      beschrijving: "Zet 'm live zodat klanten hem kunnen gebruiken.",
-      href: `${eersteToolHref}?paneel=website`,
-      voltooid: heeftGepubliceerdeTool,
-    },
+    { key: "rekentool", titel: "Maak je rekentool", beschrijving: "Kies een sjabloon of begin leeg.", href: "/dashboard/tools?nieuw=1", voltooid: heeftRekentool },
+    { key: "onderdeel", titel: "Voeg een onderdeel toe", beschrijving: "Bijvoorbeeld een schutting of bestrating, met je eigen prijs.", href: zonderTool ? "/dashboard/tools?nieuw=1" : `${eersteToolHref}?paneel=toevoegen`, voltooid: heeftOnderdeel },
+    { key: "uiterlijk", titel: "Stel het uiterlijk in", beschrijving: "Je logo en kleuren, zodat het bij je bedrijf past.", href: zonderTool ? "/dashboard/tools?nieuw=1" : `${eersteToolHref}?paneel=uiterlijk`, voltooid: heeftUiterlijk },
+    { key: "uitproberen", titel: "Probeer je rekentool uit", beschrijving: "Zo ziet je klant het. Er wordt niets verstuurd.", href: zonderTool ? "/dashboard/tools?nieuw=1" : `${eersteToolHref}?modus=uitproberen`, voltooid: heeftUitgeprobeerd },
+    { key: "website", titel: "Zet hem op je website", beschrijving: "Kopieer de code of de link en je bent live.", href: zonderTool ? "/dashboard/tools?nieuw=1" : `${eersteToolHref}?paneel=website`, voltooid: heeftGepubliceerdeTool },
   ];
 }

@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Wrench, Package, Users, ArrowRight } from "lucide-react";
 import { requireActiveCompany, getDashboardStats } from "@/app/lib/dal";
-import { markOnboardingVoltooid } from "@/app/lib/onboarding-voltooid";
+import { prisma } from "@/app/lib/prisma";
+import { leesVoortgang } from "@/app/lib/onboarding-voortgang";
 import { bouwOnboardingStappen } from "@/app/lib/onboarding";
 import { Card, CardContent } from "@/app/components/shadcn/card";
 import { LinkButton } from "@/app/components/shadcn/link-button";
-import { OnboardingChecklist } from "./onboarding-checklist";
+import { AanDeSlag, StartKeuzes } from "./onboarding-checklist";
 import { laadVandaag } from "@/app/lib/vandaag";
 import { VandaagMobiel } from "@/app/components/dashboard/vandaag-mobiel";
 import { FactuurTellers } from "@/app/components/dashboard/factuur-tellers";
@@ -15,33 +16,45 @@ import { RecenteAanvragen } from "@/app/components/dashboard/recente-aanvragen";
 
 export const metadata: Metadata = { title: "Overzicht" };
 
+// De standaardkleur van Branding.primaireKleur: afwijkend = het uiterlijk is aangepast.
+const STANDAARD_KLEUR = "#15803d";
+
 export default async function DashboardPage() {
-  const { company } = await requireActiveCompany();
+  const { company, user } = await requireActiveCompany();
 
   const { toolsCount, publishedTool, productsCount, leadsCount, nieuweLeadsCount, recenteLeads, heeftGepubliceerdeTool } =
     await getDashboardStats(company.id);
 
-  // Onboarding-checklist: alle drie stappen live afgeleid van bestaande data
-  // (zie app/lib/onboarding.ts) — geen aparte "voltooid"-vlaggen om te laten
-  // verlopen.
+  // Zachte onboarding: de checklist vinkt af op echte data (zie app/lib/onboarding.ts); bestaande gebruikers zien niets nieuws.
+  const [voortgang, uiterlijk] = await Promise.all([
+    leesVoortgang(user.id),
+    prisma.branding.findFirst({
+      where: { tool: { companyId: company.id, deletedAt: null }, OR: [{ logoUrl: { not: null } }, { NOT: { primaireKleur: STANDAARD_KLEUR } }] },
+      select: { id: true },
+    }),
+  ]);
   const onboardingStappen = bouwOnboardingStappen({
     heeftRekentool: toolsCount > 0,
-    heeftCatalogusItem: productsCount > 0,
+    heeftOnderdeel: productsCount > 0,
+    heeftUiterlijk: Boolean(uiterlijk),
+    heeftUitgeprobeerd: voortgang.uitgeprobeerd,
     heeftGepubliceerdeTool,
+    // `publishedTool` is in werkelijkheid de oudste rekentool (zie getDashboardStats).
     eersteToolHref: publishedTool ? `/dashboard/tools/${publishedTool.id}` : "/dashboard/tools",
   });
-  const alleStappenVoltooid = onboardingStappen.every((stap) => stap.voltooid);
-  let justCompletedOnboarding = false;
-  if (alleStappenVoltooid && !company.onboardingVoltooid) {
-    await markOnboardingVoltooid(company.id);
-    justCompletedOnboarding = true;
-  }
-  const toonOnboarding = !company.onboardingVoltooid || justCompletedOnboarding;
+  const toonOnboarding = !voortgang.bestaand && !voortgang.checklistGesloten;
+  const toonStartKeuzes = !voortgang.bestaand && toolsCount === 0;
 
   const vandaag = await laadVandaag(company.id).catch(() => null);
 
   return (
     <>
+    {(toonStartKeuzes || toonOnboarding) && (
+      <div className="mb-4 flex flex-col gap-4 md:mb-8">
+        {toonStartKeuzes && <StartKeuzes />}
+        {toonOnboarding && <AanDeSlag stappen={onboardingStappen} ingeklapt={voortgang.checklistIngeklapt} />}
+      </div>
+    )}
     {vandaag && <VandaagMobiel data={vandaag} />}
     <div className="hidden flex-col gap-8 md:flex">
       <div>
@@ -55,10 +68,6 @@ export default async function DashboardPage() {
 
       {vandaag && <OfferteTips tips={vandaag.offerteTips} />}
       {vandaag && <FactuurTellers data={vandaag.facturen} />}
-
-      {toonOnboarding && (
-        <OnboardingChecklist stappen={onboardingStappen} justCompleted={justCompletedOnboarding} />
-      )}
 
       <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(240px,1fr))]">
         <StatCard icon={Wrench} label="Rekentools" value={toolsCount} href="/dashboard/tools" />

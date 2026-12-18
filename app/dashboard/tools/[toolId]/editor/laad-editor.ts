@@ -1,3 +1,4 @@
+import { leesVoortgang, toonRondleiding } from "@/app/lib/onboarding-voortgang";
 import { after } from "next/server";
 import { canCreateTool, canPublishTool, requireActiveTool } from "@/app/lib/dal";
 import { prisma } from "@/app/lib/prisma";
@@ -15,8 +16,9 @@ const SECTIE_NAAR_PANEEL: Record<string, string> = { algemeen: "algemeen", check
 
 // Alle gegevens voor de rekentool-editor van een ingelogde hovenier. (De gast-
 // variant in /probeer heeft geen database en vult de editor zelf, uit de browser.)
-export async function laadEditorProps(toolId: string, paneel: string | undefined, sectie?: string): Promise<EditorProps> {
+export async function laadEditorProps(toolId: string, paneel: string | undefined, sectie?: string, modus?: string): Promise<EditorProps> {
   const { user, company, tool } = await requireActiveTool(toolId);
+  const voortgang = await leesVoortgang(user.id);
   const tier = effectiveTier(company);
 
   const [products, branding, costSettings, andereTools, magNieuweTool, magPubliceren] = await Promise.all([
@@ -100,5 +102,7 @@ export async function laadEditorProps(toolId: string, paneel: string | undefined
     werkgebied: { bedrijf: parseWerkgebied(company.werkgebied), tool: tool.werkgebied == null ? null : parseWerkgebied(tool.werkgebied) },
     startPaneel,
     publicatie: { actief: blobGeconfigureerd(), vuil: tool.snapshotVuil, fout: tool.snapshotFout },
+    onboarding: { rondleiding: toonRondleiding(voortgang), hintsGesloten: voortgang.gesloten },
+    startModus: modus === "uitproberen" ? "uitproberen" : "bewerken",
   };
 }

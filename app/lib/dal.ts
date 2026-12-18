@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/app/lib/supabase/server";
 import { prisma } from "@/app/lib/prisma";
+import { maakStartBedrijf } from "@/app/lib/start-bedrijf";
 import { resolveActiveMembership } from "@/app/lib/active-company";
 import { effectiveTier, PLAN_LIMITS } from "@/app/lib/subscription";
 import { zijnBasisTarievenNogDefault } from "@/app/lib/presets/basis-tarieven";
@@ -41,11 +42,9 @@ export const verifySupabaseUser = cache(async () => {
 // object reference within a request, which is what cache() dedupes on.
 //
 // Bewust GEEN Company hier aanmaken: de auth-actie (registerAction /
-// signInWithGoogleAction) maakt alleen het Supabase Auth-account aan, geen
-// Company — dat gebeurt pas op /onboarding/bedrijf, voor zowel Google- als
-// e-mail/wachtwoord-gebruikers. requireActiveCompany() hieronder stuurt een
-// gebruiker zonder bedrijf daar naartoe, waar createCompanyAction een echte,
-// door de gebruiker gekozen naam aan de Company hangt.
+// signInWithGoogleAction) maakt alleen het Supabase Auth-account aan.
+// requireActiveCompany() hieronder maakt voor een gebruiker zonder bedrijf een
+// bedrijf met een neutrale naam aan (zie start-bedrijf.ts).
 const ensureProfile = cache(async (authUser: { id: string; email?: string }) => {
   return prisma.user.upsert({
     where: { id: authUser.id },
@@ -83,20 +82,19 @@ export const requireActiveCompany = cache(async () => {
   }
 
   const user = await requireUser();
-  const memberships = await prisma.companyMember.findMany({
+  let memberships = await prisma.companyMember.findMany({
     where: { userId: user.id },
     orderBy: { createdAt: "asc" },
     include: { company: true },
   });
 
-  // Gebruikers die niet via registerAction zijn binnengekomen (Google-login,
-  // of een account rechtstreeks aangemaakt in Supabase Auth) hebben nog geen
-  // Company — stuur ze naar de onboarding-pagina om er zelf één aan te maken
-  // in plaats van automatisch iets te verzinnen op basis van hun e-mailadres.
+  // Een nieuwe gebruiker (e-mail of Google) heeft nog geen Company: maak er een met een neutrale naam, zonder iets uit het
+  // e-mailadres af te leiden. De naam wordt later in Profiel ingevuld.
   if (memberships.length === 0) {
     // Een beheerder zonder eigen bedrijf hoort in het support-dashboard, niet bij het aanmaken van een bedrijf.
     if (isAdminClaim(authUser)) redirect("/admin");
-    redirect("/onboarding/bedrijf");
+    // Geen verplichte stap: een nieuwe gebruiker krijgt meteen een bedrijf met een neutrale naam en komt direct in het dashboard.
+    memberships = [await maakStartBedrijf(user.id)];
   }
 
   const cookieStore = await cookies();

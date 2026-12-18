@@ -14,10 +14,10 @@ export const metadata: Metadata = { title: "Rekentools" };
 export default async function ToolsOverzichtPage({
   searchParams,
 }: {
-  searchParams: Promise<{ verwijderd?: string; naam?: string }>;
+  searchParams: Promise<{ verwijderd?: string; naam?: string; nieuw?: string }>;
 }) {
   const { company } = await requireActiveCompany();
-  const { verwijderd, naam } = await searchParams;
+  const { verwijderd, naam, nieuw } = await searchParams;
   const tier = effectiveTier(company);
 
   const [tools, inrichtStatus] = await Promise.all([listToolsVoorCompany(company.id), laadInrichtStatus(company.id)]);
@@ -66,6 +66,7 @@ export default async function ToolsOverzichtPage({
         statistiek: statistiek.get(t.id),
       }))}
       magNieuweTool={magNieuweTool}
+      startNieuw={nieuw === "1"}
       limiet={PLAN_LIMITS[tier].maxActiveTools}
       verwijderd={verwijderd && naam ? { id: verwijderd, naam } : null}
     />

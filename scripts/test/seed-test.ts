@@ -27,7 +27,8 @@ const token = () => randomBytes(24).toString("base64url");
 type Uit = Record<string, unknown>;
 
 async function maakGebruiker(email: string) {
-  await db.user.create({ data: { id: userId(email), email } });
+  // Zoals in de migratie: bestaande gebruikers zijn "onboarded" en zien de rondleiding en checklist niet.
+  await db.user.create({ data: { id: userId(email), email, onboardingVoortgang: { create: { bestaand: true, rondleiding: "overgeslagen", checklistGesloten: true } } } });
   return userId(email);
 }
 
