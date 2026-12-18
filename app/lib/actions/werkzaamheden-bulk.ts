@@ -1,11 +1,12 @@
 "use server";
 
-import { requireActiveCompany } from "@/app/lib/dal";
+import { requireActiveCompany, requireActiveTool } from "@/app/lib/dal";
 import { prisma, prismaBasis } from "@/app/lib/prisma";
 import { bulkAudit } from "@/app/lib/bulk-audit";
 import { leesAdminSessie } from "@/app/lib/admin-modus";
 import { CONFLICT_MELDING, draftBasis, draftVanProduct, type ProductMetRelaties, type WerkzaamheidDraft } from "@/app/lib/werkzaamheid";
 import { valideerDraft } from "@/app/lib/werkzaamheid-db";
+import type { ProductMetRelaties as ProductMetInhoudType } from "@/app/lib/werkzaamheid";
 import { PRODUCT_INCLUDE, schrijfDraft } from "@/app/lib/werkzaamheid-schrijf";
 
 // Bulk-opslag voor de tabelmodus: alle gewijzigde onderdelen in ÉÉN transactie (alles of niets), met dezelfde schrijver als de
@@ -86,4 +87,12 @@ export async function slaWerkzaamhedenBulkAction(items: BulkItem[]): Promise<Bul
   const resultaten: Record<string, { ids: Record<string, string>; basis: string }> = {};
   for (const p of nu) resultaten[p.id] = { ids: ids[p.id] ?? {}, basis: draftBasis(draftVanProduct(p as unknown as ProductMetRelaties)) };
   return { ok: true, resultaten };
+}
+
+// De tabelmodus start met de actuele stand uit de database (na het wachten op openstaande opslagen), zodat rijen die het paneel net
+// heeft aangemaakt hun echte id hebben.
+export async function laadWerkzaamhedenAction(toolId: string): Promise<{ ok: true; producten: ProductMetInhoudType[] } | { ok: false; error: string }> {
+  await requireActiveTool(toolId);
+  const producten = await prisma.product.findMany({ where: { toolId }, orderBy: { order: "asc" }, take: 200, include: PRODUCT_INCLUDE });
+  return { ok: true, producten: producten as unknown as ProductMetInhoudType[] };
 }
