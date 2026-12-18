@@ -125,7 +125,7 @@ test("donker thema volgt de systeeminstelling; het product in de hero blijft lic
   const ctx = await browser.newContext({ colorScheme: "dark", reducedMotion: "reduce", viewport: { width: 1280, height: 900 } });
   const page = await ctx.newPage();
   await page.goto("http://localhost:3200/");
-  expect(await page.evaluate(() => getComputedStyle(document.querySelector(".v2")!).backgroundColor)).toBe("rgb(10, 16, 13)");
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector(".v2")!).backgroundColor)).toBe("rgb(15, 20, 10)");
   expect(await page.evaluate(() => getComputedStyle(document.querySelector(".mk-win")!).backgroundColor)).toBe("rgb(255, 255, 255)");
   await ctx.close();
 });
@@ -185,23 +185,23 @@ test.describe("themaknop in de header", () => {
     const ctx = await browser.newContext({ colorScheme: "light", reducedMotion: "reduce", viewport: { width: 1280, height: 900 } });
     const page = await ctx.newPage();
     await page.goto("http://localhost:3200/");
-    expect(await bg(page)).toBe("rgb(245, 247, 245)");
+    expect(await bg(page)).toBe("rgb(246, 248, 241)");
     const knop = page.getByRole("button", { name: "Schakel naar donkere weergave" });
     await expect(knop).toBeVisible();
     await knop.click();
-    expect(await bg(page)).toBe("rgb(10, 16, 13)");
+    expect(await bg(page)).toBe("rgb(15, 20, 10)");
     await expect(page.getByRole("button", { name: "Schakel naar lichte weergave" })).toBeVisible();
     // Blijft na verversen en op een andere pagina (ook zonder header, zoals inloggen).
     await page.reload();
-    expect(await bg(page)).toBe("rgb(10, 16, 13)");
+    expect(await bg(page)).toBe("rgb(15, 20, 10)");
     await page.goto("http://localhost:3200/prijzen");
-    expect(await bg(page)).toBe("rgb(10, 16, 13)");
+    expect(await bg(page)).toBe("rgb(15, 20, 10)");
     await page.goto("http://localhost:3200/login");
-    expect(await bg(page)).toBe("rgb(10, 16, 13)");
+    expect(await bg(page)).toBe("rgb(15, 20, 10)");
     // Terug naar licht.
     await page.goto("http://localhost:3200/");
     await page.getByRole("button", { name: "Schakel naar lichte weergave" }).click();
-    expect(await bg(page)).toBe("rgb(245, 247, 245)");
+    expect(await bg(page)).toBe("rgb(246, 248, 241)");
     await ctx.close();
   });
 
@@ -209,11 +209,11 @@ test.describe("themaknop in de header", () => {
     const ctx = await browser.newContext({ colorScheme: "dark", reducedMotion: "reduce", viewport: { width: 1280, height: 900 } });
     const page = await ctx.newPage();
     await page.goto("http://localhost:3200/");
-    expect(await bg(page)).toBe("rgb(10, 16, 13)");
+    expect(await bg(page)).toBe("rgb(15, 20, 10)");
     await page.getByRole("button", { name: "Schakel naar lichte weergave" }).click();
-    expect(await bg(page)).toBe("rgb(245, 247, 245)");
+    expect(await bg(page)).toBe("rgb(246, 248, 241)");
     await page.reload();
-    expect(await bg(page)).toBe("rgb(245, 247, 245)");
+    expect(await bg(page)).toBe("rgb(246, 248, 241)");
     await ctx.close();
   });
 
@@ -227,7 +227,7 @@ test.describe("themaknop in de header", () => {
     expect(b.width).toBeGreaterThanOrEqual(44);
     await knop.focus();
     await page.keyboard.press("Enter");
-    expect(await bg(page)).toBe("rgb(10, 16, 13)");
+    expect(await bg(page)).toBe("rgb(15, 20, 10)");
     await ctx.close();
   });
 });

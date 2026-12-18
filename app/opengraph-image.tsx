@@ -19,7 +19,7 @@ export default async function Image() {
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          background: "#15803d",
+          background: "#73923e",
           color: "#ffffff",
           fontFamily: "sans-serif",
         }}

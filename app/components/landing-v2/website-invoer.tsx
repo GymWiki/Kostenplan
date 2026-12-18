@@ -43,9 +43,9 @@ export function V2WebsiteInvoer({ bron }: { bron: "afsluiter" | "hero" }) {
         placeholder="jouwbedrijf.nl"
         aria-invalid={fout ? true : undefined}
         aria-describedby={`${id}-hulp`}
-        className="mt-2 h-14 w-full min-w-0 rounded-full border border-transparent bg-white px-6 text-lg text-(--v2-deep) placeholder:text-[#5d6e64]"
+        className="mt-2 h-14 w-full min-w-0 rounded-full border border-transparent bg-white px-6 text-lg text-(--v2-deep) placeholder:text-[#65714a]"
       />
-      <p id={`${id}-hulp`} role={fout ? "alert" : undefined} className={`mt-3 text-sm ${fout ? "font-semibold text-[#ffc2b8]" : "text-[#cfe7d8]"}`}>
+      <p id={`${id}-hulp`} role={fout ? "alert" : undefined} className={`mt-3 text-sm ${fout ? "font-semibold text-[#ffc2b8]" : "text-[#dbe8c0]"}`}>
         {fout ?? "Je logo en kleuren komen er dan al in te staan. Geen account nodig."}
       </p>
       <button type="submit" className="v2-btn v2-btn-light mt-5 w-full">
@@ -54,7 +54,7 @@ export function V2WebsiteInvoer({ bron }: { bron: "afsluiter" | "hero" }) {
       <Link
         href="/probeer"
         onClick={() => trackKlik(bron, "cta")}
-        className="mt-5 self-center text-balance text-center text-base font-semibold text-white underline decoration-[#8fe3b4] decoration-2 underline-offset-4 hover:decoration-white"
+        className="mt-5 self-center text-balance text-center text-base font-semibold text-white underline decoration-[#c3dc8f] decoration-2 underline-offset-4 hover:decoration-white"
       >
         Maak rekentool zonder website in te vullen
       </Link>

@@ -208,7 +208,7 @@ export function Pagina({ inhoud }: { inhoud: PaginaInhoud }) {
             <h2 id="h-slot" className="mx-auto max-w-2xl text-4xl leading-[1.05] text-white sm:text-5xl">
               {slot.titel}
             </h2>
-            <p className="mx-auto mt-4 max-w-xl text-lg text-[#cfe7d8]">{slot.tekst}</p>
+            <p className="mx-auto mt-4 max-w-xl text-lg text-[#dbe8c0]">{slot.tekst}</p>
             <div className="mt-8 flex justify-center">
               <V2Cta href="/probeer" bron="afsluiter" variant="licht">
                 Maak rekentool
