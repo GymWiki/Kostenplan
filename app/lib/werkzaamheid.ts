@@ -379,9 +379,9 @@ function basisProduct(toolId: string): Product {
   } as Product;
 }
 
-function previewExtras(draft: WerkzaamheidDraft, origineel: ProductMetRelaties | null): ExtraOption[] {
+function previewExtras(draft: WerkzaamheidDraft, origineel: ProductMetRelaties | null, inclusiefInactief = false): ExtraOption[] {
   // Zonder extras in de draft: de bestaande (actieve) extra's ongewijzigd.
-  if (!draft.extras) return (origineel?.extraOpties ?? []).filter((e) => e.actief);
+  if (!draft.extras) return (origineel?.extraOpties ?? []).filter((e) => inclusiefInactief || e.actief);
   const oud = new Map((origineel?.extraOpties ?? []).map((e) => [e.id, e]));
   return draft.extras.map<ExtraOption>((r, i) => {
     const bestaand = r.id ? oud.get(r.id) : undefined;
@@ -399,7 +399,7 @@ function previewExtras(draft: WerkzaamheidDraft, origineel: ProductMetRelaties |
       order: i,
       createdAt: bestaand?.createdAt ?? new Date(0),
     };
-  }).filter((e) => e.actief);
+  }).filter((e) => inclusiefInactief || e.actief);
 }
 
 export function bouwPreviewProduct({
@@ -408,12 +408,15 @@ export function bouwPreviewProduct({
   origineel,
   icoon,
   omschrijving,
+  inclusiefInactief = false,
 }: {
   toolId: string;
   draft: WerkzaamheidDraft;
   origineel?: ProductMetRelaties | null;
   icoon?: string | null;
   omschrijving?: string | null;
+  // De tabelmodus toont ook verborgen materialen en extra's en moet ze in de state houden (anders raken ze bij de volgende opslag weg).
+  inclusiefInactief?: boolean;
 }): PreviewProduct {
   const basis: Product = origineel ?? basisProduct(toolId);
   const instelling = draft.methode ? methodeNaarInstelling(draft.methode) : null;
@@ -467,13 +470,13 @@ export function bouwPreviewProduct({
     displayMode: draft.groepWeergave !== undefined ? draft.groepWeergave : (eersteCategorie?.displayMode ?? null),
     createdAt: eersteCategorie?.createdAt ?? nu,
     // Alleen actieve opties zijn voor de klant zichtbaar.
-    materialen: materialen.filter((m) => m.actief),
+    materialen: inclusiefInactief ? materialen : materialen.filter((m) => m.actief),
   };
 
   return {
     ...product,
     materiaalCategorieen: [categorie, ...(origineel?.materiaalCategorieen.slice(1) ?? [])],
-    extraOpties: previewExtras(draft, origineel ?? null),
+    extraOpties: previewExtras(draft, origineel ?? null, inclusiefInactief),
   };
 }
 
