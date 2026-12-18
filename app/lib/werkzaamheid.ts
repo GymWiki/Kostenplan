@@ -105,6 +105,8 @@ export type MateriaalRij = {
   prijsMax: string;
   productiviteitOverride: string;
   isVoorbeeld: boolean;
+  // Zichtbaar voor klanten. Ontbreekt (undefined) = niet aanraken bij opslaan (het paneel kent dit veld niet; de tabel wel).
+  actief?: boolean;
 };
 
 // Extra vraag aan de klant (ja/nee met meerprijs) of toeslag (altijd van
@@ -118,6 +120,8 @@ export type ExtraRij = {
   altijd: boolean;
   // Hoeveel van de hoeveelheid van het onderdeel (in zijn eenheid) deze optie per stuk vervangt, als tekst ("1,2"). Leeg of 0 = niets.
   vervangt?: string;
+  // Zichtbaar voor klanten. Ontbreekt (undefined) = niet aanraken bij opslaan.
+  actief?: boolean;
 };
 
 // Hoe de klant uit de keuzegroep (de materialen) kiest.
@@ -192,6 +196,7 @@ export function draftVanProduct(product: ProductMetRelaties): WerkzaamheidDraft 
     prijsMax: naarTekst(m.prijsMax ?? m.prijs),
     productiviteitOverride: naarTekst(m.productiviteitOverride),
     isVoorbeeld: m.isVoorbeeld,
+    actief: m.actief,
   }));
   return {
     naam: product.naam,
@@ -211,6 +216,7 @@ export function draftVanProduct(product: ProductMetRelaties): WerkzaamheidDraft 
       type: e.type,
       altijd: e.altijd,
       vervangt: e.vervangtHoeveelheid ? formatGetalInvoer(e.vervangtHoeveelheid) : "",
+      actief: e.actief,
     })),
   };
 }
@@ -316,8 +322,8 @@ export function draftBasis(d: WerkzaamheidDraft): string {
     bandbreedte: d.bandbreedte,
     werktempoPerMateriaal: d.werktempoPerMateriaal,
     groepWeergave: d.groepWeergave ?? null,
-    materialen: op(d.materialen).map((m) => [m.id ?? m.sleutel, m.naam, m.prijs, m.prijsMin, m.prijsMax, m.productiviteitOverride, m.isVoorbeeld]),
-    extras: op(d.extras ?? []).map((e) => [e.id ?? e.sleutel, e.naam, e.prijs, e.type, e.altijd, e.vervangt ?? ""]),
+    materialen: op(d.materialen).map((m) => [m.id ?? m.sleutel, m.naam, m.prijs, m.prijsMin, m.prijsMax, m.productiviteitOverride, m.isVoorbeeld, m.actief ?? true]),
+    extras: op(d.extras ?? []).map((e) => [e.id ?? e.sleutel, e.naam, e.prijs, e.type, e.altijd, e.vervangt ?? "", e.actief ?? true]),
   });
 }
 
@@ -389,7 +395,7 @@ function previewExtras(draft: WerkzaamheidDraft, origineel: ProductMetRelaties |
       altijd: r.altijd,
       vervangtHoeveelheid: parseGetal(r.vervangt ?? "", 0) > 0 ? parseGetal(r.vervangt ?? "", 0) : null,
       foto: bestaand?.foto ?? null,
-      actief: bestaand?.actief ?? true,
+      actief: r.actief ?? bestaand?.actief ?? true,
       order: i,
       createdAt: bestaand?.createdAt ?? new Date(0),
     };
@@ -445,7 +451,7 @@ export function bouwPreviewProduct({
           ? parseGetal(r.productiviteitOverride, 0)
           : null,
       foto: oud?.foto ?? null,
-      actief: oud?.actief ?? true,
+      actief: r.actief ?? oud?.actief ?? true,
       isVoorbeeld: r.isVoorbeeld,
       order: i,
       createdAt: oud?.createdAt ?? nu,

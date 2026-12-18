@@ -51,6 +51,8 @@ export function rijData(d: WerkzaamheidDraft, r: MateriaalRij) {
     // Werktempo per materiaal uit = eigen tempo's weg (bewuste keuze van de hovenier).
     productiviteitOverride: d.werktempoPerMateriaal && tempo > 0 ? tempo : null,
     isVoorbeeld: r.isVoorbeeld,
+    // Alleen schrijven als de draft het meestuurt (de tabel); het paneel laat het veld ongemoeid.
+    ...(r.actief !== undefined ? { actief: r.actief } : {}),
   };
 }
 
