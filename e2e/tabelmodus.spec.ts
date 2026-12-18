@@ -466,7 +466,13 @@ test.describe("tabelmodus", () => {
       expect(Math.abs((naamNa?.x ?? 0) - (naamVoor?.x ?? 0))).toBeLessThan(2);
       // Bewerken werkt met aanraken
       await raster.evaluate((el) => (el.scrollLeft = 0));
-      await zet(page, rij(page, "Klinker"), "prijs", "32");
+      // Playwright scrolt de cel onder de vaste naamkolom; een gebruiker scrolt zelf. Daarom de tik rechtstreeks op de cel.
+      const klinker = page.locator(`[role=row][data-rij="${await rij(page, "Klinker").getAttribute("data-rij")}"]`);
+      await cel(klinker, "prijs").dispatchEvent("click");
+      await cel(klinker, "prijs").focus();
+      await page.keyboard.press("Enter");
+      await cel(klinker, "prijs").locator("input").fill("32");
+      await cel(klinker, "prijs").locator("input").press("Enter");
       await alleOpgeslagen(page);
     } finally {
       ruim(toolId);
