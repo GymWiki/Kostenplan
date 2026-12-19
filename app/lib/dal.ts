@@ -81,6 +81,10 @@ export const requireActiveCompany = cache(async () => {
     }
   }
 
+  // Een beheerder ziet nooit de gewone klant-UI van een eigen bedrijf: zonder geldige beheersessie (namens een klant) hoort die
+  // in het support-dashboard, ook als het account zelf ooit een bedrijf heeft gekregen.
+  if (isAdminClaim(authUser)) redirect("/admin");
+
   const user = await requireUser();
   let memberships = await prisma.companyMember.findMany({
     where: { userId: user.id },
