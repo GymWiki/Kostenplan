@@ -26,6 +26,7 @@ import { useTarieven } from "../tarieven-context";
 import { OnderdeelNaam } from "./onderdeel-naam";
 import { autosaveVangnet } from "../producten/editor/use-autosave";
 import type { Waarschuwing } from "@/app/portaal/[slug]/bewerkbaar";
+import type { Modus } from "./rekentool-editor";
 
 export type SnelSoort = "prijzen" | "tempo";
 
@@ -44,6 +45,7 @@ export function MobieleEditor({
   waarschuwingen,
   modus,
   setModus,
+  tabel,
   paneel,
   setPaneel,
   kopNode,
@@ -71,8 +73,10 @@ export function MobieleEditor({
   isAangepast: boolean;
   producten: ProductMetRelaties[];
   waarschuwingen: Record<string, Waarschuwing>;
-  modus: "bewerken" | "uitproberen";
-  setModus: (m: "bewerken" | "uitproberen") => void;
+  modus: Modus;
+  setModus: (m: Modus) => void | Promise<void>;
+  // De tabelmodus (alleen gevuld in modus "tabel").
+  tabel: React.ReactNode;
   paneel: string;
   setPaneel: (p: string) => void;
   paneelInhoud: React.ReactNode;
@@ -141,14 +145,15 @@ export function MobieleEditor({
       </div>
 
       <SegmentedControl
-        label="Bewerken of voorbeeld"
+        label="Bewerken, tabel of voorbeeld"
         waarde={modus}
         onChange={(m) => {
           if (m === "uitproberen") setVoorbeeldGezien(true);
-          setModus(m);
+          void setModus(m);
         }}
         opties={[
           { waarde: "bewerken", label: "Bewerken" },
+          ...(gast ? [] : [{ waarde: "tabel" as const, label: "Tabel" }]),
           { waarde: "uitproberen", label: "Voorbeeld" },
         ]}
       />
@@ -158,6 +163,11 @@ export function MobieleEditor({
         <p role="status" className="text-center text-sm text-muted-foreground">
           Testmodus: er wordt geen aanvraag verstuurd.
         </p>
+      )}
+      {modus === "tabel" && (
+        <div className="-mx-4 flex" style={{ height: "calc(100dvh - 13rem)" }}>
+          {tabel}
+        </div>
       )}
       {/* Het voorbeeld blijft na het eerste openen geladen (zo staat het direct klaar). */}
       <div className={modus === "uitproberen" ? "-mx-4 -mb-24 overflow-hidden" : "hidden"} style={modus === "uitproberen" ? { height: "calc(100dvh - 11rem)" } : undefined}>

@@ -84,7 +84,7 @@ test.describe("beheerder", () => {
       await expect(page).toHaveURL(new RegExp(`/admin/klanten/${b.company1}`));
       await expect(page.getByText("Naam door beheer").first()).toBeVisible();
       await expect(page.getByText("Tool · update").first()).toBeVisible();
-      // Zonder beheersessie is /dashboard weer van het eigen account (de beheerder heeft geen bedrijf: onboarding).
+      // Zonder beheersessie is /dashboard weer van het eigen account (de beheerder heeft geen bedrijf: terug naar /admin).
       await page.goto("/dashboard/tools");
       await expect(page.locator("[data-admin-banner]")).toHaveCount(0);
     } finally {

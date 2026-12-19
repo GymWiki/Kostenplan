@@ -1,4 +1,5 @@
 import { prisma } from "@/app/lib/prisma";
+import { laadFunnel } from "@/app/lib/onboarding-funnel";
 import { conversie, formatDuur, gemiddeldeReviewSeconden, weekStart } from "@/app/lib/admin-stats";
 import { effectiveTier } from "@/app/lib/subscription";
 import { slaAdminInstellingAction } from "@/app/lib/actions/admin";
@@ -9,12 +10,13 @@ export const metadata = { title: "Instellingen en cijfers" };
 
 export default async function AdminInstellingen({ searchParams }: { searchParams: Promise<{ opgeslagen?: string; fout?: string }> }) {
   const sp = await searchParams;
-  const [instelling, concepten, sessies, opgeleverd, dezeWeek] = await Promise.all([
+  const [instelling, concepten, sessies, opgeleverd, dezeWeek, funnel] = await Promise.all([
     prisma.adminInstelling.findUnique({ where: { id: "global" } }),
     prisma.importJob.count({ where: { status: { in: ["CONCEPT", "IN_REVIEW", "KLAAR", "LIVE"] } } }),
     prisma.reviewSessie.findMany({ select: { importJobId: true, startOp: true, eindOp: true }, take: 5000 }),
     prisma.importJob.findMany({ where: { status: { in: ["KLAAR", "LIVE"] } }, select: { company: { select: { subscriptionTier: true, overrideTier: true } } }, take: 5000 }),
     prisma.importJob.count({ where: { createdAt: { gte: weekStart(new Date()) }, status: { not: "WACHTLIJST" }, company: { subscriptionTier: "GRATIS", overrideTier: null } } }),
+    laadFunnel(),
   ]);
   const max = instelling?.maxGratisConceptenPerWeek ?? 10;
   const conv = conversie(opgeleverd.map((o) => ({ isPro: effectiveTier(o.company) === "PRO" })));
@@ -30,6 +32,20 @@ export default async function AdminInstellingen({ searchParams }: { searchParams
           <div className="rounded-xl border border-border bg-card p-4"><dt className="text-sm text-muted-foreground">Gemiddelde reviewtijd per concept</dt><dd className="text-2xl font-bold text-foreground">{formatDuur(gemiddeldeReviewSeconden(sessies))}</dd></div>
           <div className="rounded-xl border border-border bg-card p-4"><dt className="text-sm text-muted-foreground">Conversie preview → Pro</dt><dd className="text-2xl font-bold text-foreground">{conv.percentage === null ? "–" : `${conv.percentage}%`}</dd><dd className="text-xs text-muted-foreground">{conv.pro} van {conv.aantal} opgeleverd</dd></div>
           <div className="rounded-xl border border-border bg-card p-4"><dt className="text-sm text-muted-foreground">Gratis concepten deze week</dt><dd className="text-2xl font-bold text-foreground">{dezeWeek} / {max}</dd></div>
+        </dl>
+      </section>
+
+      <section aria-labelledby="i-funnel" className="flex flex-col gap-3">
+        <h2 id="i-funnel" className="text-lg font-bold text-foreground">Onboarding-funnel</h2>
+        <p className="text-sm text-muted-foreground">Nieuwe gebruikers sinds de zachte onboarding.</p>
+        <dl className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(160px,1fr))]">
+          {([["Account", funnel.account], ["Eerste rekentool", funnel.rekentool], ["Eerste onderdeel", funnel.onderdeel], ["Live", funnel.live]] as const).map(([naam, aantal]) => (
+            <div key={naam} className="rounded-xl border border-border bg-card p-4">
+              <dt className="text-sm text-muted-foreground">{naam}</dt>
+              <dd className="text-2xl font-bold text-foreground">{aantal}</dd>
+              <dd className="text-xs text-muted-foreground">{funnel.account > 0 ? `${Math.round((aantal / funnel.account) * 100)}% van de accounts` : "–"}</dd>
+            </div>
+          ))}
         </dl>
       </section>
 

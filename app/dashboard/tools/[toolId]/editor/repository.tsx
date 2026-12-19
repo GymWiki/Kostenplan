@@ -13,6 +13,7 @@ import {
   type OpslaanResultaat,
   type TarievenResultaat,
 } from "@/app/lib/actions/werkzaamheden";
+import { laadWerkzaamhedenAction, slaWerkzaamhedenBulkAction, type BulkItem, type BulkResultaat } from "@/app/lib/actions/werkzaamheden-bulk";
 import { wijzigProductEenheidAction } from "@/app/lib/actions/werktempo";
 import type { ProductEenheidInvoer } from "@/app/lib/werktempo-server";
 import type { ProductMetRelaties, WerkzaamheidDraft } from "@/app/lib/werkzaamheid";
@@ -37,6 +38,9 @@ export interface EditorRepository {
   kopieerWerkzaamheid?(bronProductId: string, doelToolId: string): Promise<{ ok: true; productId: string } | { ok: false; error: string }>;
   // Alleen server: de eenheid van het werktempo van één onderdeel wijzigen (eenheid en omgerekend werktempo samen, in één keer).
   wijzigWerktempoEenheid?(productId: string, invoer: ProductEenheidInvoer): Promise<{ ok: true } | { ok: false; error: string }>;
+  // Alleen server (tabelmodus): alle gewijzigde onderdelen in één transactie opslaan, en de actuele stand ophalen.
+  slaBulkOp?(items: BulkItem[]): Promise<BulkResultaat>;
+  laadAlleWerkzaamheden?(toolId: string): Promise<{ ok: true; producten: ProductMetRelaties[] } | { ok: false; error: string }>;
   // Alleen lokaal: de actuele onderdelen opnieuw opbouwen na een wijziging.
   laadProducten?(): ProductMetRelaties[];
 }
@@ -53,6 +57,8 @@ export const serverRepository: EditorRepository = {
   slaTarievenOp: (toolId, invoer) => saveTarievenAction(toolId, invoer),
   kopieerWerkzaamheid: (bron, doel) => kopieerWerkzaamheidAction(bron, doel),
   wijzigWerktempoEenheid: (id, invoer) => wijzigProductEenheidAction(id, invoer),
+  slaBulkOp: (items) => slaWerkzaamhedenBulkAction(items),
+  laadAlleWerkzaamheden: (toolId) => laadWerkzaamhedenAction(toolId),
 };
 
 const RepositoryContext = createContext<EditorRepository>(serverRepository);

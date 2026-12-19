@@ -45,18 +45,21 @@ export type RekentoolKaartData = {
 export function RekentoolsLijst({
   tools,
   magNieuweTool,
+  startNieuw = false,
   limiet,
   verwijderd,
 }: {
   tools: RekentoolKaartData[];
   magNieuweTool: boolean;
+  // Opent meteen "Nieuwe rekentool" (vanuit het lege dashboard).
+  startNieuw?: boolean;
   limiet: number | null;
   verwijderd: { id: string; naam: string } | null;
 }) {
   const router = useRouter();
   const [melding, setMelding] = useState<{ id: string; naam: string } | null>(verwijderd);
   const [fout, setFout] = useState<string | null>(null);
-  const [nieuwOpen, setNieuwOpen] = useState(false);
+  const [nieuwOpen, setNieuwOpen] = useState(startNieuw && magNieuweTool);
   const [upgradeOpen, setUpgradeOpen] = useState(false);
 
   async function herstel() {

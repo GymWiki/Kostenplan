@@ -62,6 +62,8 @@ const nextConfig: NextConfig = {
       "stratenmakers",
     ];
     return [
+      // De verplichte onboarding-stappen bestaan niet meer; oude links en bladwijzers gaan naar het dashboard.
+      { source: "/onboarding/:pad*", destination: "/dashboard", permanent: false },
       { source: "/voor", destination: "/voor/hoveniers", permanent: true },
       ...oud.map((slug) => ({ source: `/voor/${slug}`, destination: "/voor/hoveniers", permanent: true })),
     ];

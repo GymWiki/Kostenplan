@@ -466,6 +466,8 @@ export async function updateToolStatusAction(toolId: string, status: ToolStatus)
   }
 
   await prisma.tool.update({ where: { id: toolId }, data: { status } });
+  // Funnel: het eerste moment dat een rekentool van dit bedrijf live ging.
+  if (status === "GEPUBLICEERD") await prisma.company.updateMany({ where: { id: company.id, eersteLiveOp: null }, data: { eersteLiveOp: new Date() } });
 
   revalidatePath(`/dashboard/tools/${toolId}/publiceren`);
   revalidatePath(`/dashboard/tools/${toolId}`);

@@ -9,6 +9,19 @@ export type AutosaveStatus = "klaar" | "wijzigingen" | "opslaan" | "fout";
 const registratie = new Set<() => void>();
 export const flushAlleAutosaves = () => registratie.forEach((f) => f());
 
+// Hoeveel opslagen er nu lopen. De tabelmodus wacht hierop voordat hij start of stopt, zodat nooit twee schermen tegelijk hetzelfde onderdeel schrijven.
+let lopend = 0;
+export async function wachtOpAutosaves(maxMs = 10000): Promise<boolean> {
+  flushAlleAutosaves();
+  const tot = Date.now() + maxMs;
+  await new Promise((r) => setTimeout(r, 30));
+  while (lopend > 0) {
+    if (Date.now() > tot) return false;
+    await new Promise((r) => setTimeout(r, 40));
+  }
+  return true;
+}
+
 // Eigenschappen voor het element om een paneel heen: een veld verlaten of een schakelaar/keuzelijst/keuzerondje
 // wijzigen slaat direct op in plaats van na de wachttijd van tekstvelden.
 const DIRECT = "INPUT[type=checkbox],INPUT[type=radio],INPUT[type=file],INPUT[type=color],SELECT";
@@ -29,6 +42,7 @@ if (typeof window !== "undefined") {
 }
 async function bewaarOpAchtergrond(doe: () => Promise<{ ok: boolean }>) {
   achtergrond += 1;
+  lopend += 1;
   try {
     for (let poging = 0; poging < 5; poging++) {
       try {
@@ -40,6 +54,7 @@ async function bewaarOpAchtergrond(doe: () => Promise<{ ok: boolean }>) {
     }
   } finally {
     achtergrond -= 1;
+    lopend -= 1;
   }
 }
 
@@ -85,6 +100,7 @@ export function useAutosave<T>(
     if (bezig.current) return;
     if (herhaal.current) clearTimeout(herhaal.current);
     bezig.current = true;
+    lopend += 1;
     // Bij een nieuwe poging na een fout blijft de foutmelding staan tot het lukt (geen flikkerende status).
     setStatus((s) => (s === "fout" ? s : "opslaan"));
     try {
@@ -112,6 +128,7 @@ export function useAutosave<T>(
       planHerhaling();
     } finally {
       bezig.current = false;
+      lopend -= 1;
     }
   }, [planHerhaling]);
   useEffect(() => {

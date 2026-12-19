@@ -48,9 +48,8 @@ export async function registerAction(
     return { error: "Registreren is niet gelukt. Probeer het opnieuw." };
   }
 
-  // Geen Company hier — /onboarding/bedrijf (via requireActiveCompany() in
-  // dal.ts) vraagt die zodra de gebruiker voor het eerst een dashboardpagina
-  // bezoekt, hetzelfde pad als na Google-login.
+  // Geen Company hier — requireActiveCompany() (dal.ts) maakt er bij het eerste dashboardbezoek stilletjes één aan, hetzelfde pad
+  // als na Google-login. Direct naar het dashboard: geen verplichte stappen.
   redirect(veiligVolgende(formData.get("next")));
 }
 
@@ -122,9 +121,8 @@ export async function logoutAction() {
 
 // Werkt voor zowel inloggen als registreren: Supabase maakt bij de eerste
 // keer automatisch een account aan op basis van het Google-profiel. Er is
-// dan nog geen Company — requireActiveCompany() (zie dal.ts) stuurt de
-// gebruiker naar /onboarding/bedrijf zodra die voor het eerst een
-// dashboardpagina bezoekt, zodat ze zelf een bedrijfsnaam kiezen.
+// dan nog geen Company — requireActiveCompany() (zie dal.ts) maakt die bij het
+// eerste dashboardbezoek aan met een neutrale naam (aan te passen in Profiel).
 export async function signInWithGoogleAction(formData?: FormData) {
   const baseUrl = await getBaseUrl();
   const volgende = veiligVolgende(formData?.get("next"), "");

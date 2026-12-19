@@ -79,6 +79,8 @@ export const prisma = metSnapshotHaak.$extends({
     $allModels: {
       async $allOperations({ model, operation, args, query }) {
         const audit = await import("@/app/lib/admin-audit");
+        const { bulkAudit } = await import("@/app/lib/bulk-audit");
+        if (bulkAudit.getStore()) return query(args);
         if (!audit.SCHRIJF_ACTIES.has(operation) || audit.NIET_AUDITEN.has(model)) return query(args);
         const { leesAdminSessie } = await import("@/app/lib/admin-modus");
         const sessie = await leesAdminSessie().catch(() => null);
