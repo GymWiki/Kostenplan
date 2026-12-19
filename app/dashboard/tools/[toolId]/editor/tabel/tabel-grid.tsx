@@ -8,11 +8,10 @@ import { DropdownMenu, type DropdownMenuItem } from "@/app/components/ui/dropdow
 import { cn } from "@/app/lib/cn";
 import { METHODE_OPTIES } from "@/app/lib/werkzaamheid";
 import { parseGetal } from "@/app/lib/getal";
-import { JA, KOLOMMEN, NEE, type Kolom, type TabelRij } from "@/app/lib/tabel/model";
+import { KOLOMMEN, type Kolom, type TabelRij } from "@/app/lib/tabel/model";
 
-export const RIJ_HOOGTE = 40;
-const SELECTIE_BREEDTE = 44;
-const ACTIE_BREEDTE = 48;
+import { KAART_RIJ_HOOGTE, maten, rasterBreedte, RIJ_HOOGTE as VLAK_RIJ_HOOGTE } from "@/app/lib/tabel/kolom-layout";
+
 const OVERSCAN = 8;
 const NUMERIEK: Kolom[] = ["prijs", "prijsMin", "prijsMax", "vervangt", "tempo"];
 const SELECT_KOLOMMEN: Kolom[] = ["eenheid", "type"];
@@ -58,7 +57,8 @@ export type GridProps = {
   onVerplaats: (rij: TabelRij, naarIndex: number) => void;
   onToets: (e: React.KeyboardEvent, c: Cel) => void;
   menuVoor: (rij: TabelRij) => DropdownMenuItem[];
-  kleinScherm: boolean;
+  // Compacte lijst (smalle telefoon): naam met eenheid eronder, prijs en schakelaar.
+  kaart: boolean;
 };
 
 export function TabelGrid(p: GridProps) {
@@ -67,10 +67,13 @@ export function TabelGrid(p: GridProps) {
   const [venster, setVenster] = useState({ top: 0, hoogte: 600 });
   const [sleep, setSleep] = useState<{ van: string; over: string | null } | null>(null);
 
-  const breedtes = useMemo(() => kolommen.map((k) => KOLOMMEN.find((x) => x.key === k)!.breedte), [kolommen]);
-  const naamBreedte = breedtes[0] ?? 240;
-  const rasterKolommen = `${SELECTIE_BREEDTE}px ${breedtes.map((b) => `${b}px`).join(" ")} ${ACTIE_BREEDTE}px`;
-  const totaleBreedte = SELECTIE_BREEDTE + breedtes.reduce((a, b) => a + b, 0) + ACTIE_BREEDTE;
+  const RIJ_HOOGTE = p.kaart ? KAART_RIJ_HOOGTE : VLAK_RIJ_HOOGTE;
+  const kopHoogte = VLAK_RIJ_HOOGTE;
+  const m = maten(p.kaart);
+  const SELECTIE_BREEDTE = m.selectie;
+  const NAAM_MIN = m.naamMin;
+  const rasterKolommen = `${m.selectie}px ${kolommen.map((k, i) => (i === 0 ? `minmax(${m.naamMin}px, 1fr)` : `${m.kolom(k)}px`)).join(" ")} ${m.actie}px`;
+  const minBreedte = rasterBreedte(kolommen, p.kaart);
 
   useLayoutEffect(() => {
     const el = schermRef.current;
@@ -91,10 +94,9 @@ export function TabelGrid(p: GridProps) {
     const el = schermRef.current;
     if (!el || actiefRij === undefined) return;
     const top = actiefRij * RIJ_HOOGTE;
-    const koptHoogte = RIJ_HOOGTE;
     if (top < el.scrollTop) el.scrollTop = top;
-    else if (top + RIJ_HOOGTE > el.scrollTop + el.clientHeight - koptHoogte) el.scrollTop = top + RIJ_HOOGTE - el.clientHeight + koptHoogte;
-  }, [actiefRij]);
+    else if (top + RIJ_HOOGTE > el.scrollTop + el.clientHeight - kopHoogte) el.scrollTop = top + RIJ_HOOGTE - el.clientHeight + kopHoogte;
+  }, [actiefRij, RIJ_HOOGTE, kopHoogte]);
 
   // Na een commit of annuleren: de focus terug naar de actieve cel (anders valt het toetsenbord weg).
   const focusRef = useRef<HTMLDivElement | null>(null);
@@ -110,7 +112,7 @@ export function TabelGrid(p: GridProps) {
   const alleGeselecteerd = rijen.some((r) => r.soort !== "groep") && rijen.filter((r) => r.soort !== "groep").every((r) => p.selectie.has(r.key));
   const sorteerRicht = (k: Kolom) => (p.sorteer?.kolom === k ? (p.sorteer.richting === "oplopend" ? "ascending" : "descending") : "none");
 
-  const kopStijl = "sticky top-0 z-20 flex h-10 items-center border-b border-border bg-muted px-2 text-xs font-semibold text-muted-foreground";
+  const kopStijl = "sticky top-0 z-20 flex h-9 items-center border-b border-border bg-muted px-2 text-xs font-medium text-muted-foreground";
 
   const renderCel = useCallback(
     (rij: TabelRij, rijIndex: number, k: Kolom, ki: number) => {
@@ -121,14 +123,17 @@ export function TabelGrid(p: GridProps) {
       const editing = p.bewerking && p.bewerking.rij === rij.key && p.bewerking.kolom === k;
       const waarde = rij.waarden[k];
       const rechts = NUMERIEK.includes(k) || k === "btw";
+      const isKop = rij.soort === "onderdeel";
       const sticky = ki === 0;
       const basis = cn(
-        "relative flex h-full min-w-0 items-center border-b border-border/60 px-2 text-sm outline-none",
+        "relative flex h-full min-w-0 items-center border-b border-border/40 px-2 text-sm outline-none",
         rechts && "justify-end text-right tabular-nums",
         sticky && "sticky z-10 bg-background",
-        !bewerkbaar && "text-muted-foreground",
+        !bewerkbaar && !isKop && "text-muted-foreground",
+        isKop && "font-medium text-foreground",
         isActief && "ring-2 ring-inset ring-ring",
-        fout && "bg-destructive/10 ring-2 ring-inset ring-destructive"
+        fout && "bg-destructive/10 ring-2 ring-inset ring-destructive",
+        k === "prijs" && rij.prijsOntbreekt && !fout && rij.soort !== "onderdeel" && "shadow-[inset_2px_0_0_0_var(--color-destructive)]"
       );
       const stijl = sticky ? { left: SELECTIE_BREEDTE } : undefined;
       const gemeenschappelijk = {
@@ -164,7 +169,6 @@ export function TabelGrid(p: GridProps) {
               aria-label={`Zichtbaar voor klanten: ${rij.waarden.naam || "zonder naam"}`}
               tabIndex={-1}
             />
-            <span className="text-xs text-muted-foreground">{rij.actief ? JA : NEE}</span>
           </div>
         );
       }
@@ -228,7 +232,7 @@ export function TabelGrid(p: GridProps) {
         );
       }
 
-      const getoond = fout ? fout.tekst : toonWaarde(k, waarde);
+      const getoond = fout ? fout.tekst : isKop && (k === "type" || k === "btw") ? "" : toonWaarde(k, waarde);
       return (
         <div key={k} {...gemeenschappelijk} className={cn(basis, sticky && "gap-2")} data-leeg={getoond === "" ? "" : undefined}>
           {sticky && rij.soort === "onderdeel" && (
@@ -260,9 +264,22 @@ export function TabelGrid(p: GridProps) {
               <GripVertical className="h-4 w-4" />
             </span>
           )}
-          <span className={cn("min-w-0 truncate", rij.soort === "onderdeel" && k === "naam" && "font-semibold text-foreground", fout && "font-medium text-destructive")}>{getoond}</span>
-          {sticky && !rij.actief && <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold text-foreground">Verborgen voor klanten</span>}
-          {k === "prijs" && rij.prijsOntbreekt && !fout && rij.soort !== "onderdeel" && <span className="ml-1 shrink-0 text-xs font-medium text-warning">ontbreekt</span>}
+          {sticky && p.kaart && rij.soort !== "onderdeel" ? (
+            <span className="flex min-w-0 flex-col leading-tight">
+              <span className={cn("truncate", fout && "font-medium text-destructive")}>{getoond}</span>
+              <span className="truncate text-xs text-muted-foreground">{[!rij.actief ? "Verborgen voor klanten" : null, rij.waarden.type !== "Materiaal" ? rij.waarden.type : null, rij.waarden.eenheid].filter(Boolean).join(" · ")}</span>
+            </span>
+          ) : k === "prijs" && rij.prijsOntbreekt && !fout && rij.soort !== "onderdeel" ? (
+            <span className="inline-flex items-center gap-1.5 font-medium text-destructive" title="Prijs ontbreekt">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-destructive" aria-hidden="true" />
+              {getoond || "Ontbreekt"}
+              <span className="sr-only"> (prijs ontbreekt)</span>
+            </span>
+          ) : (
+            <span className={cn("min-w-0", !(rij.soort === "onderdeel" && k === "prijs") && "truncate", rij.soort === "onderdeel" && k === "naam" && "font-semibold", rij.soort === "onderdeel" && k === "prijs" && "overflow-visible whitespace-nowrap text-xs font-normal text-muted-foreground", fout && "font-medium text-destructive")}>{getoond}</span>
+          )}
+          {sticky && rij.soort === "onderdeel" && <span className="shrink-0 text-xs font-normal text-muted-foreground">{rij.aantal} {rij.aantal === 1 ? "regel" : "regels"}</span>}
+          {sticky && !rij.actief && !p.kaart && <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold text-foreground">Verborgen voor klanten</span>}
         </div>
       );
     },
@@ -276,9 +293,9 @@ export function TabelGrid(p: GridProps) {
       ref={schermRef}
       data-tabel-raster
       onScroll={(e) => setVenster({ top: e.currentTarget.scrollTop, hoogte: e.currentTarget.clientHeight })}
-      className="relative min-h-0 flex-1 overflow-auto overscroll-contain rounded-lg border border-border bg-background"
+      className="relative min-h-0 flex-1 overflow-auto overscroll-contain rounded-md border border-border/70 bg-background"
     >
-      <div role="grid" aria-label="Onderdelen, materialen en extra opties" aria-rowcount={rijen.length + 1} aria-colcount={kolommen.length + 2} aria-multiselectable="true" style={{ width: totaleBreedte, minWidth: "100%" }}>
+      <div role="grid" aria-label="Onderdelen, materialen en extra opties" aria-rowcount={rijen.length + 1} aria-colcount={kolommen.length + 2} aria-multiselectable="true" style={{ minWidth: Math.max(minBreedte, 0), width: "100%" }}>
         <div role="row" aria-rowindex={1} className="grid" style={{ gridTemplateColumns: rasterKolommen }}>
           <div role="columnheader" className={cn(kopStijl, "sticky left-0 z-30 justify-center px-0")}>
             <Checkbox checked={alleGeselecteerd} onCheckedChange={p.onToggleAlles} aria-label="Selecteer alle zichtbare rijen" />
@@ -289,7 +306,7 @@ export function TabelGrid(p: GridProps) {
             return (
               <div key={k} role="columnheader" aria-sort={sorteerRicht(k)} className={cn(kopStijl, NUMERIEK.includes(k) || k === "btw" ? "justify-end" : "", sticky && "sticky z-30")} style={sticky ? { left: SELECTIE_BREEDTE } : undefined}>
                 <button type="button" onClick={() => p.onSorteer(k)} className="flex min-h-8 min-w-0 cursor-pointer items-center gap-1 rounded px-1 hover:bg-secondary" aria-label={`Sorteer op ${def.label.toLowerCase()}`}>
-                  <span className="truncate">{def.label}</span>
+                  <span className="truncate">{p.kaart && k === "actief" ? "Aan" : def.label}</span>
                   {p.sorteer?.kolom === k && (p.sorteer.richting === "oplopend" ? <ChevronUp className="h-3 w-3" aria-hidden="true" /> : <ChevronDown className="h-3 w-3" aria-hidden="true" />)}
                 </button>
               </div>
@@ -330,16 +347,15 @@ export function TabelGrid(p: GridProps) {
                   setSleep(null);
                 }}
                 className={cn(
-                  "absolute left-0 right-0 grid",
-                  geselecteerd && "bg-primary/5",
+                  "group/rij absolute left-0 right-0 grid",
+                  geselecteerd ? "bg-primary/5" : rij.soort === "onderdeel" ? "bg-muted/60" : "bg-background even:bg-muted/20 hover:bg-muted/40",
                   !rij.actief && !isGroep && "opacity-60",
-                  rij.soort === "onderdeel" && "bg-secondary/60",
                   isGroep && "bg-muted/40",
                   dropBoven && "shadow-[inset_0_2px_0_0_var(--color-primary)]"
                 )}
                 style={{ top: rijIndex * RIJ_HOOGTE, height: RIJ_HOOGTE, gridTemplateColumns: rasterKolommen }}
               >
-                <div role="gridcell" className="sticky left-0 z-10 flex items-center justify-center border-b border-border/60 bg-inherit" style={{ backgroundColor: "inherit" }}>
+                <div role="gridcell" className="sticky left-0 z-10 flex items-center justify-center border-b border-border/40 bg-inherit" style={{ backgroundColor: "inherit" }}>
                   {isGroep ? (
                     <Checkbox
                       aria-label={`Selecteer alle rijen in ${rij.waarden.naam}`}
@@ -356,7 +372,7 @@ export function TabelGrid(p: GridProps) {
                   )}
                 </div>
                 {isGroep ? (
-                  <div role="gridcell" className="col-span-full flex items-center gap-2 border-b border-border/60 px-2 pl-10 text-sm font-semibold text-foreground" style={{ gridColumn: `2 / span ${kolommen.length + 1}`, position: "sticky", left: SELECTIE_BREEDTE, width: naamBreedte + 200 }}>
+                  <div role="gridcell" className="col-span-full flex items-center gap-2 border-b border-border/60 px-2 pl-10 text-sm font-semibold text-foreground" style={{ gridColumn: `2 / span ${kolommen.length + 1}`, position: "sticky", left: SELECTIE_BREEDTE, width: NAAM_MIN + 200 }}>
                     <button
                       type="button"
                       aria-expanded={!rij.ingeklapt}

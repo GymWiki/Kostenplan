@@ -31,8 +31,8 @@ export const KOLOMMEN: { key: Kolom; label: string; breedte: number; standaard: 
   { key: "prijsMax", label: "Prijs tot", breedte: 100, standaard: false, rechts: true },
   { key: "btw", label: "Btw", breedte: 70, standaard: true, rechts: true },
   { key: "actief", label: "Zichtbaar", breedte: 90, standaard: true },
-  { key: "vervangt", label: "Vervangt hoeveelheid", breedte: 150, standaard: true, rechts: true },
-  { key: "tempo", label: "Werktempo", breedte: 110, standaard: true, rechts: true },
+  { key: "vervangt", label: "Vervangt hoeveelheid", breedte: 150, standaard: false, rechts: true },
+  { key: "tempo", label: "Werktempo", breedte: 110, standaard: false, rechts: true },
 ];
 
 export type RijSoort = "onderdeel" | "materiaal" | "extra";
@@ -98,6 +98,8 @@ export type Weergave = {
   prijsOntbreekt: boolean;
   sorteer: { kolom: Kolom; richting: "oplopend" | "aflopend" } | null;
   btw: string;
+  // Weergave: geen aparte kopregel "Materiaal" per onderdeel, en op de onderdeelregel een samengevat prijsbereik.
+  plat?: boolean;
 };
 
 export const STANDAARD_WEERGAVE: Weergave = {
@@ -202,6 +204,22 @@ const vergelijk = (a: string, b: string, kolom: Kolom) => {
   return a.localeCompare(b, "nl", { sensitivity: "base", numeric: true });
 };
 
+const euroKort = new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+// Laagste en hoogste prijs van de zichtbare materialen, voor op de onderdeelregel ("€ 25,50 – € 40,00"). Leeg als er geen prijzen zijn.
+function prijsBereik(materialen: TabelRij[]): string {
+  const prijzen: number[] = [];
+  for (const m of materialen) {
+    if (!m.actief) continue;
+    const r = parseStreng(m.waarden.prijs, { soort: "bedrag" });
+    if (r.ok && r.waarde > 0) prijzen.push(r.waarde);
+  }
+  if (prijzen.length === 0) return "";
+  const min = Math.min(...prijzen);
+  const max = Math.max(...prijzen);
+  const kaal = (n: number) => euroKort.format(n).replace("€", "").trim();
+  return min === max ? euroKort.format(min) : `${kaal(min)} – ${kaal(max)}`;
+}
+
 // Alle (zichtbare) rijen onder elkaar, met inklappen, zoeken, filteren en sorteren toegepast. Een onderdeel of groep zonder
 // zichtbare rijen eronder verdwijnt zodra er een filter actief is.
 export function bouwRijen(producten: ProductMetRelaties[], w: Weergave): TabelRij[] {
@@ -248,7 +266,8 @@ export function bouwRijen(producten: ProductMetRelaties[], w: Weergave): TabelRi
     if (leafFilter && zichtMat.length === 0 && zichtExt.length === 0 && !(kopMatch && w.type === null && w.zichtbaar === "alle" && !w.prijsOntbreekt)) continue;
 
     const ingeklapt = !leafFilter && w.ingeklapt.has(kop.key);
-    uit.push({ ...kop, aantal: materialen.length + extras.length, ingeklapt });
+    const samenvatting = w.plat ? prijsBereik(materialen) : "";
+    uit.push({ ...kop, waarden: { ...kop.waarden, prijs: samenvatting }, aantal: materialen.length + extras.length, ingeklapt });
     if (ingeklapt) continue;
 
     const groepen: [GroepSoort, string, TabelRij[], number][] = [
@@ -258,6 +277,10 @@ export function bouwRijen(producten: ProductMetRelaties[], w: Weergave): TabelRi
     for (const [g, naam, rijen, totaal] of groepen) {
       if (leafFilter && rijen.length === 0) continue;
       if (!leafFilter && totaal === 0 && g === "extras") continue;
+      if (w.plat) {
+        uit.push(...rijen);
+        continue;
+      }
       const sl = groepSleutel(p.id, g);
       const dicht = !leafFilter && w.ingeklapt.has(sl);
       uit.push({

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, Columns3, Copy, Download, Eye, EyeOff, FileUp, Plus, Redo2, Search, SlidersHorizontal, Trash2, Undo2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronsDownUp, ChevronsUpDown, Columns3, Copy, Download, Eye, EyeOff, FileUp, Plus, Redo2, Search, SlidersHorizontal, Trash2, Undo2, X } from "lucide-react";
 import { Button } from "@/app/components/shadcn/button";
 import { Input } from "@/app/components/shadcn/input";
 import { NativeSelect } from "@/app/components/shadcn/native-select";
@@ -35,6 +35,7 @@ import {
 import { bulkPas, type BulkOp } from "@/app/lib/tabel/bulk";
 import { controleerPlan, exporteerCsv, maakImportPlan, maakPlakPlan, naarTsv, parseTsv, pasImportToe, type ImportPlan, type PlakPlan } from "@/app/lib/tabel/plak";
 import { LEGE_UNDO, ongedaan, opnieuw, voegStapToe, zonderProduct, type UndoStand, type UndoStap } from "@/app/lib/tabel/undo";
+import { kiesKolommen } from "@/app/lib/tabel/kolom-layout";
 import { TabelGrid, celSleutel, type Bewerking, type Cel, type Ongeldig } from "./tabel-grid";
 import { BulkDialoog, ImportDialoog, PlakDialoog, type BulkDialoogSoort } from "./tabel-dialogen";
 
@@ -56,10 +57,10 @@ type Props = {
   previewOpen: boolean;
   onTogglePreview: () => void;
   handleRef: React.Ref<TabelHandle>;
-  kleinScherm: boolean;
 };
 
-const KOLOM_OPSLAG = "kp-tabel-kolommen";
+const KOLOM_OPSLAG = "kp-tabel-kolommen-v2";
+const INKLAP_OPSLAG = "kp-tabel-ingeklapt";
 const STANDAARD_KOLOMMEN: Kolom[] = KOLOMMEN.filter((k) => k.standaard).map((k) => k.key);
 
 function leesKolommen(): Kolom[] {
@@ -75,10 +76,20 @@ function leesKolommen(): Kolom[] {
   return STANDAARD_KOLOMMEN;
 }
 
+function leesIngeklapt(toolId: string): ReadonlySet<string> {
+  try {
+    const ruw = JSON.parse(localStorage.getItem(`${INKLAP_OPSLAG}:${toolId}`) ?? "null");
+    if (Array.isArray(ruw)) return new Set(ruw.filter((x): x is string => typeof x === "string"));
+  } catch {
+    /* geen opslag beschikbaar */
+  }
+  return new Set(); // standaard alles uitgeklapt
+}
+
 const stuur = (a: Kolom[]) => KOLOMMEN.map((k) => k.key).filter((k) => a.includes(k));
 
 export function TabelEditor(props: Props) {
-  const { toolId, kleinScherm } = props;
+  const { toolId } = props;
   const repo = useEditorRepository();
 
   // --- Bron van waarheid voor de tabel: de gedeelde productenlijst. Schrijven gaat altijd via setLijst, zodat opeenvolgende
@@ -103,7 +114,17 @@ export function TabelEditor(props: Props) {
   const [zichtbaarFilter, setZichtbaarFilter] = useState<Weergave["zichtbaar"]>("alle");
   const [prijsOntbreekt, setPrijsOntbreekt] = useState(false);
   const [sorteer, setSorteer] = useState<Weergave["sorteer"]>(null);
-  const [ingeklapt, setIngeklapt] = useState<ReadonlySet<string>>(new Set());
+  const [ingeklapt, setIngeklappt] = useState<ReadonlySet<string>>(() => leesIngeklapt(toolId));
+  const setIngeklapt = (f: (s: ReadonlySet<string>) => ReadonlySet<string>) =>
+    setIngeklappt((s) => {
+      const n = f(s);
+      try {
+        localStorage.setItem(`${INKLAP_OPSLAG}:${toolId}`, JSON.stringify([...n]));
+      } catch {
+        /* niet erg */
+      }
+      return n;
+    });
   const [kolommen, setKolommenState] = useState<Kolom[]>(STANDAARD_KOLOMMEN);
   useEffect(() => {
     // Eenmalig na het mounten: de bewaarde kolomkeuze (localStorage bestaat niet tijdens het renderen op de server).
@@ -121,12 +142,25 @@ export function TabelEditor(props: Props) {
   };
 
   const weergave: Weergave = useMemo(
-    () => ({ ...STANDAARD_WEERGAVE, ingeklapt, zoek, onderdeel: props.focusProductId, type: typeFilter, zichtbaar: zichtbaarFilter, prijsOntbreekt, sorteer, btw: `${props.btw}%` }),
+    () => ({ ...STANDAARD_WEERGAVE, plat: true, ingeklapt, zoek, onderdeel: props.focusProductId, type: typeFilter, zichtbaar: zichtbaarFilter, prijsOntbreekt, sorteer, btw: `${props.btw}%` }),
     [ingeklapt, zoek, props.focusProductId, typeFilter, zichtbaarFilter, prijsOntbreekt, sorteer, props.btw]
   );
   const rijen = useMemo(() => bouwRijen(props.producten, weergave), [props.producten, weergave]);
   const filtersActief = heeftFilters(weergave);
-  const zichtKolommen = useMemo(() => stuur(kolommen).filter((k) => k === "naam" || kolommen.includes(k)), [kolommen]);
+  // Beschikbare breedte van het tabelvlak: bepaalt welke kolommen passen (zonder horizontaal scrollen) en of we de compacte lijst tonen.
+  const sectieRef = useRef<HTMLElement>(null);
+  const [breedte, setBreedte] = useState(0);
+  useEffect(() => {
+    const el = sectieRef.current;
+    if (!el) return;
+    const meet = () => setBreedte(Math.round(el.clientWidth - 24));
+    meet();
+    const o = new ResizeObserver(meet);
+    o.observe(el);
+    return () => o.disconnect();
+  }, []);
+  const { kolommen: zichtKolommen, kaart } = useMemo(() => kiesKolommen(stuur(kolommen), breedte), [kolommen, breedte]);
+  const kleinScherm = breedte > 0 && breedte < 900;
   const aantalRijen = useMemo(() => rijen.filter((r) => r.soort !== "groep").length, [rijen]);
 
   // --- Selectie en actieve cel
@@ -404,6 +438,13 @@ export function TabelEditor(props: Props) {
     voegToe(pid, rij?.soort === "extra" || rij?.groep === "extras" ? "extras" : "materialen", rij?.ref?.sleutel);
   };
 
+  const voegToeAanOnderdeel = (groep: "materialen" | "extras") => {
+    const rij = actief ? rijen[actief.rij] : undefined;
+    const pid = rij?.productId ?? props.focusProductId ?? props.producten[0]?.id;
+    if (!pid) return setMelding("Maak eerst een onderdeel aan.");
+    voegToe(pid, groep);
+  };
+
   const dupliceer = (rij: TabelRij) => {
     if (!rij.ref) return;
     const p = productVan(rij.productId);
@@ -648,6 +689,9 @@ export function TabelEditor(props: Props) {
     if (!rij.ref) return;
     pasEditToe(rij, "actief", aan ? "Ja" : "Nee", aan ? "zichtbaar gemaakt" : "verborgen voor klanten");
   };
+  const onderdeelSleutels = props.producten.map((p) => `p:${p.id}`);
+  const alleIngeklapt = onderdeelSleutels.length > 0 && onderdeelSleutels.every((k) => ingeklapt.has(k));
+  const alleInklappen = () => setIngeklapt(() => (alleIngeklapt ? new Set() : new Set(onderdeelSleutels)));
   const inklappen = (rij: TabelRij) =>
     setIngeklapt((s) => {
       const n = new Set(s);
@@ -718,90 +762,98 @@ export function TabelEditor(props: Props) {
   const kanSleep = !sorteer && !filtersActief;
 
   return (
-    <section aria-label="Tabelweergave" className="flex min-h-0 min-w-0 flex-1 flex-col gap-2 bg-background p-3" onCopy={kopieer} onPaste={plak}>
-      <div className="flex flex-wrap items-center gap-2" role="toolbar" aria-label="Tabel">
-        <div className="relative min-w-[11rem] flex-1 sm:max-w-xs">
+    <section ref={sectieRef} aria-label="Tabelweergave" className="flex min-h-0 min-w-0 flex-1 flex-col gap-2 bg-background p-3" onCopy={kopieer} onPaste={plak}>
+      <div className="flex flex-wrap items-center gap-1.5" role="toolbar" aria-label="Tabel">
+        <div className="relative min-w-[7rem] flex-1 sm:max-w-[16rem]">
           <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-          <Input value={zoek} onChange={(e) => setZoek(e.target.value)} placeholder="Zoeken op naam" aria-label="Zoeken op naam" className="h-10 pl-8 text-base sm:text-sm" />
+          <Input value={zoek} onChange={(e) => setZoek(e.target.value)} placeholder="Zoeken op naam" aria-label="Zoeken op naam" className="h-8 pl-8 text-base sm:text-sm" />
         </div>
         {kleinScherm && (
-          <Button type="button" variant="outline" className="h-10" aria-expanded={filtersOpen} onClick={() => setFiltersOpen((v) => !v)}>
-            <SlidersHorizontal className="h-4 w-4" aria-hidden="true" /> Filters
+          <Button type="button" variant="outline" size="sm" className="h-8 rounded-full" aria-expanded={filtersOpen} onClick={() => setFiltersOpen((v) => !v)}>
+            <SlidersHorizontal aria-hidden="true" />
+            {breedte >= 560 ? "Filters" : <span className="sr-only">Filters</span>}
+            {filtersActief ? " •" : ""}
           </Button>
         )}
-        <div className={cn("flex flex-wrap items-center gap-2", kleinScherm && !filtersOpen && "hidden", kleinScherm && "w-full")}>
-        <NativeSelect aria-label="Onderdeel" value={props.focusProductId ?? ""} onChange={(e) => props.onFocusProduct(e.target.value || null)} className="h-10 w-44">
-          <option value="">Alle onderdelen</option>
-          {onderdeelOpties.map((o) => (
-            <option key={o.id} value={o.id}>
-              {o.naam}
-            </option>
-          ))}
-        </NativeSelect>
-        <NativeSelect aria-label="Type" value={typeFilter ?? ""} onChange={(e) => setTypeFilter((e.target.value || null) as TypeFilter | null)} className="h-10 w-40">
-          <option value="">Alle typen</option>
-          <option value="onderdeel">Onderdelen</option>
-          <option value="materiaal">Materialen</option>
-          <option value="extra">Extra opties</option>
-          <option value="toeslag">Toeslagen</option>
-        </NativeSelect>
-        <NativeSelect aria-label="Zichtbaar voor klanten" value={zichtbaarFilter} onChange={(e) => setZichtbaarFilter(e.target.value as Weergave["zichtbaar"])} className="h-10 w-44">
-          <option value="alle">Zichtbaar en verborgen</option>
-          <option value="ja">Alleen zichtbaar</option>
-          <option value="nee">Alleen verborgen</option>
-        </NativeSelect>
-        <label className="flex min-h-10 cursor-pointer items-center gap-2 rounded-md border border-input px-3 text-sm">
-          <Checkbox checked={prijsOntbreekt} onCheckedChange={(v) => setPrijsOntbreekt(v === true)} aria-label="Prijs ontbreekt" />
-          Prijs ontbreekt
-        </label>
+        <div className={cn("flex flex-wrap items-center gap-1.5", kleinScherm && !filtersOpen && "hidden", kleinScherm && "w-full")}>
+          <div className="w-34">
+            <NativeSelect size="sm" aria-label="Onderdeel" title="Toon één onderdeel" value={props.focusProductId ?? ""} onChange={(e) => props.onFocusProduct(e.target.value || null)} className="rounded-full">
+              <option value="">Alle onderdelen</option>
+              {onderdeelOpties.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.naam}
+                </option>
+              ))}
+            </NativeSelect>
+          </div>
+          <div className="w-32">
+            <NativeSelect size="sm" aria-label="Type" value={typeFilter ?? ""} onChange={(e) => setTypeFilter((e.target.value || null) as TypeFilter | null)} className="rounded-full">
+              <option value="">Alle typen</option>
+              <option value="onderdeel">Onderdelen</option>
+              <option value="materiaal">Materialen</option>
+              <option value="extra">Extra opties</option>
+              <option value="toeslag">Toeslagen</option>
+            </NativeSelect>
+          </div>
+          <div className="w-36">
+            <NativeSelect size="sm" aria-label="Zichtbaar voor klanten" value={zichtbaarFilter} onChange={(e) => setZichtbaarFilter(e.target.value as Weergave["zichtbaar"])} className="rounded-full">
+              <option value="alle">Zichtbaarheid: alle</option>
+              <option value="ja">Alleen zichtbaar</option>
+              <option value="nee">Alleen verborgen</option>
+            </NativeSelect>
+          </div>
+          <Button type="button" variant={prijsOntbreekt ? "secondary" : "outline"} size="sm" className={cn("h-8 rounded-full", prijsOntbreekt && "border-destructive/50 text-destructive")} aria-pressed={prijsOntbreekt} aria-label="Prijs ontbreekt" onClick={() => setPrijsOntbreekt((v) => !v)}>
+            Prijs ontbreekt
+          </Button>
+          {(filtersActief || sorteer) && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="h-8"
+              onClick={() => {
+                setZoek("");
+                setTypeFilter(null);
+                setZichtbaarFilter("alle");
+                setPrijsOntbreekt(false);
+                setSorteer(null);
+                props.onFocusProduct(null);
+              }}
+            >
+              <X aria-hidden="true" /> Wis filters
+            </Button>
+          )}
         </div>
-        {(filtersActief || sorteer) && (
-          <Button
-            type="button"
-            variant="ghost"
-            className="h-10"
-            onClick={() => {
-              setZoek("");
-              setTypeFilter(null);
-              setZichtbaarFilter("alle");
-              setPrijsOntbreekt(false);
-              setSorteer(null);
-              props.onFocusProduct(null);
-            }}
-          >
-            <X className="h-4 w-4" aria-hidden="true" /> Wis filters
-          </Button>
-        )}
 
-        <div className="ml-auto flex flex-wrap items-center gap-2">
-          <Button type="button" variant="outline" className="h-10" onClick={maakOngedaan} disabled={undo.undo.length === 0} aria-label="Ongedaan maken (Ctrl+Z)">
-            <Undo2 className="h-4 w-4" aria-hidden="true" />
-            <span className="hidden lg:inline">Ongedaan</span>
+        <div className="ml-auto flex items-center gap-1">
+          <Button type="button" variant="ghost" size="icon-sm" onClick={maakOngedaan} disabled={undo.undo.length === 0} aria-label="Ongedaan maken (Ctrl+Z)" title="Ongedaan maken (Ctrl+Z)">
+            <Undo2 aria-hidden="true" />
           </Button>
-          <Button type="button" variant="outline" className="h-10" onClick={maakOpnieuw} disabled={undo.redo.length === 0} aria-label="Opnieuw (Ctrl+Y)">
-            <Redo2 className="h-4 w-4" aria-hidden="true" />
-            <span className="hidden lg:inline">Opnieuw</span>
+          <Button type="button" variant="ghost" size="icon-sm" onClick={maakOpnieuw} disabled={undo.redo.length === 0} aria-label="Opnieuw (Ctrl+Y)" title="Opnieuw (Ctrl+Y)">
+            <Redo2 aria-hidden="true" />
+          </Button>
+          <Button type="button" variant="ghost" size="icon-sm" onClick={alleInklappen} aria-label="Alles in-/uitklappen" title={alleIngeklapt ? "Alles uitklappen" : "Alles inklappen"} disabled={onderdeelSleutels.length === 0}>
+            {alleIngeklapt ? <ChevronsUpDown aria-hidden="true" /> : <ChevronsDownUp aria-hidden="true" />}
           </Button>
           <Menu>
             <DropdownMenuTrigger asChild>
-              <Button type="button" variant="outline" className="h-10" aria-label="Kolommen">
-                <Columns3 className="h-4 w-4" aria-hidden="true" />
-                <span className="hidden lg:inline">Kolommen</span>
+              <Button type="button" variant="ghost" size="icon-sm" aria-label="Kolommen" title="Kolommen tonen of verbergen">
+                <Columns3 aria-hidden="true" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               {KOLOMMEN.map((k) => (
                 <DropdownMenuCheckboxItem key={k.key} checked={kolommen.includes(k.key)} disabled={k.key === "naam"} onCheckedChange={(aan) => setKolommen(aan ? [...kolommen, k.key] : kolommen.filter((x) => x !== k.key))} onSelect={(e) => e.preventDefault()}>
                   {k.label}
+                  {kolommen.includes(k.key) && !zichtKolommen.includes(k.key) && <span className="ml-2 text-xs text-muted-foreground">(past niet)</span>}
                 </DropdownMenuCheckboxItem>
               ))}
             </DropdownMenuContent>
           </Menu>
           <Menu>
             <DropdownMenuTrigger asChild>
-              <Button type="button" variant="outline" className="h-10" aria-label="Importeren en exporteren">
-                <Download className="h-4 w-4" aria-hidden="true" />
-                <span className="hidden lg:inline">Import/export</span>
+              <Button type="button" variant="ghost" size="icon-sm" aria-label="Importeren en exporteren" title="Importeren en exporteren">
+                <Download aria-hidden="true" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
@@ -826,16 +878,26 @@ export function TabelEditor(props: Props) {
               if (f) void leesBestand(f);
             }}
           />
-          <Button type="button" className="h-10" onClick={voegToeAlgemeen}>
-            <Plus className="h-4 w-4" aria-hidden="true" /> Rij
-          </Button>
-          <Button type="button" variant="outline" className="h-10" onClick={props.onNieuwOnderdeel}>
-            <Plus className="h-4 w-4" aria-hidden="true" /> Onderdeel
-          </Button>
-          <Button type="button" variant="outline" className="hidden h-10 lg:inline-flex" onClick={props.onTogglePreview} aria-pressed={props.previewOpen}>
-            {props.previewOpen ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
-            Voorbeeld
-          </Button>
+          {!kleinScherm && (
+            <Button type="button" variant="ghost" size="sm" className="h-8" onClick={props.onTogglePreview} aria-pressed={props.previewOpen} aria-label="Voorbeeld" title="Voorbeeld van je rekentool naast de tabel">
+              {props.previewOpen ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+              <span className="hidden xl:inline">Voorbeeld</span>
+            </Button>
+          )}
+          <Menu>
+            <DropdownMenuTrigger asChild>
+              <Button type="button" size="sm" className="h-8">
+                <Plus aria-hidden="true" /> Toevoegen
+              </Button>
+            </DropdownMenuTrigger>
+            {/* Na het sluiten geen focus terug naar de knop: de nieuwe rij staat dan al in bewerking en zou meteen worden afgesloten. */}
+            <DropdownMenuContent align="end" onCloseAutoFocus={(e) => e.preventDefault()}>
+              <DropdownMenuItem onSelect={voegToeAlgemeen}>Rij (onder de gekozen regel)</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => voegToeAanOnderdeel("materialen")}>Materiaal</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => voegToeAanOnderdeel("extras")}>Extra optie</DropdownMenuItem>
+              <DropdownMenuItem onSelect={props.onNieuwOnderdeel}>Onderdeel</DropdownMenuItem>
+            </DropdownMenuContent>
+          </Menu>
         </div>
       </div>
 
@@ -848,37 +910,8 @@ export function TabelEditor(props: Props) {
         </p>
       )}
 
-      {bestaandeSelectie.size > 0 && (
-        <div role="region" aria-label="Acties voor geselecteerde rijen" className="flex flex-wrap items-center gap-2 rounded-lg border border-primary/40 bg-primary/5 px-3 py-2">
-          <span className="text-sm font-semibold" aria-live="polite">
-            {bestaandeSelectie.size} {bestaandeSelectie.size === 1 ? "rij" : "rijen"} geselecteerd
-          </span>
-          <Button type="button" size="sm" variant="outline" className="h-9" onClick={() => setDialoog("prijs")}>
-            Prijs aanpassen
-          </Button>
-          <Button type="button" size="sm" variant="outline" className="h-9" onClick={() => setDialoog("eenheid")}>
-            Eenheid
-          </Button>
-          <Button type="button" size="sm" variant="outline" className="h-9" onClick={() => voerBulkUit({ soort: "actief", waarde: true }, "Zichtbaar gemaakt")}>
-            <Eye className="h-4 w-4" aria-hidden="true" /> Zichtbaar
-          </Button>
-          <Button type="button" size="sm" variant="outline" className="h-9" onClick={() => voerBulkUit({ soort: "actief", waarde: false }, "Verborgen voor klanten")}>
-            <EyeOff className="h-4 w-4" aria-hidden="true" /> Verbergen
-          </Button>
-          <Button type="button" size="sm" variant="outline" className="h-9" onClick={() => setDialoog("verplaats")}>
-            Verplaatsen naar…
-          </Button>
-          <Button type="button" size="sm" variant="outline" className="h-9 text-destructive" onClick={() => setTeVerwijderen({ refs: refs.filter((r) => r.soort !== "onderdeel"), tekst: `${refs.filter((r) => r.soort !== "onderdeel").length} rijen` })}>
-            <Trash2 className="h-4 w-4" aria-hidden="true" /> Verwijderen
-          </Button>
-          <Button type="button" size="sm" variant="ghost" className="ml-auto h-9" onClick={() => setSelectie(new Set())}>
-            Selectie wissen
-          </Button>
-        </div>
-      )}
-
-      <div aria-live="polite" role="status" className={cn("min-h-5 text-sm", melding && /niet|kan|ongeldig|Vul|Kies|Geef|Onbekende|Dit /.test(melding) ? "font-medium text-destructive" : "text-muted-foreground")}>
-        {ongeldigProduct ? `Niet opgeslagen: ${ongeldigProduct}` : melding ?? `${aantalRijen} ${aantalRijen === 1 ? "rij" : "rijen"}${filtersActief ? " (gefilterd)" : ""}. Typ of druk op Enter om een cel te bewerken; Ctrl+Z maakt ongedaan.`}
+      <div aria-live="polite" role="status" className={cn("min-h-4 text-xs", melding && /niet|kan|ongeldig|Vul|Kies|Geef|Onbekende|Dit /.test(melding) ? "font-medium text-destructive" : "text-muted-foreground")}>
+        {ongeldigProduct ? `Niet opgeslagen: ${ongeldigProduct}` : melding ?? `${aantalRijen} ${aantalRijen === 1 ? "regel" : "regels"}${filtersActief ? " (gefilterd)" : ""}`}
       </div>
 
       <TabelGrid
@@ -890,7 +923,7 @@ export function TabelEditor(props: Props) {
         ongeldig={ongeldig}
         sorteer={sorteer}
         kanSleep={kanSleep}
-        kleinScherm={kleinScherm}
+        kaart={kaart}
         extraEenheden={(r) => extraEenheidOpties(productVan(r.productId)?.eenheid ?? "m2").map((o) => o.label)}
         onSorteer={(k) => setSorteer((s) => (s?.kolom !== k ? { kolom: k, richting: "oplopend" } : s.richting === "oplopend" ? { kolom: k, richting: "aflopend" } : null))}
         onActief={(c) => setActief(c)}
@@ -912,6 +945,35 @@ export function TabelEditor(props: Props) {
         onToets={onToets}
         menuVoor={menuVoor}
       />
+
+      {bestaandeSelectie.size > 0 && (
+        <div role="region" aria-label="Acties voor geselecteerde rijen" className="flex flex-wrap items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-2 shadow-lg">
+          <span className="text-sm font-semibold" aria-live="polite">
+            {bestaandeSelectie.size} {bestaandeSelectie.size === 1 ? "rij" : "rijen"} geselecteerd
+          </span>
+          <Button type="button" size="sm" variant="outline" className="h-8" onClick={() => setDialoog("prijs")}>
+            Prijs aanpassen
+          </Button>
+          <Button type="button" size="sm" variant="outline" className="h-8" onClick={() => setDialoog("eenheid")}>
+            Eenheid
+          </Button>
+          <Button type="button" size="sm" variant="outline" className="h-8" onClick={() => voerBulkUit({ soort: "actief", waarde: true }, "Zichtbaar gemaakt")}>
+            <Eye className="h-4 w-4" aria-hidden="true" /> Zichtbaar
+          </Button>
+          <Button type="button" size="sm" variant="outline" className="h-8" onClick={() => voerBulkUit({ soort: "actief", waarde: false }, "Verborgen voor klanten")}>
+            <EyeOff className="h-4 w-4" aria-hidden="true" /> Verbergen
+          </Button>
+          <Button type="button" size="sm" variant="outline" className="h-8" onClick={() => setDialoog("verplaats")}>
+            Verplaatsen naar…
+          </Button>
+          <Button type="button" size="sm" variant="outline" className="h-8 text-destructive" onClick={() => setTeVerwijderen({ refs: refs.filter((r) => r.soort !== "onderdeel"), tekst: `${refs.filter((r) => r.soort !== "onderdeel").length} rijen` })}>
+            <Trash2 className="h-4 w-4" aria-hidden="true" /> Verwijderen
+          </Button>
+          <Button type="button" size="sm" variant="ghost" className="ml-auto h-8" onClick={() => setSelectie(new Set())}>
+            Selectie wissen
+          </Button>
+        </div>
+      )}
 
       <BulkDialoog
         soort={dialoog}
