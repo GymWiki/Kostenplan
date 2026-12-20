@@ -156,7 +156,7 @@ export function RekentoolEditor(props: EditorProps) {
   // Tabelmodus: handle om op de laatste opslag te wachten, het onderdeel waarop de tabel is gefocust en of het voorbeeld ernaast open is.
   const tabelRef = useRef<TabelHandle>(null);
   const [tabelFocus, setTabelFocus] = useState<string | null>(null);
-  const [tabelVoorbeeld, setTabelVoorbeeld] = useState(true);
+  const [tabelVoorbeeld, setTabelVoorbeeld] = useState(false);
   const [wisselt, setWisselt] = useState(false);
   // Eerste keer Uitproberen (echt account): onthouden voor de checklist "Probeer je rekentool uit".
   const uitgeprobeerdGemeld = useRef(false);
@@ -843,7 +843,6 @@ export function RekentoolEditor(props: EditorProps) {
             previewOpen={tabelVoorbeeld}
             onTogglePreview={() => setTabelVoorbeeld((v) => !v)}
             handleRef={tabelRef}
-            kleinScherm={isMobiel}
           />
   ) : null;
 
@@ -1047,7 +1046,7 @@ export function RekentoolEditor(props: EditorProps) {
         </p>
       )}
 
-      <div className="flex min-h-0 flex-1">
+      <div className="relative flex min-h-0 flex-1">
         {tabelNode}
         {/* Canvas */}
         <div
@@ -1055,7 +1054,7 @@ export function RekentoolEditor(props: EditorProps) {
           data-tour="canvas"
           className={cn(
             "relative min-w-0 overflow-hidden bg-muted",
-            modus === "tabel" ? (tabelVoorbeeld ? "w-[360px] shrink-0 border-l border-border xl:w-[420px]" : "hidden") : "flex-1",
+            modus === "tabel" ? (tabelVoorbeeld ? "absolute inset-y-0 right-0 z-30 w-[min(420px,90%)] border-l border-border shadow-2xl" : "hidden") : "flex-1",
             apparaat === "mobiel" && modus !== "tabel" && "flex justify-center p-4"
           )}
         >
@@ -1075,6 +1074,17 @@ export function RekentoolEditor(props: EditorProps) {
             )}
           />
         </div>
+
+        {modus === "tabel" && tabelVoorbeeld && (
+          <button
+            type="button"
+            aria-label="Voorbeeld sluiten"
+            onClick={() => setTabelVoorbeeld(false)}
+            className="absolute right-3 top-3 z-40 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-background text-foreground shadow-md hover:bg-secondary"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+        )}
 
         {/* Paneel (desktop) */}
         {modus === "bewerken" && (

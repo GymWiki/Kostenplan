@@ -83,15 +83,19 @@ test.describe("tabelmodus", () => {
     try {
       await naarTabel(page, info, toolId);
       for (const naam of ["Bestrating", "Schutting", "Klinker", "Tegel", "Natuursteen", "Afvoer oude bestrating", "Zandbed", "Hout"]) await expect(rij(page, naam)).toBeVisible();
-      await expect(page.getByRole("button", { name: "Klap Materiaal in", exact: false }).first()).toBeVisible();
+      // Standaard alles uitgeklapt: de prijzen staan direct in beeld, zonder aparte groepsregel "Materiaal".
+      await expect(page.getByRole("button", { name: "Klap Bestrating in" })).toBeVisible();
+      await expect(page.getByRole("button", { name: /Klap Materiaal/ })).toHaveCount(0);
+      await expect(cel(rij(page, "Bestrating"), "prijs")).toContainText("25,50 – 30,00");
       const klinker = rij(page, "Klinker");
-      await expect(cel(klinker, "type")).toHaveText("Materiaal");
-      await expect(cel(klinker, "eenheid")).toHaveText("per m²");
       await expect(cel(klinker, "prijs")).toContainText("30,00");
-      await expect(cel(klinker, "btw")).toHaveText("21%");
-      await expect(cel(rij(page, "Afvoer oude bestrating"), "type")).toHaveText("Toeslag");
-      await expect(cel(rij(page, "Zandbed"), "type")).toHaveText("Extra optie");
-      await expect(cel(rij(page, "Bestrating"), "eenheid")).toHaveText("Per m²");
+      if (info.project.name !== "mobiel") {
+        await expect(cel(klinker, "type")).toHaveText("Materiaal");
+        await expect(cel(klinker, "eenheid")).toHaveText("per m²");
+        await expect(cel(klinker, "btw")).toHaveText("21%");
+        await expect(cel(rij(page, "Afvoer oude bestrating"), "type")).toHaveText("Toeslag");
+        await expect(cel(rij(page, "Zandbed"), "type")).toHaveText("Extra optie");
+      }
       // Een verborgen materiaal is gedimd en heeft het label.
       await expect(rij(page, "Natuursteen")).toContainText("Verborgen voor klanten");
       await expect(page.getByRole("switch", { name: "Zichtbaar voor klanten: Natuursteen" })).not.toBeChecked();
@@ -275,7 +279,8 @@ test.describe("tabelmodus", () => {
       await expect.poll(() => sql(`SELECT actief FROM "MaterialOption" WHERE id='${a}1'`)).toBe("t");
       // Rij toevoegen en weer ongedaan maken
       const voor = sql(`SELECT count(*) FROM "MaterialOption" WHERE "materialCategoryId"='${a}c'`);
-      await page.getByRole("button", { name: "+ Materiaal" }).first().click();
+      await page.getByRole("button", { name: "Toevoegen" }).click();
+      await page.getByRole("menuitem", { name: "Materiaal" }).click();
       await expect.poll(() => sql(`SELECT count(*) FROM "MaterialOption" WHERE "materialCategoryId"='${a}c'`)).toBe(String(Number(voor) + 1));
       await page.getByRole("button", { name: "Ongedaan maken (Ctrl+Z)" }).click();
       await expect.poll(() => sql(`SELECT count(*) FROM "MaterialOption" WHERE "materialCategoryId"='${a}c'`)).toBe(voor);
@@ -339,7 +344,8 @@ test.describe("tabelmodus", () => {
       await naarTabel(page, info, toolId);
       const voor = sql(`SELECT count(*) FROM "MaterialOption" WHERE "materialCategoryId"='${a}c'`);
       for (let i = 0; i < 3; i++) {
-        await page.getByRole("button", { name: "+ Materiaal" }).first().click();
+        await page.getByRole("button", { name: "Toevoegen" }).click();
+        await page.getByRole("menuitem", { name: "Materiaal" }).click();
         const naamVeld = page.getByRole("textbox", { name: /^Naam van/ });
         await naamVeld.fill(`Snel ${i}`);
         await naamVeld.press("Enter");
@@ -364,7 +370,7 @@ test.describe("tabelmodus", () => {
     const { toolId } = maakTool(s.company1, { producten: 12, materialen: 50 });
     try {
       await naarTabel(page, info, toolId);
-      await expect(page.getByText(/6\d\d rijen/).first()).toBeVisible();
+      await expect(page.getByText(/6\d\d regels/).first()).toBeVisible();
       const gerenderd = await page.locator("[role=row][data-rij]").count();
       expect(gerenderd).toBeLessThan(120);
       // Naar de laatste rij scrollen en bewerken.
@@ -508,6 +514,129 @@ test.describe("tabelmodus namens een klant", () => {
     } finally {
       ruim(toolId);
       sql(`DELETE FROM "AdminAuditLog" WHERE "companyId"='${b.company1}'`);
+    }
+  });
+});
+
+test.describe("tabelmodus: rustige, volle-breedte weergave", () => {
+  const formaten = [
+    { naam: "iPad staand", b: 768, h: 1024 },
+    { naam: "iPad liggend", b: 1024, h: 768 },
+    { naam: "desktop", b: 1440, h: 900 },
+  ];
+  const geenHorizontaleScroll = (page: Page) =>
+    page.locator("[data-tabel-raster]").evaluate((el) => ({ scroll: el.scrollWidth, breed: el.clientWidth, top: el.getBoundingClientRect().top }));
+
+  for (const f of formaten) {
+    test(`${f.naam} (${f.b}px): prijzen direct zichtbaar, geen horizontale scroll, tabel begint bovenaan, voorbeeld verborgen`, async ({ page }, info) => {
+      test.skip(info.project.name === "mobiel", "formaten worden hier zelf gezet");
+      await page.setViewportSize({ width: f.b, height: f.h });
+      const s = seed()[eigenA(info.project.name)];
+      const { toolId } = maakTool(s.company1);
+      try {
+        await naarTabel(page, info, toolId);
+        await expect(cel(rij(page, "Klinker"), "prijs")).toContainText("30,00");
+        await expect(cel(rij(page, "Hout"), "prijs")).toContainText("40,00");
+        const m = await geenHorizontaleScroll(page);
+        expect(m.scroll).toBeLessThanOrEqual(m.breed + 1);
+        expect(m.top).toBeLessThan(200); // toolbar is één compacte rij
+        await expect(page.locator('iframe[title^="Voorbeeld van"]')).toBeHidden();
+        await expect(cel(rij(page, "Klinker"), "actief").getByRole("switch")).toBeVisible();
+      } finally {
+        ruim(toolId);
+      }
+    });
+  }
+
+  test("300 regels (6 onderdelen) op iPad staand: geen horizontale scroll, gevirtualiseerd, bewerken werkt", async ({ page }, info) => {
+    test.skip(info.project.name === "mobiel", "desktop/tablet");
+    await page.setViewportSize({ width: 768, height: 1024 });
+    const s = seed()[eigenA(info.project.name)];
+    const { toolId } = maakTool(s.company1, { producten: 6, materialen: 50 });
+    try {
+      await naarTabel(page, info, toolId);
+      const m = await geenHorizontaleScroll(page);
+      expect(m.scroll).toBeLessThanOrEqual(m.breed + 1);
+      expect(await page.locator("[role=row][data-rij]").count()).toBeLessThan(80);
+      await zet(page, rij(page, "Mat 01-02"), "prijs", "77");
+      await expect.poll(() => sql(`SELECT prijs FROM "MaterialOption" WHERE naam='Mat 01-02' AND "materialCategoryId" LIKE '${toolId}%'`)).toBe("77");
+    } finally {
+      ruim(toolId);
+    }
+  });
+
+  test("alles in-/uitklappen met één knop, en de keuze blijft per rekentool bewaard", async ({ page }, info) => {
+    const s = seed()[eigenA(info.project.name)];
+    const { toolId } = maakTool(s.company1);
+    try {
+      await naarTabel(page, info, toolId);
+      await expect(rij(page, "Klinker")).toBeVisible();
+      await page.getByRole("button", { name: "Alles in-/uitklappen" }).click();
+      await expect(rij(page, "Klinker")).toHaveCount(0);
+      await expect(rij(page, "Bestrating")).toBeVisible();
+      // Naar de editor en terug, en een verse paginalading: nog steeds ingeklapt.
+      await naarBewerken(page, info);
+      if (info.project.name === "mobiel") await page.getByRole("radio", { name: "Tabel" }).click();
+      else await page.getByRole("group", { name: /Bewerken, tabel of uitproberen/ }).getByRole("button", { name: "Tabel" }).click();
+      await expect(rij(page, "Klinker")).toHaveCount(0);
+      await naarTabel(page, info, toolId);
+      await expect(rij(page, "Klinker")).toHaveCount(0);
+      await page.getByRole("button", { name: "Alles in-/uitklappen" }).click();
+      await expect(rij(page, "Klinker")).toBeVisible();
+    } finally {
+      ruim(toolId);
+    }
+  });
+
+  test("het voorbeeld is optioneel: standaard verborgen, met de knop Voorbeeld als overlay", async ({ page }, info) => {
+    test.skip(info.project.name === "mobiel", "desktop/tablet");
+    const s = seed()[eigenA(info.project.name)];
+    const { toolId } = maakTool(s.company1);
+    try {
+      await naarTabel(page, info, toolId);
+      const iframe = page.locator('iframe[title^="Voorbeeld van"]');
+      await expect(iframe).toBeHidden();
+      await page.getByRole("button", { name: "Voorbeeld" }).click();
+      await expect(iframe).toBeVisible();
+      await page.getByRole("button", { name: "Voorbeeld sluiten" }).click();
+      await expect(iframe).toBeHidden();
+    } finally {
+      ruim(toolId);
+    }
+  });
+
+  test("een ontbrekende prijs is duidelijk gemarkeerd en te filteren", async ({ page }, info) => {
+    const s = seed()[eigenA(info.project.name)];
+    const { toolId } = maakTool(s.company1);
+    try {
+      await naarTabel(page, info, toolId);
+      await expect(cel(rij(page, "Natuursteen"), "prijs").locator('[title="Prijs ontbreekt"]')).toBeVisible();
+      await expect(cel(rij(page, "Klinker"), "prijs").locator('[title="Prijs ontbreekt"]')).toHaveCount(0);
+      if (info.project.name === "mobiel") await page.getByRole("button", { name: "Filters" }).click();
+      await page.getByRole("button", { name: "Prijs ontbreekt" }).click();
+      await expect(rij(page, "Natuursteen")).toBeVisible();
+      await expect(rij(page, "Klinker")).toHaveCount(0);
+    } finally {
+      ruim(toolId);
+    }
+  });
+
+  test("telefoon 375px: een compacte lijst met naam, prijs en schakelaar, zonder horizontale scroll", async ({ page }, info) => {
+    test.skip(info.project.name !== "mobiel", "alleen telefoon");
+    await page.setViewportSize({ width: 375, height: 812 });
+    const s = seed()[eigenA(info.project.name)];
+    const { toolId } = maakTool(s.company1);
+    try {
+      await naarTabel(page, info, toolId);
+      const m = await geenHorizontaleScroll(page);
+      expect(m.scroll).toBeLessThanOrEqual(m.breed + 1);
+      const klinker = rij(page, "Klinker");
+      await expect(cel(klinker, "naam")).toContainText("per m²"); // eenheid onder de naam
+      await expect(cel(klinker, "prijs")).toContainText("30,00");
+      await expect(klinker.getByRole("switch")).toBeVisible();
+      await expect(page.getByRole("columnheader", { name: /sorteer op btw/i })).toHaveCount(0);
+    } finally {
+      ruim(toolId);
     }
   });
 });
