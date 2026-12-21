@@ -3,7 +3,8 @@
 import { renderTemplate } from "@/app/lib/sjabloon/render";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
-import { Mail, Phone, Printer, ArrowLeft, ArrowRight } from "lucide-react";
+import { BewaarAlsPdf } from "./bewaar-als-pdf";
+import { Mail, Phone, ArrowLeft, ArrowRight } from "lucide-react";
 import {
   berekenModulair,
   bouwModulairSnapshot,
@@ -627,10 +628,7 @@ function ResultaatKaart({
                       {ctaTekst}
                     </Button>
                   )}
-                  <Button type="button" variant="ghost" size="lg" className="w-full whitespace-nowrap sm:flex-1" onClick={() => window.print()}>
-                    <Printer className="h-4 w-4" aria-hidden="true" />
-                    Bewaar als PDF
-                  </Button>
+                  <BewaarAlsPdf toolId={toolId} bedrijfsnaam={bedrijfsnaam} className="w-full whitespace-nowrap sm:flex-1" />
                 </div>
               )}
             </>

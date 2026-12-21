@@ -38,6 +38,8 @@ export type WeergaveConfig = {
   knopTekst: string;
   knopPositie: KnopPositie;
   kop: string;
+  // Titel boven de onderdelen in de weergave "Alles op één pagina".
+  introTitel: string;
   toevoegTekst: string;
   // Toon de prijs pas nadat de klant zijn gegevens heeft verstuurd. Standaard uit: kan klanten afschrikken.
   prijsNaContact: boolean;
@@ -50,6 +52,7 @@ export type WeergaveConfig = {
 };
 
 export const STANDAARD_KOP = "Waar kunnen we je mee helpen?";
+export const STANDAARD_INTROTITEL = "Stel je project samen";
 export const STANDAARD_TOEVOEGTEKST = "Toevoegen aan mijn tuinplan";
 export const STANDAARD_KNOPTEKST = "Bereken je prijs";
 
@@ -60,6 +63,7 @@ export const STANDAARD_WEERGAVE_CONFIG: WeergaveConfig = {
   knopTekst: STANDAARD_KNOPTEKST,
   knopPositie: "rechtsonder",
   kop: STANDAARD_KOP,
+  introTitel: STANDAARD_INTROTITEL,
   toevoegTekst: STANDAARD_TOEVOEGTEKST,
   prijsNaContact: false,
   vanafInclVoorrij: false,
@@ -67,8 +71,8 @@ export const STANDAARD_WEERGAVE_CONFIG: WeergaveConfig = {
   tip: false,
 };
 
-// Nieuwe rekentools starten met tegels.
-export const NIEUWE_REKENTOOL_WEERGAVE: Partial<WeergaveConfig> = { weergave: "tegels", tip: true };
+// Nieuwe rekentools starten met stappen. Bestaande rekentools houden hun eigen keuze.
+export const NIEUWE_REKENTOOL_WEERGAVE: Partial<WeergaveConfig> = { weergave: "stappen", tip: true };
 
 const isObject = (v: unknown): v is Record<string, unknown> => Boolean(v) && typeof v === "object" && !Array.isArray(v);
 const tekst = (v: unknown, standaard: string, max: number) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : standaard);
@@ -91,6 +95,7 @@ export function parseWeergaveConfig(json: unknown): WeergaveConfig {
     knopTekst: tekst(r.knopTekst, STANDAARD_KNOPTEKST, 40),
     knopPositie: kies(r.knopPositie, KNOP_POSITIES, STANDAARD_WEERGAVE_CONFIG.knopPositie),
     kop: tekst(r.kop, STANDAARD_KOP, 80),
+    introTitel: tekst(r.introTitel, STANDAARD_INTROTITEL, 80),
     toevoegTekst: tekst(r.toevoegTekst, STANDAARD_TOEVOEGTEKST, 40),
     prijsNaContact: r.prijsNaContact === true,
     vanafInclVoorrij: r.vanafInclVoorrij === true,

@@ -79,7 +79,9 @@ export async function maakLead(invoer: LeadInvoer): Promise<LeadUitslag> {
   const gerekend = await herberekenAanvraag(tool.id, snapshot.data as unknown as LeadSnapshot, { bron: invoer.bron });
   // Een aanvraag die volgens het werkgebied of het minimum niet mag, wordt ook geweigerd als de browser dat omzeilde.
   if (gerekend.geweigerd) return { ok: false, permanent: true, error: gerekend.geweigerd };
-  const bewaard = gerekend.snapshot;
+  // De zelf beschreven klus ("Overig") heeft geen prijs en hoort niet bij de herberekening: de server neemt hem over.
+  const overig = (snapshot.data as { overig?: string }).overig?.trim();
+  const bewaard = overig ? { ...gerekend.snapshot, overig } : gerekend.snapshot;
 
   let leadId: string;
   try {

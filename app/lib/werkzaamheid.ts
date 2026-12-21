@@ -137,6 +137,11 @@ export type ExtraRij = {
 export type GroepWeergave = "cards" | "list" | "dropdown";
 export const GROEP_WEERGAVEN: GroepWeergave[] = ["cards", "list", "dropdown"];
 export const GROEP_WEERGAVE_LABEL: Record<GroepWeergave, string> = { cards: "Kaarten", list: "Lijst", dropdown: "Dropdown" };
+export const GROEP_WEERGAVE_UITLEG: Record<GroepWeergave, string> = {
+  cards: "Je klant ziet een kaart per keuze, met een foto als je die hebt. Handig bij een paar keuzes die er mooi uit moeten zien.",
+  list: "Je klant ziet alle keuzes onder elkaar, met de prijs ernaast. Handig als je klant de opties snel wil vergelijken.",
+  dropdown: "Je klant opent een uitklaplijst en kiest daar één optie uit. Handig bij veel keuzes, want het neemt het minste ruimte in.",
+};
 export const isGroepWeergave = (w: unknown): w is GroepWeergave => typeof w === "string" && (GROEP_WEERGAVEN as string[]).includes(w);
 
 // Wat de klant ziet: de gekozen weergave, en zolang er geen keuze is gemaakt (bestaande groepen) zoals voorheen:

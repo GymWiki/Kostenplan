@@ -99,6 +99,8 @@ export type LeadSnapshot = {
   locatie?: LeadSnapshotLocatie;
   // Markeringen ook zonder adres, bijv. "Onder minimum" bij een rekentool met alleen een minimale opdracht.
   markeringen?: LeadSnapshotLocatie["markeringen"];
+  // Een klus die de klant zelf beschreef ("Overig / zelf toevoegen"), zonder prijs.
+  overig?: string;
   modulair?: { versie: 1; bron: "server" | "client"; configHash: string; waarden: Record<string, unknown>; afwijking?: { klantCenten: number; serverCenten: number } };
 };
 

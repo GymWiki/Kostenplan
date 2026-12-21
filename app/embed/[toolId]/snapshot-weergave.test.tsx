@@ -64,7 +64,7 @@ describe("SnapshotWeergave (momentopname zonder database)", () => {
   });
 
   it("met tegels: een tegel per onderdeel met een vanaf-prijs uit de rekenkern", () => {
-    const h = html(snapshot({ weergave: { weergave: "tegels", plaatsing: "inline", knopTekst: "x", knopPositie: "rechtsonder", kop: "Waar kunnen we je mee helpen?", toevoegTekst: "Toevoegen aan mijn tuinplan", prijsNaContact: false, vanafInclVoorrij: false, onderdelen: { b: { tegelTekst: "Alle schuttingen", voorbeeldmaat: null } } } }));
+    const h = html(snapshot({ weergave: { weergave: "tegels", plaatsing: "inline", knopTekst: "x", knopPositie: "rechtsonder", introTitel: "Stel je project samen", kop: "Waar kunnen we je mee helpen?", toevoegTekst: "Toevoegen aan mijn tuinplan", prijsNaContact: false, vanafInclVoorrij: false, onderdelen: { b: { tegelTekst: "Alle schuttingen", voorbeeldmaat: null } } } }));
     expect(h).toContain("Waar kunnen we je mee helpen?");
     expect(h).toContain("Terras");
     expect(h).toContain("Alle schuttingen");

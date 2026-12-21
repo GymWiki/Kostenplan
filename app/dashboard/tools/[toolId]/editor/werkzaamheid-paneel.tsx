@@ -357,6 +357,7 @@ export function WerkzaamheidPaneel({
               <dd className="text-lg font-bold text-foreground">{formatCurrency(costSettings.transportTarief)}</dd>
             </div>
           </dl>
+          <p className="text-sm text-muted-foreground">Deze kosten tellen één keer per offerte, ook als je klant meerdere onderdelen kiest.</p>
           <button type="button" onClick={openTarieven} className="min-h-11 w-fit cursor-pointer text-base font-semibold text-primary underline">
             Wijzigen
           </button>
@@ -560,6 +561,7 @@ export function WerkzaamheidPaneel({
             <dd className="text-lg font-bold text-foreground">{formatCurrency(costSettings.transportTarief)}</dd>
           </div>
         </dl>
+        <p className="mt-2 text-sm text-muted-foreground">Deze kosten tellen één keer per offerte, ook als je klant meerdere onderdelen kiest.</p>
       </SectionCard>
 
       {toegevoegd.has("extra-vraag") && (

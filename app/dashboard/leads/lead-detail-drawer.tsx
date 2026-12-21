@@ -252,6 +252,11 @@ export function LeadDetailDrawer({
                 </Link>
               )}
             </div>
+            {lead.snapshot.overig && (
+              <p className="rounded-lg border border-border bg-muted px-3 py-2 text-sm text-foreground">
+                <strong>Overig, zonder prijs:</strong> {lead.snapshot.overig}
+              </p>
+            )}
             <div className="flex flex-col divide-y divide-border rounded-lg border border-border tabular-nums">
               {lead.snapshot.regels.map((regel, i) => {
                 const details = [

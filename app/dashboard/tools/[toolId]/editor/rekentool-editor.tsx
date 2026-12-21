@@ -663,7 +663,7 @@ export function RekentoolEditor(props: EditorProps) {
           onToegevoegd={nieuwToegevoegd}
         />
       )}
-      {paneel === "uiterlijk" && (gast ? gast.uiterlijkPaneel : <PaneelUiterlijk toolId={toolId} branding={branding} tier={tier} email={email} onStatus={setOpslag} onWijzig={wijzigBranding} />)}
+      {paneel === "uiterlijk" && (gast ? gast.uiterlijkPaneel : <PaneelUiterlijk toolId={toolId} branding={branding} tier={tier} email={email} onStatus={setOpslag} onWijzig={wijzigBranding} introTitel={weergave.introTitel} onIntroTitel={(introTitel) => wijzigWeergave({ introTitel })} />)}
       {paneel === "weergave" && (
         <div className="flex flex-col gap-4">
           <div>
