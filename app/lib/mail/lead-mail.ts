@@ -5,7 +5,7 @@ import type { LeadSnapshot } from "@/app/lib/leads";
 
 // Uitgaande e-mail over nieuwe leads. De lead staat dan al in de database; de
 // mail is een bijzaak die opnieuw geprobeerd wordt tot hij lukt, zodat een
-// storing bij de maildienst (Brevo) nooit een lead kost.
+// storing bij de maildienst (Brevo) nooit een aanvraag kost.
 const MAX_POGINGEN = 12;
 
 export function mailGeconfigureerd(): boolean {
@@ -49,7 +49,7 @@ export function bouwLeadMail(lead: {
   ]
     .filter((x) => x !== null)
     .join("\n");
-  const html = `<div style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.5"><h2 style="margin:0 0 12px">Nieuwe aanvraag via ${esc(lead.toolNaamSnapshot)}</h2><p><strong>${esc(lead.naam)}</strong><br>${esc(lead.email)}${lead.telefoonnummer ? `<br>${esc(lead.telefoonnummer)}` : ""}</p><ul>${regels.map((r) => `<li>${esc(r)}</li>`).join("")}</ul><p><strong>Indicatie totaal (incl. btw): ${esc(formatCurrency(lead.totaalIndicatie))}</strong></p><p style="color:#6b7280">Je ziet deze aanvraag ook bij Leads in je dashboard.</p></div>`;
+  const html = `<div style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.5"><h2 style="margin:0 0 12px">Nieuwe aanvraag via ${esc(lead.toolNaamSnapshot)}</h2><p><strong>${esc(lead.naam)}</strong><br>${esc(lead.email)}${lead.telefoonnummer ? `<br>${esc(lead.telefoonnummer)}` : ""}</p><ul>${regels.map((r) => `<li>${esc(r)}</li>`).join("")}</ul><p><strong>Indicatie totaal (incl. btw): ${esc(formatCurrency(lead.totaalIndicatie))}</strong></p><p style="color:#6b7280">Je ziet deze aanvraag ook bij Aanvragen in je dashboard.</p></div>`;
   return { onderwerp: `Nieuwe aanvraag: ${lead.naam}`, tekst, html };
 }
 

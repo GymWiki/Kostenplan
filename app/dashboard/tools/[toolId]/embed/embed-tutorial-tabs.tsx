@@ -56,6 +56,12 @@ export function EmbedTutorialTabs({
 
   return (
     <div className="flex flex-col gap-4">
+      <div className="rounded-lg border border-border bg-secondary/40 p-3 text-sm text-foreground">
+        <p className="font-semibold">Wat is insluiten?</p>
+        <p className="mt-1 text-muted-foreground">
+          Insluiten betekent dat je rekentool midden op een pagina van je eigen website staat, in plaats van op een aparte pagina van Kostenplan. Je kopieert de code hieronder en plakt die op je website, op de plek waar je de rekentool wilt hebben. Het werkt net zoals een YouTube-video op je website zetten. Voorbeeld: op de pagina “Schutting” van je website staat de rekentool voor schuttingen, onder je eigen tekst.
+        </p>
+      </div>
       <div role="tablist" aria-label="Platform" className="flex flex-wrap gap-1 rounded-lg border border-border bg-secondary/40 p-1">
         {PLATFORMS.map((p) => (
           <button

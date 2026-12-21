@@ -23,7 +23,7 @@ export type LeadSnapshotLine = {
   // Ontbreekt voor v1/System-A-tools (ongewijzigd gedrag).
   onderdeel?: string;
   // Welke werkzaamheid (Product) deze regel opleverde — voor "Bekijk in
-  // rekentool" bij een lead. Ontbreekt bij oudere leads en bij Aangepaste tools.
+  // rekentool" bij een aanvraag. Ontbreekt bij oudere leads en bij Aangepaste tools.
   productId?: string;
   opbouw?: LeadSnapshotOpbouw;
 };

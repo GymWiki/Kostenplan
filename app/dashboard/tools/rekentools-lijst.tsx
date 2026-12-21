@@ -40,7 +40,7 @@ export type RekentoolKaartData = {
 };
 
 // Kaarten van het Rekentools-overzicht: naam, aantal werkzaamheden, status,
-// leads deze maand en "Openen". Naam wijzigen, dupliceren en verwijderen
+// aanvragen deze maand en "Openen". Naam wijzigen, dupliceren en verwijderen
 // (met bevestiging in de pagina en "Ongedaan maken") zitten in het menu.
 export function RekentoolsLijst({
   tools,
@@ -286,7 +286,7 @@ function Kaart({ tool, magDupliceren, onVerwijderd }: { tool: RekentoolKaartData
               “{naam}” verwijderen?
             </p>
             <p className="mt-1 text-sm text-muted-foreground">
-              De link en de code op je website werken daarna niet meer. Je leads blijven bewaard. Je kunt dit direct ongedaan maken.
+              De link en de code op je website werken daarna niet meer. Je aanvragen blijven bewaard. Je kunt dit direct ongedaan maken.
             </p>
             {fout && (
               <p role="alert" className="mt-2 text-sm font-medium text-destructive">

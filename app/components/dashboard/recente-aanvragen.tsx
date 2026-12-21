@@ -61,7 +61,7 @@ export function RecenteAanvragen({
   return (
     <Card>
       <CardHeader className="flex-row items-center justify-between gap-4">
-        <CardTitle>Recente leads</CardTitle>
+        <CardTitle>Recente aanvragen</CardTitle>
         {aanvragen.length > 0 && (
           <Link
             href={bekijkAlleHref}

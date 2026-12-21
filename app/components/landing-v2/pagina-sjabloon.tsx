@@ -21,7 +21,7 @@ export type Beeld = {
 
 export type Blok =
   | { soort: "tekst-beeld"; id: string; titel: string; tekst: string[]; punten?: string[]; beeld: Beeld; omgekeerd?: boolean }
-  | { soort: "kaarten"; id: string; titel: string; intro?: string; kaarten: { titel: string; tekst: string; meta?: string }[] }
+  | { soort: "kaarten"; id: string; titel: string; intro?: string; kaarten: { titel: string; tekst: string; meta?: string; href?: string }[] }
   | { soort: "stappen"; id: string; titel: string; intro?: string; stappen: { titel: string; tekst: string }[] }
   | { soort: "tekst"; id: string; titel: string; tekst: string[]; punten?: string[] }
   | { soort: "eigen"; id: string; inhoud: React.ReactNode };
@@ -141,10 +141,19 @@ function BlokWeergave({ blok, index }: { blok: Blok; index: number }) {
           <Kop id={blok.id} titel={blok.titel} intro={blok.intro} />
           <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {blok.kaarten.map((k, i) => (
-              <Reveal as="li" key={k.titel} className="v2-card v2-card-hover p-6" >
+              <Reveal as="li" key={k.titel} className={`v2-card v2-card-hover p-6 ${k.href ? "relative" : ""}`}>
                 <div style={{ "--i": i % 3 } as React.CSSProperties}>
-                  <h3 className="text-xl font-semibold tracking-tight">{k.titel}</h3>
+                  <h3 className="text-xl font-semibold tracking-tight">
+                    {k.href ? (
+                      <Link href={k.href} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--v2-accent)">
+                        {k.titel}
+                      </Link>
+                    ) : (
+                      k.titel
+                    )}
+                  </h3>
                   <p className="mt-2 text-base v2-ink2">{k.tekst}</p>
+                  {k.href ? <p className="mt-4 text-sm font-semibold text-(--v2-accent)" aria-hidden="true">Probeer deze rekentool →</p> : null}
                   {k.meta ? <p className="v2-mono mt-4 text-sm v2-ink2">{k.meta}</p> : null}
                 </div>
               </Reveal>

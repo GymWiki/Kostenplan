@@ -74,7 +74,7 @@ export default async function DashboardPage() {
         <StatCard icon={Package} label="Onderdelen (alle rekentools)" value={productsCount} href="/dashboard/tools" />
         <StatCard
           icon={Users}
-          label="Leads"
+          label="Aanvragen"
           value={leadsCount}
           href="/dashboard/leads"
           badge={nieuweLeadsCount > 0 ? `${nieuweLeadsCount} nieuw${nieuweLeadsCount > 1 ? "e" : ""}` : undefined}

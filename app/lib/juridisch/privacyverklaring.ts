@@ -248,7 +248,7 @@ export const PRIVACYVERKLARING: JuridischDocument = {
     "blokken": [
       {
         "k": "p",
-        "t": "Welke cookies wij gebruiken, staat in onze cookieverklaring."
+        "t": "Welke cookies wij gebruiken, staat in onze cookieverklaring op kostenplan.nl/cookies."
       }
     ]
   },

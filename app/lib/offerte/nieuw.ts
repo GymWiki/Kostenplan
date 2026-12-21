@@ -33,7 +33,7 @@ export function afzenderUit(g: OfferteGegevensWaarden, huisstijl: { kleur: strin
   };
 }
 
-// Bouwt de inhoud van een nieuwe offerte (versie 1) uit een lead en de
+// Bouwt de inhoud van een nieuwe offerte (versie 1) uit een aanvraag en de
 // offertegegevens/standaarden van het bedrijf.
 export function bouwInhoudUitLead({
   nummer,

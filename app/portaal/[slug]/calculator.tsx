@@ -468,7 +468,7 @@ export function Calculator({
     }
   }, [toolId, breakdown, heeftOntbrekendeVerplichteMaterialen, inEditor, meet]);
 
-  // Bevroren "wat had de klant aangevinkt" voor de leads-CRM (zie
+  // Bevroren "wat had de klant aangevinkt" voor de aanvragenoverzicht (zie
   // app/lib/leads.ts) — meegestuurd bij "Offerte aanvragen" zodat de vakman
   // later precies kan zien waarop de prijsindicatie was gebaseerd, ook als de
   // Producten zelf intussen gewijzigd zijn.

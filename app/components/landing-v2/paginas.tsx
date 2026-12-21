@@ -70,7 +70,7 @@ export const PRIJS_CALCULATOR: PaginaInhoud = {
       titel: "Wat je zelf bepaalt",
       intro: "De klant ziet alleen wat jij laat zien.",
       kaarten: [
-        { titel: "Tarieven en prijzen", tekst: "Dagdeeltarief, voorrijkosten, transport en materiaalprijzen. Je kunt ook kiezen om een vanaf-prijs te tonen." },
+        { titel: "Tarieven en prijzen", tekst: "Je tarief per dagdeel (of per uur of per dag), voorrijkosten, transport en materiaalprijzen. Je kunt ook kiezen om een vanaf-prijs te tonen." },
         { titel: "Werkgebied en minimum", tekst: "Klussen buiten je werkgebied of onder je minimumbedrag herken je meteen, voordat ze je tijd kosten." },
         { titel: "Wat de klant ziet", tekst: "Kies of materiaal, arbeid, voorrijkosten en transport als aparte regels in de prijs staan. Verborgen regels tellen wel mee in het totaal." },
         { titel: "Prijs na contactgegevens", tekst: "Wil je de prijs pas tonen nadat de klant zijn gegevens heeft ingevuld, dan zet je dat aan." },
@@ -119,7 +119,7 @@ export const OFFERTE_CALCULATOR: PaginaInhoud = {
         "Een offerteprogramma helpt jou een offerte op te stellen nadat je klant contact heeft opgenomen. Een offerte calculator begint eerder: de klant rekent zelf en jij krijgt een aanvraag waarin al staat wat hij wil.",
         "In Kostenplan loopt dat door. De aanvraag wordt een conceptofferte die je aanpast, als pdf bekijkt en vanuit het dashboard verstuurt.",
       ],
-      beeld: img("leads-bord", "Het leadsbord in het dashboard met aanvragen in statuskolommen, de pijplijnwaarde en filters", 1600, 1000, {
+      beeld: img("leads-bord", "Het aanvragenbord in het dashboard met aanvragen in statuskolommen, de pijplijnwaarde en filters", 1600, 1000, {
         bijschrift: "Aanvragen op een bord, met fictieve voorbeeldklanten.",
       }),
     },
@@ -138,8 +138,8 @@ export const OFFERTE_CALCULATOR: PaginaInhoud = {
       soort: "tekst-beeld",
       id: "h-concept",
       titel: "Een conceptofferte die al klaarstaat",
-      tekst: ["Wat de klant koos staat al in de offerte. Jij voegt toe wat jij weet: een stelpost, optionele regels, het btw-tarief van 9% of 21% en eventueel betalingsmijlpalen."],
-      punten: ["Stelposten en optionele regels", "Btw 9% of 21%", "Betalingsmijlpalen", "Pdf om te bekijken en op te slaan"],
+      tekst: ["Wat de klant koos staat al in de offerte. Jij voegt toe wat jij weet: een stelpost, optionele regels, het btw-tarief van 9% of 21% en eventueel betaaltermijnen."],
+      punten: ["Stelposten en optionele regels", "Btw 9% of 21%", "Betaaltermijnen", "Pdf om te bekijken en op te slaan"],
       beeld: img("offerte-editor", "De offerte-editor met conceptofferte, regels, btw en knoppen voor pdf en versturen", 1600, 1111),
       omgekeerd: true,
     },
@@ -156,9 +156,9 @@ export const OFFERTE_CALCULATOR: PaginaInhoud = {
     { vraag: "Wat is een offerte calculator?", antwoord: "Een offerte calculator is een rekentool waarmee een klant zelf een prijsindicatie berekent en daarna een offerte aanvraagt. De aanvraag bevat de keuzes van de klant, zodat jij niet hoeft uit te vragen wat hij wil." },
     { vraag: "Maakt Kostenplan de offerte automatisch?", antwoord: "Kostenplan maakt van de aanvraag een conceptofferte. Jij controleert en past hem aan, bijvoorbeeld met een stelpost, en verstuurt hem zelf. Er gaat dus niets naar je klant zonder dat jij het gezien hebt." },
     { vraag: "Is een offerte calculator hetzelfde als offertesoftware?", antwoord: "Nee. Offertesoftware ondersteunt het opstellen van een offerte. Een offerte calculator zorgt dat de klant eerst zelf rekent en daarna een aanvraag stuurt. In Kostenplan zit beide in één dashboard." },
-    { vraag: "Moet ik een pakket nemen om aanvragen te ontvangen?", antwoord: "Ja. Aanvragen en offertes zijn onderdeel van Plus en Pro. Bouwen, uitproberen en je rekentool via een link delen kan gratis." },
+    { vraag: "Moet ik een pakket nemen om aanvragen te ontvangen?", antwoord: "Ja. Aanvragen, offertes en facturen zijn onderdeel van Plus en Pro. Bouwen, uitproberen en je rekentool via een link delen kan gratis." },
   ],
-  slot: { titel: "Laat aanvragen binnenkomen met een prijs erbij", tekst: "Bouw je rekentool en zet hem op je website. Een aanvraag komt als lead in je dashboard." },
+  slot: { titel: "Laat aanvragen binnenkomen met een prijs erbij", tekst: "Bouw je rekentool en zet hem op je website. Een aanvraag komt als aanvraag in je dashboard." },
   links: [
     { href: "/online-offerte-maken", label: "Online een offerte maken" },
     { href: "/prijs-calculator", label: "Prijs calculator" },
@@ -180,7 +180,7 @@ export const ONLINE_OFFERTE_MAKEN: PaginaInhoud = {
       id: "h-opstellen",
       titel: "Een offerte die al grotendeels klaar is",
       tekst: ["Een aanvraag uit je rekentool wordt een conceptofferte. Je ziet wat de klant koos en de kostenopbouw, en past aan wat nodig is voordat je hem verstuurt."],
-      punten: ["Stelpost voor wat je nog moet beoordelen", "Optionele regels die de klant zelf kan kiezen", "Btw van 9% of 21%", "Betalingsmijlpalen", "Pdf om te bekijken en te bewaren"],
+      punten: ["Stelpost voor wat je nog moet beoordelen", "Optionele regels die de klant zelf kan kiezen", "Btw van 9% of 21%", "Betaaltermijnen", "Pdf om te bekijken en te bewaren"],
       beeld: img("offerte-editor", "De offerte-editor met conceptofferte, regels, btw en knoppen voor pdf en versturen", 1600, 1111),
     },
     {
@@ -200,7 +200,7 @@ export const ONLINE_OFFERTE_MAKEN: PaginaInhoud = {
       id: "h-opvolgen",
       titel: "Weten waar elke offerte staat",
       tekst: ["In je dashboard staat elke aanvraag op een bord, van nieuw tot akkoord. Je ziet de waarde van wat er openstaat en kunt een herinnering sturen aan klanten die nog niet hebben gereageerd."],
-      beeld: img("leads-bord", "Het leadsbord met statuskolommen, de pijplijnwaarde en filters", 1600, 1000, { bijschrift: "Fictieve voorbeeldklanten." }),
+      beeld: img("leads-bord", "Het aanvragenbord met statuskolommen, de pijplijnwaarde en filters", 1600, 1000, { bijschrift: "Fictieve voorbeeldklanten." }),
       omgekeerd: true,
     },
     {
@@ -301,7 +301,7 @@ export const REKENTOOL_OP_EIGEN_WEBSITE: PaginaInhoud = {
       titel: "Twee manieren om hem te tonen",
       kaarten: [
         { titel: "Een link", tekst: "Elke rekentool heeft een eigen pagina. Zet hem achter een knop op je website, in je e-mailhandtekening of op social media.", meta: `Alle pakketten: ${rij("Rekentool op je website")[0]}` },
-        { titel: "Insluiten", tekst: "Met een stukje code (iframe) staat de rekentool midden op je eigen pagina, in je eigen stijl.", meta: "Vanaf Pro" },
+        { titel: "Insluiten", tekst: "Met een stukje code sluit je de rekentool in op je eigen pagina. Hij staat dan midden op je pagina, in je eigen stijl.", meta: "Vanaf Pro" },
       ],
     },
     {
@@ -318,7 +318,7 @@ export const REKENTOOL_OP_EIGEN_WEBSITE: PaginaInhoud = {
       stappen: [
         { titel: "Bouw en publiceer", tekst: "Zet je rekentool op Gepubliceerd." },
         { titel: "Kopieer de code", tekst: "Kostenplan geeft je de code om in te sluiten, of de link om te delen." },
-        { titel: "Plak in je website", tekst: "Plaats de code in een HTML- of embedblok van WordPress, Wix, Squarespace, Jouwweb of een andere website." },
+        { titel: "Plak in je website", tekst: "Plaats de code in een HTML-blok (of insluitblok) van WordPress, Wix, Squarespace, Jouwweb of een andere website." },
         { titel: "Test", tekst: "Bekijk de pagina op een computer en op een telefoon en probeer een voorbeeldberekening." },
       ],
     },
@@ -360,7 +360,7 @@ export const REKENTOOL_TEMPLATES: PaginaInhoud = {
       soort: "tekst-beeld",
       id: "h-aanpassen",
       titel: "Van voorbeeld naar jouw prijzen",
-      tekst: ["Per onderdeel stel je materiaalprijzen en werktempo in, zoals het aantal meter schutting dat je per dag plaatst. Je zet onderdelen aan of uit en bepaalt de volgorde."],
+      tekst: ["Per onderdeel stel je materiaalprijzen en werktempo in, zoals het aantal meter schutting dat je per dagdeel plaatst. Je zet onderdelen aan of uit en bepaalt de volgorde."],
       beeld: img("ed-prijzen", "Het paneel Prijzen in de editor", 1600, 1000),
       omgekeerd: true,
     },
@@ -396,9 +396,9 @@ export const VOORBEELDEN_REKENTOOLS: PaginaInhoud = {
       id: "h-demos",
       titel: "Probeer ze zelf",
       kaarten: [
-        { titel: "Groenhof Tuinen", tekst: "Groen, modern lettertype. Een terras van 6 bij 4 meter is al ingevuld.", meta: "/demo/rekentool/groenhof" },
-        { titel: "Eikenhoek Hoveniers", tekst: "Warm bruin met een klassiek lettertype.", meta: "/demo/rekentool/eikenhoek" },
-        { titel: "Ter Linden Tuinwerken", tekst: "Blauw met een vriendelijk lettertype.", meta: "/demo/rekentool/terlinden" },
+        { titel: "Groenhof Tuinen", tekst: "Groen, modern lettertype. Een terras van 5 bij 4 meter is al ingevuld.", href: "/demo/rekentool/groenhof" },
+        { titel: "Eikenhoek Hoveniers", tekst: "Warm bruin met een klassiek lettertype.", href: "/demo/rekentool/eikenhoek" },
+        { titel: "Ter Linden Tuinwerken", tekst: "Blauw met een vriendelijk lettertype.", href: "/demo/rekentool/terlinden" },
       ],
     },
     {
@@ -452,7 +452,7 @@ export const VOOR_HOVENIERS: PaginaInhoud = {
       id: "h-leads",
       titel: "Alle aanvragen op één bord",
       tekst: ["Aanvragen komen binnen op een bord met statuskolommen. Je ziet de pijplijnwaarde en de conversie, filtert, en neemt contact op via e-mail of WhatsApp."],
-      beeld: img("leads-bord", "Het leadsbord met statuskolommen, pijplijnwaarde en conversie", 1600, 1000, { bijschrift: "Fictieve voorbeeldklanten." }),
+      beeld: img("leads-bord", "Het aanvragenbord met statuskolommen, pijplijnwaarde en conversie", 1600, 1000, { bijschrift: "Fictieve voorbeeldklanten." }),
       omgekeerd: true,
     },
     {
@@ -472,7 +472,7 @@ export const VOOR_HOVENIERS: PaginaInhoud = {
   ],
   faqs: [
     { vraag: "Voor welke hoveniers is Kostenplan?", antwoord: "Voor hoveniers die klanten een prijs willen laten zien voordat ze bellen, bijvoorbeeld voor tuinaanleg, schutting, bestrating en gazon." },
-    { vraag: "Wat kost het?", antwoord: `Starten is gratis. Plus kost ${eur(PLUS.maand)} per maand en Pro ${eur(PRO.maand)} per maand. Maandelijks opzeggen kan altijd.` },
+    { vraag: "Wat kost het?", antwoord: `Starten is gratis. Plus kost ${eur(PLUS.maand)} per maand en Pro ${eur(PRO.maand)} per maand. Een maandabonnement zeg je op met één maand opzegtermijn, een jaarabonnement tegen het einde van de 12 maanden.` },
     { vraag: "Kan ik mijn eigen prijzen gebruiken?", antwoord: "Ja. De voorbeeldprijzen zijn alleen een begin. Je past ze aan naar je eigen tarieven en materiaalprijzen." },
   ],
   slot: { titel: "Laat je klant zelf rekenen", tekst: "Bouw je rekentool gratis en zet hem op je website." },

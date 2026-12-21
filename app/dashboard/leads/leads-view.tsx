@@ -190,7 +190,7 @@ export function LeadsView({
     return (
       <div className="flex flex-col gap-6">
         <div>
-          <h1 className="text-2xl font-semibold text-foreground">Leads</h1>
+          <h1 className="text-2xl font-semibold text-foreground">Aanvragen</h1>
           <p className="mt-1 text-muted-foreground">
             Offerte-aanvragen vanuit je klantenportaal, op één plek.
           </p>
@@ -198,8 +198,8 @@ export function LeadsView({
 
         <ProFeatureLock
           size="lg"
-          title="Leads ontvangen?"
-          description="Vanaf Plus verschijnt elke lead die een klant via je rekentool achterlaat direct hier, inclusief contactgegevens en prijsindicatie. Upgrade naar Plus of Pro om leads binnen te laten komen."
+          title="Aanvragen ontvangen?"
+          description="Vanaf Plus verschijnt elke aanvraag die een klant via je rekentool achterlaat direct hier, inclusief contactgegevens en prijsindicatie. Upgrade naar Plus of Pro om aanvragen binnen te laten komen."
           ctaLabel="Upgrade naar Plus of Pro"
         />
       </div>
@@ -249,7 +249,7 @@ export function LeadsView({
       />
       <div className="hidden flex-col gap-4 sm:flex-row sm:items-center sm:justify-between md:flex">
         <div>
-          <h1 className="text-2xl font-semibold text-foreground">Leads</h1>
+          <h1 className="text-2xl font-semibold text-foreground">Aanvragen</h1>
           <p className="mt-1 text-muted-foreground">
             Offerte-aanvragen vanuit je klantenportaal, op één plek.
           </p>
@@ -335,12 +335,12 @@ export function LeadsView({
       <div className="hidden gap-4 md:grid [grid-template-columns:repeat(auto-fit,minmax(140px,1fr))]">
         <KpiCard
           icon={TrendingUp}
-          label="Pipeline waarde"
+          label="Waarde lopende aanvragen"
           value={formatCurrency(pipelineWaarde)}
-          hint="Actieve leads"
+          hint="Lopende aanvragen"
           help="leads.pipelineWaarde"
         />
-        <KpiCard icon={Users} label="Actieve leads" value={String(actieveCount)} />
+        <KpiCard icon={Users} label="Lopende aanvragen" value={String(actieveCount)} />
         <KpiCard icon={Trophy} label="Gewonnen" value={String(gewonnenCount)} />
         <KpiCard
           icon={Target}
@@ -356,13 +356,13 @@ export function LeadsView({
             <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
               <Users className="h-6 w-6" />
             </span>
-            <p className="font-medium text-foreground">{nieuwFilter ? "Geen nieuwe aanvragen" : "Nog geen leads"}</p>
+            <p className="font-medium text-foreground">{nieuwFilter ? "Geen nieuwe aanvragen" : "Nog geen aanvragen"}</p>
             <p className="max-w-sm text-sm text-muted-foreground">
               {nieuwFilter
                 ? "Alle aanvragen zijn al opgepakt. Wis het filter om alles te zien."
                 : toolFilter === "alle"
                 ? "Zodra een bezoeker via je rekentool een offerte aanvraagt, verschijnt die hier."
-                : "Deze rekentool heeft nog geen leads."}
+                : "Deze rekentool heeft nog geen aanvragen."}
             </p>
           </CardContent>
         </Card>

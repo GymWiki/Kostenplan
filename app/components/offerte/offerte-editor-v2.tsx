@@ -813,7 +813,7 @@ function OfferteEditorBinnen({ offerteId, revisie: beginRevisie, status, vergren
     <div className="-mx-4 -my-6 hidden h-[calc(100dvh-4rem)] min-h-[32rem] flex-col md:-mx-8 md:-my-8 md:flex">
       <header className="flex h-14 shrink-0 items-center gap-3 border-b border-border bg-card px-4">
         <Link href={terug} className="flex h-11 items-center gap-1 rounded-md px-2 text-sm font-semibold text-foreground hover:bg-secondary">
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" /> {isFactuur ? "Terug" : "Leads"}
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" /> {isFactuur ? "Terug" : "Aanvragen"}
         </Link>
         <h1 className="min-w-0 truncate text-base font-bold text-foreground">{titelTekst}</h1>
         {statusBadge}

@@ -36,7 +36,7 @@ const VRIJHEID = [
 const FLOW = [
   { icoon: Calculator, titel: "Je klant berekent zijn prijs", tekst: "Op jouw website, met jouw prijzen." },
   { icoon: Inbox, titel: "Jij krijgt de aanvraag", tekst: "Met maten, materiaal, prijs en gegevens." },
-  { icoon: FileText, titel: "Je verstuurt de offerte", tekst: "Nadat je de conceptofferte hebt gecontroleerd." },
+  { icoon: FileText, titel: "Je stuurt offerte en factuur", tekst: "Eerst de offerte, na akkoord de factuur." },
 ];
 
 const PROBLEMEN = [
@@ -227,13 +227,13 @@ export function HomepageInhoud({ h1 = HOME_H1 }: { h1?: string }) {
           <div className="mt-8 flex max-w-2xl flex-col gap-5 text-lg v2-ink2">
             <p>Je klant berekent in een minuut zijn prijs op jouw website en stuurt een aanvraag, ook ’s avonds en in het weekend. Jij hoeft niet te bellen en niets uit te rekenen.</p>
             <p>
-              Een aanvraag komt binnen met alles wat je nodig hebt: de maten, het gekozen materiaal, de prijs die je klant al gezien heeft en zijn gegevens. Jij past de conceptofferte aan en verstuurt hem pas als hij klopt.{" "}
+              Een aanvraag komt binnen met alles wat je nodig hebt: de maten, het gekozen materiaal, de prijs die je klant al gezien heeft en zijn gegevens. Jij past de conceptofferte aan en verstuurt hem pas als hij klopt. Na akkoord van je klant maak je er in Kostenplan de factuur van.{" "}
               <Link href="/online-offerte-maken" className="v2-link">
                 Online offerte maken
               </Link>
               .
             </p>
-            <p className="text-sm">Aanvragen en offertes zijn onderdeel van Plus en Pro.</p>
+            <p className="text-sm">Aanvragen, offertes en facturen zijn onderdeel van Plus en Pro.</p>
           </div>
 
           <ol className="v2-lijn-h mt-14 grid gap-8 md:grid-cols-3 md:gap-8" aria-label="Van prijs naar offerte">

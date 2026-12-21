@@ -23,7 +23,7 @@ function opbouwVan(o: OnderdeelUitkomst): LeadSnapshotOpbouw {
   };
 }
 
-// Bevroren "wat had de klant aangevinkt" voor de leads-CRM en de offerte. Gebouwd uit het resultaat van
+// Bevroren "wat had de klant aangevinkt" voor de aanvragenoverzicht en de offerte. Gebouwd uit het resultaat van
 // de rekenkern: de browser bouwt hem met dezelfde functie als de server (die opnieuw rekent).
 export function bouwLeadSnapshot({
   config,

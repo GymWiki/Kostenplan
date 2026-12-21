@@ -4,7 +4,7 @@ import type { PrijsRegel, PricingResult } from "@/app/lib/pricing/engine";
 import { isPlantenNaam, type RegelSoort } from "./btw-config";
 import { nieuwId, type OfferteRegel, type OfferteSectie } from "./model";
 
-// Zet een lead (bevroren berekening uit de rekentool) om in secties en losse offerteregels met de
+// Zet een aanvraag (bevroren berekening uit de rekentool) om in secties en losse offerteregels met de
 // échte prijzen: per materiaalcategorie, arbeid, extra's, transport en voorrijkosten. Nooit een regel op
 // €0 en nooit een samengevoegde restpost. Bedragen in centen.
 //

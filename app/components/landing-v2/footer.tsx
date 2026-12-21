@@ -10,6 +10,7 @@ const LINKS = [
   { href: "/blog", label: "Blog" },
   { href: "/login", label: "Inloggen" },
   { href: "/privacybeleid", label: "Privacyverklaring" },
+  { href: "/cookies", label: "Cookieverklaring" },
   { href: "/algemene-voorwaarden", label: "Algemene voorwaarden" },
   { href: `mailto:${BEDRIJF.email}`, label: "Contact" },
 ];

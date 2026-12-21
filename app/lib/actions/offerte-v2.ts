@@ -23,13 +23,13 @@ import type { OfferteInhoud } from "@/app/lib/offerte/model";
 
 export type MaakOfferteResultaat = { ok: true; offerteId: string } | { ok: false; reden: "ontbreekt" | "niet-gevonden"; error: string };
 
-// "Offerte maken" vanuit een lead: één nieuwe offerte (versie 1) met secties en
+// "Offerte maken" vanuit een aanvraag: één nieuwe offerte (versie 1) met secties en
 // losse regels uit de berekening. Idempotent: bestaat er al een offerte voor
-// deze lead, dan wordt die geopend.
+// deze aanvraag, dan wordt die geopend.
 export async function maakOfferteV2Action(leadId: string): Promise<MaakOfferteResultaat> {
   const { company } = await requireActiveCompany();
   const lead = await prisma.lead.findFirst({ where: { id: leadId, companyId: company.id }, include: { offertesV2: { orderBy: { createdAt: "desc" }, take: 1 } } });
-  if (!lead) return { ok: false, reden: "niet-gevonden", error: "Deze lead bestaat niet meer." };
+  if (!lead) return { ok: false, reden: "niet-gevonden", error: "Deze aanvraag bestaat niet meer." };
   if (lead.offertesV2[0]) return { ok: true, offerteId: lead.offertesV2[0].id };
 
   const gegevens = await laadOfferteGegevens(company);

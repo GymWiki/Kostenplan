@@ -64,7 +64,7 @@ export function LeadsTable({
           value={zoek}
           onChange={(e) => setZoek(e.target.value)}
           placeholder="Zoek op naam of e-mail…"
-          aria-label="Zoek in leads"
+          aria-label="Zoek in aanvragen"
           className="h-11 w-full rounded-md border border-input bg-card pl-9 pr-3 text-base text-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
         />
       </div>
@@ -80,7 +80,7 @@ export function LeadsTable({
                 <TableHead className="px-4 py-3 font-medium">Fase en volgende stap</TableHead>
                 <TableHead className="px-4 py-3 font-medium">Status</TableHead>
                 <TableHead className="px-4 py-3 font-medium">Offerte</TableHead>
-                <SorteerbareKolom label="Pipeline waarde" kolom="waarde" sortering={sortering} onClick={wisselSortering} />
+                <SorteerbareKolom label="Waarde lopende aanvragen" kolom="waarde" sortering={sortering} onClick={wisselSortering} />
                 <SorteerbareKolom label="Aangemaakt" kolom="aangemaakt" sortering={sortering} onClick={wisselSortering} />
               </TableRow>
             </TableHeader>

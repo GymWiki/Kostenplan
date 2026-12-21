@@ -29,7 +29,7 @@ export type LeadUitslag =
 const SLEUTEL_PATROON = /^[A-Za-z0-9_-]{16,64}$/;
 const ONGELDIG = "Ongeldige aanvraag. Ververs de pagina en probeer het opnieuw.";
 
-// Gedeelde kern voor "een lead opslaan" — gebruikt door de server action van
+// Gedeelde kern voor "een aanvraag opslaan" — gebruikt door de server action van
 // de rekentool, de herhaal-route (/api/embed/lead) en het opnemen van leads
 // uit de Cloudflare-reserve. Gooit bij een tijdelijke fout (database weg):
 // de aanroeper antwoordt dan "probeer later opnieuw" en niets gaat verloren.

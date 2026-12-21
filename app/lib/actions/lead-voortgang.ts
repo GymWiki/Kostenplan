@@ -21,7 +21,7 @@ const ververs = () => {
 
 export async function zetInContactAction(leadId: string): Promise<Resultaat> {
   const lead = await eigenLead(leadId);
-  if (!lead) return { ok: false, error: "Lead niet gevonden." };
+  if (!lead) return { ok: false, error: "Aanvraag niet gevonden." };
   await prismaBasis.lead.update({
     where: { id: leadId },
     data: { inContactOp: new Date(), ...(lead.status === "NIEUW" ? { status: "IN_BEHANDELING" as const } : {}), gebeurtenissen: { create: { soort: "IN_CONTACT" } } },
@@ -33,7 +33,7 @@ export async function zetInContactAction(leadId: string): Promise<Resultaat> {
 // Ingepland met een startweek (bijv. 2026-W45).
 export async function planInAction(leadId: string, startweek: string): Promise<Resultaat> {
   if (!WEEK.test(startweek)) return { ok: false, error: "Kies een startweek." };
-  if (!(await eigenLead(leadId))) return { ok: false, error: "Lead niet gevonden." };
+  if (!(await eigenLead(leadId))) return { ok: false, error: "Aanvraag niet gevonden." };
   await prismaBasis.lead.update({ where: { id: leadId }, data: { ingeplandStartweek: startweek, ingeplandOp: new Date(), gebeurtenissen: { create: { soort: "INGEPLAND", tekst: startweek } } } });
   ververs();
   return { ok: true };
@@ -42,7 +42,7 @@ export async function planInAction(leadId: string, startweek: string): Promise<R
 // Opgeleverd op een datum; die datum is ook de voorgestelde uitvoeringsdatum van de factuur.
 export async function markeerOpgeleverdAction(leadId: string, datum: string): Promise<Resultaat> {
   if (!DAG.test(datum)) return { ok: false, error: "Kies de opleverdatum." };
-  if (!(await eigenLead(leadId))) return { ok: false, error: "Lead niet gevonden." };
+  if (!(await eigenLead(leadId))) return { ok: false, error: "Aanvraag niet gevonden." };
   await prismaBasis.lead.update({ where: { id: leadId }, data: { opgeleverdOp: new Date(`${datum}T00:00:00Z`), gebeurtenissen: { create: { soort: "OPGELEVERD", tekst: datum.split("-").reverse().join("-") } } } });
   ververs();
   return { ok: true };
@@ -51,14 +51,14 @@ export async function markeerOpgeleverdAction(leadId: string, datum: string): Pr
 export async function markeerVerlorenAction(leadId: string, reden: string): Promise<Resultaat> {
   const r = reden.trim();
   if (!r) return { ok: false, error: "Kies of schrijf een reden." };
-  if (!(await eigenLead(leadId))) return { ok: false, error: "Lead niet gevonden." };
+  if (!(await eigenLead(leadId))) return { ok: false, error: "Aanvraag niet gevonden." };
   await prismaBasis.lead.update({ where: { id: leadId }, data: { status: "VERLOREN", verlorenReden: r.slice(0, 200), verlorenOp: new Date(), gebeurtenissen: { create: { soort: "VERLOREN", tekst: r.slice(0, 200) } } } });
   ververs();
   return { ok: true };
 }
 
 export async function heropenLeadAction(leadId: string): Promise<Resultaat> {
-  if (!(await eigenLead(leadId))) return { ok: false, error: "Lead niet gevonden." };
+  if (!(await eigenLead(leadId))) return { ok: false, error: "Aanvraag niet gevonden." };
   await prismaBasis.lead.update({ where: { id: leadId }, data: { status: "IN_BEHANDELING", verlorenReden: null, verlorenOp: null, gebeurtenissen: { create: { soort: "HERSTELD" } } } });
   ververs();
   return { ok: true };

@@ -26,12 +26,12 @@ const HOMEPAGE_FAQS: Faq[] = [
   {
     vraag: "Wat gebeurt er nadat een klant een offerte aanvraagt via mijn rekentool?",
     antwoord:
-      "De aanvraag verschijnt direct in je Leads-overzicht (vanaf het Plus-pakket), inclusief de exacte selectie en prijsindicatie van de klant. Je houdt de status bij op een Kanban-bord en belt, mailt of appt met één klik vanuit het dashboard.",
+      "De aanvraag verschijnt direct in je aanvragenoverzicht (vanaf het Plus-pakket), inclusief de exacte selectie en prijsindicatie van de klant. Je houdt de status bij op een bord met een kolom per status en belt, mailt of appt met één klik vanuit het dashboard.",
   },
   {
     vraag: "Is er een gratis pakket of een proefperiode nodig?",
     antwoord:
-      "Je gebruikt Kostenplan volledig gratis met tot 10 onderdelen, zonder tijdslimiet en zonder creditcard. Wil je een onbeperkt aantal onderdelen, je eigen huisstijl of het leads-overzicht? Dan upgrade je naar Plus of Pro.",
+      "Je gebruikt Kostenplan volledig gratis met tot 10 onderdelen, zonder tijdslimiet en zonder creditcard. Wil je een onbeperkt aantal onderdelen, je eigen huisstijl of het aanvragenoverzicht? Dan upgrade je naar Plus of Pro.",
   },
 ];
 

@@ -14,7 +14,7 @@ const KopContext = createContext<(s: KopStand | null) => void>(() => {});
 const HOOFD: Record<string, string> = {
   "/dashboard": "Vandaag",
   "/dashboard/tools": "Rekentools",
-  "/dashboard/leads": "Leads",
+  "/dashboard/leads": "Aanvragen",
   "/dashboard/profiel": "Profiel",
 };
 

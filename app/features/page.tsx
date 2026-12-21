@@ -8,7 +8,7 @@ import { alleContent } from "@/app/lib/content";
 
 const TITLE = "Functionaliteiten";
 const DESCRIPTION =
-  "Alles wat Kostenplan doet: van de rekentool-bouwer en prijsweergave tot het leads-overzicht en je eigen klantenportaal.";
+  "Alles wat Kostenplan doet: van de rekentool-bouwer en prijsweergave tot het aanvragenoverzicht en je eigen klantenportaal.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -45,7 +45,7 @@ export default function FeaturesPage() {
               Functionaliteiten
             </h1>
             <p className="mt-5 max-w-2xl text-lg text-muted-foreground">
-              Van de rekentool-bouwer tot je leads-overzicht — dit is wat Kostenplan concreet voor
+              Van de rekentool-bouwer tot je aanvragenoverzicht — dit is wat Kostenplan concreet voor
               je doet.
             </p>
           </Reveal>

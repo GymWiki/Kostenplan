@@ -6,7 +6,7 @@ import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = {
   title: "Inloggen",
-  description: "Log in bij Kostenplan om je offertecalculator, catalogus en leads te beheren.",
+  description: "Log in bij Kostenplan om je offertecalculator, catalogus en aanvragen te beheren.",
   alternates: { canonical: "/login" },
 };
 

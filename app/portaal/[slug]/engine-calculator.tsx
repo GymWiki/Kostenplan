@@ -91,7 +91,7 @@ type Props = {
   // bijwerkingen eromheen worden onderdrukt): geen VISIT/START/COMPLETE-
   // analytics en geen echte offerte-aanvraag, ook niet als de tool zelf
   // al gepubliceerd staat (anders zou de vakman zijn eigen statistieken/
-  // leads-CRM vervuilen door in zijn eigen bouwer te testen).
+  // aanvragenoverzicht vervuilen door in zijn eigen bouwer te testen).
   previewModus?: boolean;
 };
 

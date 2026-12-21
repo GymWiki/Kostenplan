@@ -788,7 +788,7 @@ export function RekentoolEditor(props: EditorProps) {
         onConfirm={() => void verwijderRekentool()}
         pending={bezig}
         title={`“${naam}” verwijderen?`}
-        description="De link en de code op je website werken daarna niet meer. Je leads blijven bewaard. Je kunt dit direct ongedaan maken."
+        description="De link en de code op je website werken daarna niet meer. Je aanvragen blijven bewaard. Je kunt dit direct ongedaan maken."
       />
       <ConfirmDialog
         open={verwijderProduct !== null}

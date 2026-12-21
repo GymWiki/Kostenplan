@@ -506,7 +506,7 @@ export async function getLeadsPageData(companyId: string) {
       take: 500,
     }),
     // Voor het toolfilter hierboven de <LeadsView> — alleen niet-verwijderde
-    // tools zijn te kiezen, een lead van een inmiddels verwijderde tool blijft
+    // tools zijn te kiezen, een aanvraag van een inmiddels verwijderde tool blijft
     // gewoon zichtbaar in "Alle rekentools" via toolNaamSnapshot.
     prisma.tool.findMany({
       where: { companyId, deletedAt: null },
