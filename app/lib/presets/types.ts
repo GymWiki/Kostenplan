@@ -3,7 +3,7 @@ import type { ArbeidStapEenheid, ProductSjabloon } from "@/app/generated/prisma/
 // Hoe de klant tot een hoeveelheid komt, in hoveniertaal. Elke rekenmethode
 // wijst naar een BESTAAND ProductSjabloon + eenheid (zie REKENMETHODE_MAPPING
 // in index.ts) — presets voegen dus geen nieuwe rekenlogica toe.
-export type Rekenmethode = "m2" | "strekkende-meter" | "lengte-breedte" | "stuks";
+export type Rekenmethode = "m2" | "m3" | "strekkende-meter" | "lengte-breedte" | "stuks" | "bezoek";
 
 export type PresetMateriaal = {
   naam: string;
@@ -17,7 +17,7 @@ export type HovenierPreset = {
   // Naam van een icoon uit PRODUCT_ICONS (app/lib/icons.ts).
   icoon: string;
   rekenmethode: Rekenmethode;
-  // Opgeslagen eenheid (Product.eenheid): "m1", "m2" of "stuks".
+  // Opgeslagen eenheid (Product.eenheid): "m1", "m2", "m3", "stuks" of "bezoek".
   eenheid: string;
   materialen: PresetMateriaal[];
   // Standaardproductiviteit: aantal `eenheid` per dag. Wordt omgerekend naar

@@ -93,8 +93,14 @@ export function werkzaamheidNaarOnderdeel(
     case "M2":
       velden.push({ id: "hoeveelheid", label: "Hoeveel m²?", soort: "OPPERVLAKTE", eenheid: "m²", verplicht: true, min: 0 });
       break;
+    case "M3":
+      velden.push({ id: "hoeveelheid", label: "Hoeveel m³?", soort: "NUMMER", eenheid: "m³", verplicht: true, min: 0 });
+      break;
     case "STUK":
       velden.push({ id: "hoeveelheid", label: "Hoeveel stuks?", soort: "AANTAL", verplicht: true, min: 0 });
+      break;
+    case "BEZOEK":
+      velden.push({ id: "hoeveelheid", label: "Hoeveel bezoeken?", soort: "AANTAL", verplicht: true, min: 0 });
       break;
     case "LENGTE_BREEDTE":
       velden.push({ id: "afmeting", label: "Afmetingen", soort: "AFMETINGEN", eenheid: "meter", metHoogte: false, verplicht: true });

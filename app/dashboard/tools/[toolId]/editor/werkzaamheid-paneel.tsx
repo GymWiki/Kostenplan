@@ -44,6 +44,7 @@ import { WerktempoEenheidKeuze } from "./werktempo-eenheid";
 import { useTarieven } from "../tarieven-context";
 import { useEditorRepository } from "./repository";
 import { KostenOpbouwKaart } from "../producten/editor/kosten-opbouw-kaart";
+import { onderdeeltypeVan, toegestaneMethodes } from "@/app/lib/presets/onderdeeltype";
 import { MaterialenTabel } from "../producten/editor/materialen-tabel";
 import { GroepWeergaveKeuze } from "./groep-weergave-keuze";
 import { useAutosave, type AutosaveStatus } from "../producten/editor/use-autosave";
@@ -101,6 +102,10 @@ export function WerkzaamheidPaneel({
   const [origineel] = useState(product);
   const [draft, setDraft] = useState<WerkzaamheidDraft>(() => draftVanProduct(product));
   const [actief, setActief] = useState(product.actief);
+  const type = useMemo(() => onderdeeltypeVan(product), [product]);
+  const methodeKeuzes = METHODE_OPTIES.filter((m) => toegestaneMethodes(type, draft.methode, METHODE_OPTIES.map((o) => o.value)).includes(m.value));
+  const klantInvoer = type?.klantInvoer ?? null;
+  const [matTitel, matEen, matMeer] = draft.methode === "BEZOEK" ? ["Opties en prijzen", "optie", "opties"] : ["Materialen en prijzen", "materiaal", "materialen"];
   const [fout, setFout] = useState<string | null>(null);
   const [toegevoegd, setToegevoegd] = useState<Set<Blok>>(() => {
     const d = draftVanProduct(product);
@@ -303,7 +308,7 @@ export function WerkzaamheidPaneel({
             <div className="flex flex-col gap-1.5">
               <span className="text-sm font-semibold text-foreground">Rekenmethode</span>
               <div className="grid grid-cols-2 gap-2">
-                {METHODE_OPTIES.map((m) => (
+                {methodeKeuzes.map((m) => (
                   <button
                     key={m.value}
                     type="button"
@@ -315,14 +320,15 @@ export function WerkzaamheidPaneel({
                   </button>
                 ))}
               </div>
+              {klantInvoer && <p className="text-sm text-muted-foreground">{klantInvoer}</p>}
             </div>
           )}
         </SamenvattingRij>
 
         <SamenvattingRij
           id="materialen"
-          titel="Materialen en prijzen"
-          samenvatting={`${aantalMat} ${aantalMat === 1 ? "materiaal" : "materialen"}${range ? ` · ${bedragKort(range.min)}${range.max !== range.min ? `–${bedragKort(range.max)}` : ""} per ${eenheidKort}` : ""}`}
+          titel={matTitel}
+          samenvatting={`${aantalMat} ${aantalMat === 1 ? matEen : matMeer}${range ? ` · ${bedragKort(range.min)}${range.max !== range.min ? `–${bedragKort(range.max)}` : ""} per ${eenheidKort}` : ""}`}
           waarschuwing={voorbeeldAantal > 0 ? (voorbeeldAantal === 1 ? "1 voorbeeldprijs" : `${voorbeeldAantal} voorbeeldprijzen`) : null}
           open={openBlok === "materialen"}
           onToggle={() => wissel("materialen")}
@@ -472,10 +478,11 @@ export function WerkzaamheidPaneel({
             name="methode"
             value={draft.methode}
             onChange={(methode) => wijzig({ methode })}
-            options={METHODE_OPTIES}
+            options={methodeKeuzes}
             disabled={draft.methode === null}
             className="grid-cols-2 lg:grid-cols-2"
           />
+          {klantInvoer && draft.methode !== null && <p className="text-sm text-muted-foreground">{klantInvoer}</p>}
           {draft.methode === null && (
             <p className="rounded-md bg-muted px-3 py-2 text-sm text-foreground">
               Dit onderdeel rekent op een eigen manier. Die instelling blijft zoals ze is. Wijzigen kan in de{" "}
@@ -490,7 +497,7 @@ export function WerkzaamheidPaneel({
 
       <SectionCard
         icon={Layers}
-        title="Materialen en prijzen"
+        title={matTitel}
         description={`Wat de klant kan kiezen en wat jij per ${eenheidKort} rekent, inclusief je marge.`}
       >
         <MaterialenTabel

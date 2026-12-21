@@ -28,6 +28,7 @@ export const UNIT_GROUPS: UnitGroup[] = [
     label: "Aantal & gewicht",
     opties: [
       { value: "stuks", label: "stuks" },
+      { value: "bezoek", label: "bezoek" },
       { value: "set", label: "set" },
       { value: "kg", label: "kg" },
       { value: "ton", label: "ton" },

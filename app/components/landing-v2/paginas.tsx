@@ -28,9 +28,11 @@ const TOOL_GROENHOF = img(
 
 const METHODE: Record<string, string> = {
   "strekkende-meter": "Per strekkende meter",
-  "lengte-breedte": "Lengte × breedte",
+  "lengte-breedte": "Klant vult lengte en breedte in",
   m2: "Per m²",
+  m3: "Per m³",
   stuks: "Per stuk",
+  bezoek: "Per bezoek",
 };
 
 export const PRIJS_CALCULATOR: PaginaInhoud = {
