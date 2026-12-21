@@ -17,36 +17,36 @@ export function V2Vergelijking() {
       <h2 id="h-vergelijking" className="text-3xl leading-[1.1] sm:text-4xl">
         Alle verschillen op een rij
       </h2>
-      <div className="mt-6 overflow-x-auto rounded-2xl border v2-bd v2-surface">
-        <table className="w-full min-w-[34rem] border-collapse text-left text-sm">
+      <div className="mt-6 overflow-hidden rounded-2xl border v2-bd v2-surface">
+        <table className="w-full border-collapse text-left text-xs sm:text-sm">
           <caption className="sr-only">Vergelijking van de pakketten Gratis, Plus en Pro</caption>
           <thead>
             <tr className="border-b v2-bd">
-              <th scope="col" className="px-4 py-3 font-semibold">Onderdeel</th>
+              <th scope="col" className="px-2 py-2.5 sm:px-4 sm:py-3 font-semibold">Onderdeel</th>
               {PAKKETTEN.map((p) => (
-                <th key={p.id} scope="col" className="px-4 py-3 font-semibold">{p.naam}</th>
+                <th key={p.id} scope="col" className="px-2 py-2.5 sm:px-4 sm:py-3 font-semibold">{p.naam}</th>
               ))}
             </tr>
           </thead>
           <tbody>
             {VERGELIJKING.map((r) => (
               <tr key={r.label} className="border-b v2-bd last:border-b-0">
-                <th scope="row" className="px-4 py-3 font-medium">{r.label}</th>
+                <th scope="row" className="px-2 py-2.5 sm:px-4 sm:py-3 font-medium">{r.label}</th>
                 {r.waarden.map((w, i) => (
-                  <td key={i} className={`px-4 py-3 ${w === "Nee" ? "v2-nee" : "font-semibold"}`}>{w}</td>
+                  <td key={i} className={`px-2 py-2.5 sm:px-4 sm:py-3 ${w === "Nee" ? "v2-nee" : "font-semibold"}`}>{w}</td>
                 ))}
               </tr>
             ))}
             <tr>
-              <th scope="row" className="px-4 py-3 font-medium">Prijs per maand</th>
+              <th scope="row" className="px-2 py-2.5 sm:px-4 sm:py-3 font-medium">Prijs per maand</th>
               {PAKKETTEN.map((p) => (
-                <td key={p.id} className="px-4 py-3 font-semibold">{p.maand === 0 ? "€ 0" : eur(p.maand)}</td>
+                <td key={p.id} className="px-2 py-2.5 sm:px-4 sm:py-3 font-semibold">{p.maand === 0 ? "€ 0" : eur(p.maand)}</td>
               ))}
             </tr>
             <tr className="border-t v2-bd">
-              <th scope="row" className="px-4 py-3 font-medium">Prijs per jaar</th>
+              <th scope="row" className="px-2 py-2.5 sm:px-4 sm:py-3 font-medium">Prijs per jaar</th>
               {PAKKETTEN.map((p) => (
-                <td key={p.id} className="px-4 py-3 font-semibold">{p.jaar === 0 ? "€ 0" : eur(p.jaar)}</td>
+                <td key={p.id} className="px-2 py-2.5 sm:px-4 sm:py-3 font-semibold">{p.jaar === 0 ? "€ 0" : eur(p.jaar)}</td>
               ))}
             </tr>
           </tbody>
