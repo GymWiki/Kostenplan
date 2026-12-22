@@ -82,7 +82,7 @@ export async function addLeadNoteAction(
     where: { id: leadId, companyId: company.id },
     select: { id: true },
   });
-  if (!lead) return { error: "Lead niet gevonden" };
+  if (!lead) return { error: "Aanvraag niet gevonden" };
 
   await prisma.leadNote.create({ data: { leadId, tekst: parsed.data.tekst } });
 

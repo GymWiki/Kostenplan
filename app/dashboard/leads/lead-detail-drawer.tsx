@@ -82,7 +82,7 @@ export function LeadDetailDrawer({
   lead: LeadWithNotes | null;
   onClose: () => void;
   onUpdateStatus: (leadId: string, status: LeadStatus) => void;
-  // De rekentool van deze lead bestaat nog (niet verwijderd).
+  // De rekentool van deze aanvraag bestaat nog (niet verwijderd).
   toolBestaat: boolean;
 }) {
   // De vakman "ziet" een klantreactie door de aanvraag te openen — dooft de
@@ -103,7 +103,7 @@ export function LeadDetailDrawer({
 
   if (!lead) return null;
 
-  // "Bekijk in rekentool": opent de editor met de werkzaamheid van deze lead.
+  // "Bekijk in rekentool": opent de editor met de werkzaamheid van deze aanvraag.
   const eerstProductId = lead.snapshot.regels.find((r) => r.productId)?.productId;
   const rekentoolHref = `/dashboard/tools/${lead.toolId}${eerstProductId ? `?paneel=${encodeURIComponent(`werkzaamheid:${eerstProductId}`)}` : ""}`;
 
@@ -209,7 +209,7 @@ export function LeadDetailDrawer({
                       startStap: "notitie",
                       waarschuwing:
                         lead.offerte!.status !== "CONCEPT"
-                          ? "Er is al een offerte verzonden of geaccepteerd bij deze lead."
+                          ? "Er is al een offerte verzonden of geaccepteerd bij deze aanvraag."
                           : undefined,
                     })
                   }
@@ -252,6 +252,11 @@ export function LeadDetailDrawer({
                 </Link>
               )}
             </div>
+            {lead.snapshot.overig && (
+              <p className="rounded-lg border border-border bg-muted px-3 py-2 text-sm text-foreground">
+                <strong>Overig, zonder prijs:</strong> {lead.snapshot.overig}
+              </p>
+            )}
             <div className="flex flex-col divide-y divide-border rounded-lg border border-border tabular-nums">
               {lead.snapshot.regels.map((regel, i) => {
                 const details = [

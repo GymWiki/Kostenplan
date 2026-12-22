@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
 import { MarketingShell } from "@/app/components/landing-v2/marketing-shell";
 import { Breadcrumbs } from "@/app/components/marketing/breadcrumbs";
-import { V2Prijzen } from "@/app/components/landing-v2/prijzen";
+import { V2Prijzen, V2Vergelijking } from "@/app/components/landing-v2/prijzen";
 
 export const metadata: Metadata = {
   title: "Prijzen voor Hoveniers",
   description:
-    "Bekijk de prijzen van Kostenplan: gratis starten met tot 10 onderdelen, of upgrade naar Plus of Pro voor onbeperkt gebruik en een leads-CRM.",
+    "Bekijk de prijzen van Kostenplan: gratis starten met tot 10 onderdelen, of upgrade naar Plus of Pro voor onbeperkt gebruik en een aanvragenoverzicht.",
   alternates: { canonical: "/prijzen" },
   openGraph: {
     title: "Prijzen voor Hoveniers · Kostenplan",
     description:
-      "Gratis starten met tot 10 onderdelen, of upgrade naar Plus of Pro voor onbeperkt gebruik en een leads-CRM.",
+      "Gratis starten met tot 10 onderdelen, of upgrade naar Plus of Pro voor onbeperkt gebruik en een aanvragenoverzicht.",
     url: "/prijzen",
     siteName: "Kostenplan",
     locale: "nl_NL",
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Prijzen voor Hoveniers · Kostenplan",
     description:
-      "Gratis starten met tot 10 onderdelen, of upgrade naar Plus of Pro voor onbeperkt gebruik en een leads-CRM.",
+      "Gratis starten met tot 10 onderdelen, of upgrade naar Plus of Pro voor onbeperkt gebruik en een aanvragenoverzicht.",
     images: ["/opengraph-image"],
   },
 };
@@ -37,6 +37,7 @@ export default function PrijzenPage() {
             Wat Kostenplan kost
           </h1>
           <V2Prijzen />
+          <V2Vergelijking />
         </section>
       </main>
     </MarketingShell>

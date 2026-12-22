@@ -15,13 +15,15 @@ import { formatGetalInvoer } from "@/app/lib/getal";
 // app/lib/actions/werkzaamheden.ts) en het live voorbeeld bouwt er een echt
 // Product-achtig object van (bouwPreviewProduct) voor de echte rekenlogica.
 
-export type Methode = "METER" | "M2" | "LENGTE_BREEDTE" | "STUK";
+export type Methode = "METER" | "M2" | "M3" | "LENGTE_BREEDTE" | "STUK" | "BEZOEK";
 
 export const METHODE_OPTIES: { value: Methode; label: string; description: string }[] = [
   { value: "METER", label: "Per meter", description: "Schutting, haag, kantopsluiting" },
-  { value: "M2", label: "Per m²", description: "Bestrating, gazon, kunstgras" },
-  { value: "LENGTE_BREEDTE", label: "Lengte × breedte", description: "Klant vult beide maten in" },
+  { value: "M2", label: "Per m²", description: "Gazon, kunstgras" },
+  { value: "M3", label: "Per m³", description: "Grond, zand, puin" },
+  { value: "LENGTE_BREEDTE", label: "Lengte × breedte", description: "Klant vult lengte en breedte in" },
   { value: "STUK", label: "Per stuk", description: "Bomen, lampen, plantenbakken" },
+  { value: "BEZOEK", label: "Per bezoek", description: "Tuinonderhoud, controle" },
 ];
 
 export function methodeLabel(m: Methode | null): string {
@@ -39,8 +41,12 @@ export function methodeNaarInstelling(m: Methode): {
       return { sjabloon: "ENKELE_HOEVEELHEID", eenheid: "m1", sjabloonConfig: {} };
     case "M2":
       return { sjabloon: "ENKELE_HOEVEELHEID", eenheid: "m2", sjabloonConfig: {} };
+    case "M3":
+      return { sjabloon: "ENKELE_HOEVEELHEID", eenheid: "m3", sjabloonConfig: {} };
     case "LENGTE_BREEDTE":
       return { sjabloon: "AFMETINGEN", eenheid: "m2", sjabloonConfig: { metDiepte: false } };
+    case "BEZOEK":
+      return { sjabloon: "ENKELE_HOEVEELHEID", eenheid: "bezoek", sjabloonConfig: {} };
     case "STUK":
       return { sjabloon: "ENKELE_HOEVEELHEID", eenheid: "stuks", sjabloonConfig: {} };
   }
@@ -57,7 +63,9 @@ export function methodeVanProduct(p: {
   if (p.sjabloon === "ENKELE_HOEVEELHEID") {
     if (p.eenheid === "m1") return "METER";
     if (p.eenheid === "m2") return "M2";
+    if (p.eenheid === "m3") return "M3";
     if (p.eenheid === "stuks") return "STUK";
+    if (p.eenheid === "bezoek") return "BEZOEK";
     return null;
   }
   if (p.sjabloon === "AFMETINGEN" && p.eenheid === "m2") {
@@ -78,7 +86,7 @@ export function kortEenheid(eenheid: string): string {
 
 // Hoeveelheid voor het "20 m² kost je klant €X"-voorbeeld.
 export function voorbeeldHoeveelheidVoor(eenheid: string): number {
-  return eenheid === "stuks" ? 1 : 20;
+  return eenheid === "stuks" || eenheid === "bezoek" ? 1 : 20;
 }
 
 export const STAP_WOORD: Record<ArbeidStapEenheid, { enkelvoud: string; vraag: string }> = {
@@ -89,7 +97,8 @@ export const STAP_WOORD: Record<ArbeidStapEenheid, { enkelvoud: string; vraag: s
 
 export function arbeidVraag(naam: string, eenheid: string, stap: ArbeidStapEenheid): string {
   const werk = naam.trim() === "" ? "dit werk" : naam.trim().toLowerCase();
-  return `Hoeveel ${kortEenheid(eenheid)} ${werk} maak je ${STAP_WOORD[stap].vraag}?`;
+  const woord = eenheid === "bezoek" ? "bezoeken" : kortEenheid(eenheid);
+  return `Hoeveel ${woord} ${werk} maak je ${STAP_WOORD[stap].vraag}?`;
 }
 
 // ---------------------------------------------------------------------------
@@ -128,6 +137,11 @@ export type ExtraRij = {
 export type GroepWeergave = "cards" | "list" | "dropdown";
 export const GROEP_WEERGAVEN: GroepWeergave[] = ["cards", "list", "dropdown"];
 export const GROEP_WEERGAVE_LABEL: Record<GroepWeergave, string> = { cards: "Kaarten", list: "Lijst", dropdown: "Dropdown" };
+export const GROEP_WEERGAVE_UITLEG: Record<GroepWeergave, string> = {
+  cards: "Je klant ziet een kaart per keuze, met een foto als je die hebt. Handig bij een paar keuzes die er mooi uit moeten zien.",
+  list: "Je klant ziet alle keuzes onder elkaar, met de prijs ernaast. Handig als je klant de opties snel wil vergelijken.",
+  dropdown: "Je klant opent een uitklaplijst en kiest daar één optie uit. Handig bij veel keuzes, want het neemt het minste ruimte in.",
+};
 export const isGroepWeergave = (w: unknown): w is GroepWeergave => typeof w === "string" && (GROEP_WEERGAVEN as string[]).includes(w);
 
 // Wat de klant ziet: de gekozen weergave, en zolang er geen keuze is gemaakt (bestaande groepen) zoals voorheen:

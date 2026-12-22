@@ -138,6 +138,8 @@ export function PaneelUiterlijk({
   email,
   onStatus,
   onWijzig,
+  introTitel,
+  onIntroTitel,
 }: {
   toolId: string;
   branding: Branding;
@@ -145,10 +147,18 @@ export function PaneelUiterlijk({
   email: string;
   onStatus: StatusMelder;
   onWijzig: (patch: Partial<Branding>) => void;
+  // Titel boven de onderdelen ("Stel je project samen"); hoort bij de tekst eronder (de welkomsttekst).
+  introTitel?: string;
+  onIntroTitel?: (titel: string) => void;
 }) {
   return (
     <div className="flex flex-col gap-4">
       <Kop titel="Uiterlijk" uitleg="Logo, kleuren en teksten bovenin je rekentool." />
+      {onIntroTitel && (
+        <Field label="Titel boven de onderdelen" htmlFor="intro-titel" hint="De tekst eronder pas je hieronder aan bij Welkomsttekst.">
+          <Input id="intro-titel" data-edit-field="intro-titel" value={introTitel ?? ""} maxLength={80} onChange={(e) => onIntroTitel(e.target.value)} />
+        </Field>
+      )}
       <BrandingForm toolId={toolId} branding={branding} subscriptionTier={tier} email={email} onStatus={onStatus} onWijzig={onWijzig} />
     </div>
   );
@@ -322,7 +332,7 @@ export function PaneelAangepast({ toolId, onOmgezet }: { toolId: string; onOmgez
                 Omzetten met de prijzen hierboven?
               </p>
               <p className="mt-1 text-sm text-muted-foreground">
-                Je rekentool rekent daarna met onderdelen. Je leads blijven bewaard. Voorrijkosten en transport tellen vanaf dan per onderdeel mee.
+                Je rekentool rekent daarna met onderdelen. Je aanvragen blijven bewaard. Voorrijkosten en transport tellen vanaf dan per onderdeel mee.
               </p>
               <div className="mt-3 flex gap-2">
                 <Button type="button" className="h-11" disabled={bezig} onClick={() => void omzetten()}>

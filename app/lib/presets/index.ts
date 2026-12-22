@@ -11,6 +11,8 @@ export type { HovenierPreset, PresetMateriaal, Rekenmethode } from "./types";
 // engine in calculate.ts / sjablonen.ts blijft ongewijzigd.
 export const REKENMETHODE_SJABLOON: Record<Rekenmethode, ProductSjabloon> = {
   m2: "ENKELE_HOEVEELHEID",
+  m3: "ENKELE_HOEVEELHEID",
+  bezoek: "ENKELE_HOEVEELHEID",
   "strekkende-meter": "ENKELE_HOEVEELHEID",
   "lengte-breedte": "AFMETINGEN",
   stuks: "ENKELE_HOEVEELHEID",
@@ -93,6 +95,8 @@ export function verdeelOverRuimte<T>(items: T[], ruimte: number | null): { aanma
 
 const REKENMETHODE_NAAR_METHODE: Record<Rekenmethode, Methode> = {
   m2: "M2",
+  m3: "M3",
+  bezoek: "BEZOEK",
   "strekkende-meter": "METER",
   "lengte-breedte": "LENGTE_BREEDTE",
   stuks: "STUK",

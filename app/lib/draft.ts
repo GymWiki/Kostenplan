@@ -65,7 +65,7 @@ const extraSchema = z.object({
 
 export const werkzaamheidDraftSchema = z.object({
   naam: tekst(120).pipe(z.string().min(1)),
-  methode: z.enum(["METER", "M2", "LENGTE_BREEDTE", "STUK"]).nullable(),
+  methode: z.enum(["METER", "M2", "M3", "LENGTE_BREEDTE", "STUK", "BEZOEK"]).nullable(),
   productiviteit: getalTekst,
   transportPerDag: z.boolean(),
   bandbreedte: z.boolean(),

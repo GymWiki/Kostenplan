@@ -2,7 +2,7 @@
 
 import { RadioGroup, RadioGroupItem } from "@/app/components/shadcn/radio-group";
 import { cn } from "@/app/lib/cn";
-import { GROEP_WEERGAVEN, GROEP_WEERGAVE_LABEL, type GroepWeergave } from "@/app/lib/werkzaamheid";
+import { GROEP_WEERGAVEN, GROEP_WEERGAVE_LABEL, GROEP_WEERGAVE_UITLEG, type GroepWeergave } from "@/app/lib/werkzaamheid";
 
 // Per keuzegroep: hoe kiest je klant? Kaarten, een lijst of een dropdown. Het voorbeeld wisselt direct mee; de gekozen opties en
 // de prijzen veranderen niet.
@@ -36,6 +36,7 @@ export function GroepWeergaveKeuze({
           </label>
         ))}
       </RadioGroup>
+      <p className="text-sm text-muted-foreground">{GROEP_WEERGAVE_UITLEG[waarde]}</p>
       {aantalOpties > 6 && waarde !== "dropdown" && <p className="text-sm text-muted-foreground">Veel opties? Kies Dropdown: dat neemt het minste ruimte in.</p>}
       {waarde === "cards" && !heeftFotos && <p className="text-sm text-muted-foreground">Kaarten zien er het best uit met foto&rsquo;s. Zonder foto&rsquo;s is een lijst of dropdown overzichtelijker.</p>}
     </fieldset>

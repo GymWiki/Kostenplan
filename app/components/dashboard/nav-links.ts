@@ -14,6 +14,6 @@ import {
 export const navLinks: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/dashboard", label: "Overzicht", icon: LayoutDashboard },
   { href: "/dashboard/tools", label: "Rekentools", icon: Wrench },
-  { href: "/dashboard/leads", label: "Leads", icon: Users },
+  { href: "/dashboard/leads", label: "Aanvragen", icon: Users },
   { href: "/dashboard/profiel", label: "Profiel", icon: CircleUserRound },
 ];

@@ -21,7 +21,7 @@ const FEATURES: Record<SubscriptionTier, string[]> = {
     "Alles van Gratis",
     "Onbeperkt aantal onderdelen",
     "Eigen logo en merkkleuren, geen badge",
-    "“Vraag offerte aan”-knop voor leads",
+    "“Vraag offerte aan”-knop voor aanvragen",
   ],
   PRO: [
     "Alles van Plus",

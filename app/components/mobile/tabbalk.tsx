@@ -58,7 +58,7 @@ export function Tabbalk({ nieuweLeads, profielWaarschuwing = 0 }: { nieuweLeads:
                   )}
                   {badge && (
                     <span
-                      aria-label={`${badge} nieuwe ${badge === 1 ? "lead" : "leads"}`}
+                      aria-label={`${badge} nieuwe ${badge === 1 ? "aanvraag" : "aanvragen"}`}
                       className="absolute -right-3 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold leading-none text-primary-foreground"
                     >
                       {badge > 99 ? "99+" : badge}

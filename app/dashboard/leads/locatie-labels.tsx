@@ -9,7 +9,7 @@ const KLEUR: Record<MarkeringSoort, string> = {
   WERKGEBIED_NIET_GECONTROLEERD: "bg-secondary text-foreground",
 };
 
-// Labels en afstand van een lead (werkgebied en minimum). Rendert niets als de rekentool die niet gebruikt.
+// Labels en afstand van een aanvraag (werkgebied en minimum). Rendert niets als de rekentool die niet gebruikt.
 export function LocatieLabels({ snapshot, metAfstand = true, className }: { snapshot: LeadSnapshot; metAfstand?: boolean; className?: string }) {
   const markeringen = leadMarkeringen(snapshot);
   const afstand = metAfstand ? afstandTekst(snapshot) : null;

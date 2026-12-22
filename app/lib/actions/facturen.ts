@@ -75,11 +75,11 @@ export async function maakEindfactuurAction(offerteId: string): Promise<FactuurM
   return { ok: true, factuurIds: [id], eerste: id };
 }
 
-// Losse factuur zonder offerte, vanuit een lead (klantgegevens worden overgenomen) of helemaal leeg.
+// Losse factuur zonder offerte, vanuit een aanvraag (klantgegevens worden overgenomen) of helemaal leeg.
 export async function maakLosseFactuurAction(leadId: string | null): Promise<FactuurMaakResultaat> {
   const { company } = await requireActiveCompany();
   const lead = leadId ? await prismaBasis.lead.findFirst({ where: { id: leadId, companyId: company.id }, select: { id: true, naam: true, email: true, telefoonnummer: true } }) : null;
-  if (leadId && !lead) return { ok: false, error: "Deze lead bestaat niet meer." };
+  if (leadId && !lead) return { ok: false, error: "Deze aanvraag bestaat niet meer." };
   const { instellingen, afzender } = await instellingenEnAfzender(company, { kleur: "#15803d", lettertype: "MODERN" });
   const inhoud = losseFactuur({ afzender, klant: lead ? { naam: lead.naam, email: lead.email, telefoon: lead.telefoonnummer ?? "" } : undefined }, instellingen);
   const { id } = await maakFactuurConcept(prismaBasis, { companyId: company.id, leadId: lead?.id ?? null, offerteId: null, offerteVersie: null, inhoud });

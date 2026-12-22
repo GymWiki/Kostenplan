@@ -311,7 +311,7 @@ export type CelEdit = { ref: RijRef; kolom: Kolom; tekst: string };
 export type CelUitkomst = { ok: true } | { ok: false; melding: string };
 
 const MAX_NAAM = 120;
-const METHODE_ALIAS: Record<string, Methode> = { m: "METER", meter: "METER", m1: "METER", "m²": "M2", m2: "M2", stuk: "STUK", stuks: "STUK", "lengte x breedte": "LENGTE_BREEDTE", "lengte en breedte": "LENGTE_BREEDTE" };
+const METHODE_ALIAS: Record<string, Methode> = { m: "METER", meter: "METER", m1: "METER", "m²": "M2", m2: "M2", "m³": "M3", m3: "M3", bezoek: "BEZOEK", bezoeken: "BEZOEK", stuk: "STUK", stuks: "STUK", "lengte x breedte": "LENGTE_BREEDTE", "lengte en breedte": "LENGTE_BREEDTE" };
 
 // De uitkomst van het toepassen van een reeks wijzigingen op één onderdeel.
 export type ProductUitkomst = {

@@ -30,3 +30,12 @@ describe("embed-opties", () => {
     expect(zuiverVariant(undefined)).toEqual({});
   });
 });
+
+describe("nieuwe rekentools", () => {
+  it("starten in Stappen; bestaande rekentools houden hun eigen keuze", async () => {
+    const { NIEUWE_REKENTOOL_WEERGAVE, parseWeergaveConfig } = await import("./config");
+    expect(NIEUWE_REKENTOOL_WEERGAVE.weergave).toBe("stappen");
+    expect(parseWeergaveConfig({}).weergave).toBe("lijst");
+    expect(parseWeergaveConfig({ weergave: "tegels" }).weergave).toBe("tegels");
+  });
+});

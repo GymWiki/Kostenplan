@@ -54,15 +54,15 @@ const kosten: CalcCostSettings = {
 
 describe("methodes", () => {
   it("elke methode is terug te vinden uit zijn eigen instelling", () => {
-    for (const m of ["METER", "M2", "LENGTE_BREEDTE", "STUK"] as const) {
+    for (const m of ["METER", "M2", "M3", "LENGTE_BREEDTE", "STUK", "BEZOEK"] as const) {
       expect(methodeVanProduct(methodeNaarInstelling(m))).toBe(m);
     }
   });
 
-  it("herkent bestaande producten die niet in de vier methodes passen", () => {
+  it("herkent bestaande producten die niet in de methodes passen", () => {
     expect(methodeVanProduct({ sjabloon: "RUIMTES", eenheid: "m2", sjabloonConfig: {} })).toBeNull();
     expect(methodeVanProduct({ sjabloon: "ARTIKELREGELS", eenheid: "stuks", sjabloonConfig: {} })).toBeNull();
-    expect(methodeVanProduct({ sjabloon: "ENKELE_HOEVEELHEID", eenheid: "m3", sjabloonConfig: {} })).toBeNull();
+    expect(methodeVanProduct({ sjabloon: "ENKELE_HOEVEELHEID", eenheid: "m3", sjabloonConfig: {} })).toBe("M3");
     expect(methodeVanProduct({ sjabloon: "ENKELE_HOEVEELHEID", eenheid: "uur", sjabloonConfig: {} })).toBeNull();
     expect(methodeVanProduct({ sjabloon: "AFMETINGEN", eenheid: "m3", sjabloonConfig: { metDiepte: true } })).toBeNull();
   });

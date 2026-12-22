@@ -114,7 +114,7 @@ export function VandaagMobiel({ data }: { data: VandaagData }) {
           <section aria-label="Samenvatting" className="grid grid-cols-2 gap-3">
             <div className="rounded-xl border border-border bg-card p-4">
               <p className="text-2xl font-bold tabular-nums text-foreground">{data.leadsDezeMaand}</p>
-              <p className="text-sm text-muted-foreground">leads deze maand</p>
+              <p className="text-sm text-muted-foreground">aanvragen deze maand</p>
             </div>
             <div className="rounded-xl border border-border bg-card p-4">
               <p className="text-2xl font-bold tabular-nums text-foreground">

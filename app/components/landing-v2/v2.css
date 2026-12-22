@@ -214,6 +214,7 @@ html:has(.v2) { scroll-padding-top: 5rem; scroll-behavior: smooth; }
 
 /* ---- Animaties: subtiel, motief, alleen transform en opacity ---- */
 @keyframes v2-rijs { from { translate: 0 22px; } to { translate: 0 0; } }
+@keyframes v2-schuif { from { translate: 0 8px; } to { translate: 0 0; } }
 @keyframes v2-venster { from { opacity: 0; translate: 0 26px; scale: 0.985; } to { opacity: 1; translate: 0 0; scale: 1; } }
 @keyframes v2-telefoon { from { opacity: 0; translate: 0 44px; } to { opacity: 1; translate: 0 0; } }
 @keyframes v2-wissel { from { opacity: 0; translate: 0 5px; } to { opacity: 1; translate: 0 0; } }
@@ -234,9 +235,10 @@ html:has(.v2) { scroll-padding-top: 5rem; scroll-behavior: smooth; }
 
 @media (prefers-reduced-motion: no-preference) {
   /* Hero: de kop staat direct (snelle weergave), de rest volgt in volgorde van belang. */
-  .v2-in { animation: v2-opkomen 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--d, 0) * 1ms); }
-  .mk-win.v2-devin-win { animation: v2-venster 900ms cubic-bezier(0.2, 0.7, 0.2, 1) 300ms both; }
-  .mk-phone.v2-devin-tel { animation: v2-telefoon 900ms cubic-bezier(0.2, 0.7, 0.2, 1) 600ms both; }
+  /* Inhoud is altijd direct zichtbaar: geen vertraging en geen opacity (goed voor LCP op telefoon). Alleen een kleine schuifbeweging. */
+  .v2-in { animation: v2-schuif 300ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .mk-win.v2-devin-win { animation: v2-schuif 300ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .mk-phone.v2-devin-tel { animation: v2-schuif 300ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
   .v2-wissel { animation: v2-wissel 240ms ease-out both; }
 
   .v2-btn { transition: background-color 180ms ease, transform 180ms ease, box-shadow 180ms ease; }

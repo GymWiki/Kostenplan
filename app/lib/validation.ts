@@ -340,6 +340,7 @@ export const leadSnapshotSchema = z.object({
   totaal: z.number(),
   btwPercentage: z.number().optional(),
   bandbreedte: z.boolean().optional(),
+  overig: z.string().trim().max(500).optional(),
   rekenkern: leadRekenkernSchema.optional(),
   // Door de browser meegestuurd, door de server opnieuw vastgesteld (lead-aanmaken.ts).
   locatie: z

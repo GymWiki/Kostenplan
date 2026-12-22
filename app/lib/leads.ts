@@ -23,7 +23,7 @@ export type LeadSnapshotLine = {
   // Ontbreekt voor v1/System-A-tools (ongewijzigd gedrag).
   onderdeel?: string;
   // Welke werkzaamheid (Product) deze regel opleverde — voor "Bekijk in
-  // rekentool" bij een lead. Ontbreekt bij oudere leads en bij Aangepaste tools.
+  // rekentool" bij een aanvraag. Ontbreekt bij oudere leads en bij Aangepaste tools.
   productId?: string;
   opbouw?: LeadSnapshotOpbouw;
 };
@@ -99,6 +99,8 @@ export type LeadSnapshot = {
   locatie?: LeadSnapshotLocatie;
   // Markeringen ook zonder adres, bijv. "Onder minimum" bij een rekentool met alleen een minimale opdracht.
   markeringen?: LeadSnapshotLocatie["markeringen"];
+  // Een klus die de klant zelf beschreef ("Overig / zelf toevoegen"), zonder prijs.
+  overig?: string;
   modulair?: { versie: 1; bron: "server" | "client"; configHash: string; waarden: Record<string, unknown>; afwijking?: { klantCenten: number; serverCenten: number } };
 };
 

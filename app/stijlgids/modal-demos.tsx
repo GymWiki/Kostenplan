@@ -33,7 +33,7 @@ export function ModalDemos() {
         onClose={() => setUpgradeOpen(false)}
         requiredPlan="PLUS"
         title="Deze functie is onderdeel van Plus"
-        description="Upgrade om huisstijl en leads te ontgrendelen."
+        description="Upgrade om huisstijl en aanvragen te ontgrendelen."
       />
     </div>
   );

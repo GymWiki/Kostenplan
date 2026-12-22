@@ -11,12 +11,13 @@ import { vindOnderdeel } from "@/app/lib/weergave/embed-opties";
 import { actieveProducten, bewaarTuinplan, leegTuinplan, leesTuinplan, planInvoer, verwijderUitPlan, type Tuinplan } from "@/app/lib/weergave/tuinplan";
 import { vanafPrijsCenten } from "@/app/lib/weergave/vanaf";
 import { TegelsWeergave } from "./weergaven/tegels";
-import type { Configurator } from "./weergaven/gedeeld";
+import { BewaarAlsPdf } from "./bewaar-als-pdf";
+import { MAX_OVERIG, OverigKeuze, type Configurator } from "./weergaven/gedeeld";
 import { StappenWeergave, StappenVoortgang } from "./weergaven/stappen";
 import { OverzichtWeergave } from "./weergaven/overzicht";
 import { useSmalScherm, useZichtbaarGebied } from "./weergaven/host-viewport";
 import Link from "next/link";
-import { Minus, Plus, Printer, Mail, Phone, Image as ImageIcon } from "lucide-react";
+import { Minus, Plus, Mail, Phone, Image as ImageIcon } from "lucide-react";
 import { bedragTop, type Bedrag, type BreakdownRange } from "@/app/lib/calculate";
 import { configVanProducten } from "@/app/lib/pricing/adapters";
 import { berekenPrijs } from "@/app/lib/pricing/engine";
@@ -468,14 +469,16 @@ export function Calculator({
     }
   }, [toolId, breakdown, heeftOntbrekendeVerplichteMaterialen, inEditor, meet]);
 
-  // Bevroren "wat had de klant aangevinkt" voor de leads-CRM (zie
+  // Bevroren "wat had de klant aangevinkt" voor de aanvragenoverzicht (zie
   // app/lib/leads.ts) — meegestuurd bij "Offerte aanvragen" zodat de vakman
   // later precies kan zien waarop de prijsindicatie was gebaseerd, ook als de
   // Producten zelf intussen gewijzigd zijn.
-  const snapshot: LeadSnapshot = useMemo(
-    () => bouwLeadSnapshot({ config, invoer, resultaat, adres: adres.soort === "gevonden" ? { straat: adres.adres.straat, plaats: adres.adres.plaats, lat: adres.adres.lat, lon: adres.adres.lon } : null }),
-    [config, invoer, resultaat, adres]
-  );
+  const [overig, setOverig] = useState("");
+  const snapshot: LeadSnapshot = useMemo(() => {
+    const s = bouwLeadSnapshot({ config, invoer, resultaat, adres: adres.soort === "gevonden" ? { straat: adres.adres.straat, plaats: adres.adres.plaats, lat: adres.adres.lat, lon: adres.adres.lon } : null });
+    const tekst = overig.trim().slice(0, MAX_OVERIG);
+    return tekst ? { ...s, overig: tekst } : s;
+  }, [config, invoer, resultaat, adres, overig]);
 
   // Meldingen voor de klant (direct zichtbaar, geen pop-up): buiten het werkgebied bij het adres, het minimum bij het totaal.
   const buitenTekst = vraagAdres && !resultaat.serviceArea.allowed ? meldingBuiten(werkgebied?.werkgebied.melding) : null;
@@ -556,7 +559,7 @@ export function Calculator({
               <Bewerkbaar doel="uiterlijk-tekst" label="Introtekst">
               <div>
                 <h2 className="text-lg font-semibold text-foreground" {...doel("intro")}>
-                  Stel je project samen
+                  {wc.introTitel}
                 </h2>
                 <p className="mt-1 text-sm text-muted-foreground" {...doel("intro")}>
                   {welkomstTekst ??
@@ -603,6 +606,7 @@ export function Calculator({
                       />
                       </Bewerkbaar>
                     ))}
+                    <OverigKeuze waarde={overig} onChange={setOverig} />
                     <WerkzaamheidToevoegen />
                   </div>
                 </section>
@@ -631,6 +635,7 @@ export function Calculator({
                     onBekijk={() => { setOpenId(null); setScherm("overzicht"); }}
                     direct={products.length <= 2}
                   />
+                  <OverigKeuze waarde={overig} onChange={setOverig} />
                   <WerkzaamheidToevoegen />
                 </div>
               )}
@@ -651,6 +656,7 @@ export function Calculator({
                     configurator={configurator}
                     onKlaar={() => setScherm("overzicht")}
                   />
+                  {stap === 0 && <OverigKeuze waarde={overig} onChange={setOverig} />}
                   <WerkzaamheidToevoegen />
                 </div>
               )}
@@ -1592,16 +1598,7 @@ function Summary({
                       {ctaTekst ?? "Offerte aanvragen"}
                     </Button>
                   )}
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="lg"
-                    className="w-full whitespace-nowrap sm:flex-1"
-                    onClick={() => window.print()}
-                  >
-                    <Printer className="h-4 w-4" />
-                    Bewaar als PDF
-                  </Button>
+                  <BewaarAlsPdf toolId={toolId} bedrijfsnaam={bedrijfsnaam} className="w-full whitespace-nowrap sm:flex-1" />
                 </div>
               )}
               </Bewerkbaar>

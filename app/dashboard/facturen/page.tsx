@@ -32,7 +32,7 @@ export default async function FacturenPagina({ searchParams }: { searchParams: P
     <div className="flex flex-col gap-6">
       <div>
         <h1 className="text-2xl font-semibold text-foreground">Facturen</h1>
-        <p className="mt-1 text-muted-foreground">Alle definitieve facturen en creditnota’s. Een factuur maak je vanuit de lead.</p>
+        <p className="mt-1 text-muted-foreground">Alle definitieve facturen en creditnota’s. Een factuur maak je vanuit de aanvraag.</p>
       </div>
 
       <form method="get" className="grid grid-cols-2 gap-3 md:grid-cols-[repeat(4,minmax(0,1fr))_auto]">

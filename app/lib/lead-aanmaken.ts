@@ -29,7 +29,7 @@ export type LeadUitslag =
 const SLEUTEL_PATROON = /^[A-Za-z0-9_-]{16,64}$/;
 const ONGELDIG = "Ongeldige aanvraag. Ververs de pagina en probeer het opnieuw.";
 
-// Gedeelde kern voor "een lead opslaan" — gebruikt door de server action van
+// Gedeelde kern voor "een aanvraag opslaan" — gebruikt door de server action van
 // de rekentool, de herhaal-route (/api/embed/lead) en het opnemen van leads
 // uit de Cloudflare-reserve. Gooit bij een tijdelijke fout (database weg):
 // de aanroeper antwoordt dan "probeer later opnieuw" en niets gaat verloren.
@@ -79,7 +79,9 @@ export async function maakLead(invoer: LeadInvoer): Promise<LeadUitslag> {
   const gerekend = await herberekenAanvraag(tool.id, snapshot.data as unknown as LeadSnapshot, { bron: invoer.bron });
   // Een aanvraag die volgens het werkgebied of het minimum niet mag, wordt ook geweigerd als de browser dat omzeilde.
   if (gerekend.geweigerd) return { ok: false, permanent: true, error: gerekend.geweigerd };
-  const bewaard = gerekend.snapshot;
+  // De zelf beschreven klus ("Overig") heeft geen prijs en hoort niet bij de herberekening: de server neemt hem over.
+  const overig = (snapshot.data as { overig?: string }).overig?.trim();
+  const bewaard = overig ? { ...gerekend.snapshot, overig } : gerekend.snapshot;
 
   let leadId: string;
   try {

@@ -75,7 +75,7 @@ export const VERGELIJKING: { label: string; waarden: [string, string, string] }[
     label: "Eigen logo en kleuren",
     waarden: [PLAN_LIMITS.GRATIS.customBranding ? "Ja" : "Nee", PLAN_LIMITS.PLUS.customBranding ? "Ja" : "Nee", PLAN_LIMITS.PRO.customBranding ? "Ja" : "Nee"],
   },
-  { label: "Aanvragen en offertes van klanten", waarden: ["Nee", "Ja", "Ja"] },
+  { label: "Aanvragen, offertes en facturen", waarden: ["Nee", "Ja", "Ja"] },
   {
     label: "Rekentool op je website",
     waarden: [
@@ -84,7 +84,7 @@ export const VERGELIJKING: { label: string; waarden: [string, string, string] }[
       PLAN_LIMITS.PRO.embedEnabled ? "Link of insluiten" : "Link",
     ],
   },
-  { label: "“Powered by Kostenplan” in de rekentool", waarden: ["Ja", "Nee", "Nee"] },
+  { label: "“Powered by Kostenplan” in de rekentool", waarden: ["Alleen bij Gratis", "Nee", "Nee"] },
   { label: "Prioriteit bij support", waarden: ["Nee", "Nee", "Ja"] },
 ];
 
@@ -94,7 +94,7 @@ export const VRAGEN: { vraag: string; antwoord: string }[] = [
   {
     vraag: "Hoe maak ik sneller een offerte als hovenier?",
     antwoord:
-      "Laat je klant de prijs eerst zelf berekenen. Je zet je materiaalprijzen, werktempo en dagdeeltarief één keer in Kostenplan en de rekentool rekent daarmee elke klus door. Een aanvraag komt binnen met m², materiaal en prijs; jij past een conceptofferte aan en verstuurt hem. Aanvragen en offertes zijn er vanaf Plus.",
+      "Laat je klant de prijs eerst zelf berekenen. Je zet je materiaalprijzen, werktempo en dagdeeltarief één keer in Kostenplan en de rekentool rekent daarmee elke klus door. Een aanvraag komt binnen met m², materiaal en prijs; jij past een conceptofferte aan en verstuurt hem. Aanvragen, offertes en facturen zijn er vanaf Plus.",
   },
   {
     vraag: "Hoe voorkom ik prijsaanvragen van klanten die niets afnemen?",
@@ -104,7 +104,7 @@ export const VRAGEN: { vraag: string; antwoord: string }[] = [
   {
     vraag: "Kan ik een prijscalculator op mijn website zetten?",
     antwoord:
-      "Ja. Je bouwt je rekentool in Kostenplan en zet hem op je website. Met Pro sluit je hem in je eigen pagina in met een stukje code (iframe). Met Gratis en Plus deel je de link naar je rekentool, bijvoorbeeld achter een knop op je website of in een e-mail.",
+      "Ja. Je bouwt je rekentool in Kostenplan en zet hem op je website. Met Pro sluit je hem in je eigen pagina in met een stukje code. Met Gratis en Plus deel je de link naar je rekentool, bijvoorbeeld achter een knop op je website of in een e-mail.",
   },
   {
     vraag: "Werkt het met WordPress, Wix of Squarespace?",
@@ -113,7 +113,7 @@ export const VRAGEN: { vraag: string; antwoord: string }[] = [
   },
   {
     vraag: "Wat kost Kostenplan?",
-    antwoord: `Starten is gratis. Plus kost ${eur(PRIJZEN.PLUS.MAANDELIJKS)} per maand (${eur(PRIJZEN.PLUS.JAARLIJKS)} per jaar) en Pro ${eur(PRIJZEN.PRO.MAANDELIJKS)} per maand (${eur(PRIJZEN.PRO.JAARLIJKS)} per jaar). Maandelijks opzeggen kan altijd. Je bouwt eerst gratis een voorbeeld zonder account en kiest pas later een pakket, bijvoorbeeld wanneer je aanvragen wilt ontvangen. Het verschil per pakket staat in de vergelijkingstabel.`,
+    antwoord: `Starten is gratis. Plus kost ${eur(PRIJZEN.PLUS.MAANDELIJKS)} per maand (${eur(PRIJZEN.PLUS.JAARLIJKS)} per jaar) en Pro ${eur(PRIJZEN.PRO.MAANDELIJKS)} per maand (${eur(PRIJZEN.PRO.JAARLIJKS)} per jaar). Een maandabonnement zeg je op met één maand opzegtermijn, een jaarabonnement tegen het einde van de 12 maanden. Het verschil per pakket staat in de vergelijkingstabel op de pagina Prijzen.`,
   },
   {
     vraag: "Moet ik verstand hebben van computers?",

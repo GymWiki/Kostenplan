@@ -8,7 +8,7 @@ import { mailGeconfigureerd } from "./lead-mail";
 const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 // Optioneel (standaard uit): een vriendelijke afwijzing aan de klant bij een aanvraag buiten het werkgebied.
-// Eén poging per lead; een mislukte mail kost nooit een lead en wordt niet opnieuw geprobeerd.
+// Eén poging per lead; een mislukte mail kost nooit een aanvraag en wordt niet opnieuw geprobeerd.
 export async function verstuurAfwijzingsMail(leadId: string): Promise<"verzonden" | "overgeslagen" | "mislukt"> {
   if (!mailGeconfigureerd()) return "overgeslagen";
   try {

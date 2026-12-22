@@ -18,7 +18,7 @@ import type { BillingInterval, SubscriptionTier } from "@/app/generated/prisma/c
 const VERLIES_PLUS = [
   "Onbeperkt aantal onderdelen — terug naar maximaal 10",
   "Eigen logo en merkkleuren — terug naar de standaard Kostenplan-huisstijl",
-  "De “Vraag offerte aan”-knop en je leads-overzicht verdwijnen",
+  "De “Vraag offerte aan”-knop en je aanvragenoverzicht verdwijnen",
 ];
 
 const VERLIES_PRO_EXTRA = [

@@ -14,7 +14,7 @@ import type { LeadStart } from "./lead-detail-drawer";
 import { bouwVoortgang } from "@/app/lib/lead-voortgang";
 import { LeadsView, type LeadWithNotes } from "./leads-view";
 
-export const metadata: Metadata = { title: "Leads" };
+export const metadata: Metadata = { title: "Aanvragen" };
 
 // LeadsView leest weergave/toolfilter uit de URL via useSearchParams() (Web
 // Interface Guidelines: "URL reflects state") — die hook vereist een eigen
@@ -40,7 +40,7 @@ export default async function LeadsPage() {
   planLeadMailWachtrij();
   const isGratis = effectiveTier(company) === "GRATIS";
 
-  // Leads ontvangen is een Plus/Pro-feature — op Gratis tonen we alleen de
+  // Aanvragen ontvangen is een Plus/Pro-feature — op Gratis tonen we alleen de
   // upsell in LeadsView, dus de data zelf hoeft niet opgehaald te worden.
   if (isGratis) {
     return (
