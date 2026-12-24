@@ -37,4 +37,4 @@ function begrens(rij: Record<string, unknown>): Record<string, unknown> {
 export const SCHRIJF_ACTIES = new Set(["create", "createMany", "createManyAndReturn", "update", "updateMany", "upsert", "delete", "deleteMany"]);
 
 // Tabellen van het support-dashboard zelf worden nooit in het log gezet (anders logt het log zichzelf).
-export const NIET_AUDITEN = new Set(["AdminAuditLog", "AdminSessie", "AdminInstelling", "ReviewSessie"]);
+export const NIET_AUDITEN = new Set(["AdminAuditLog", "AdminSessie", "AdminInstelling", "ReviewSessie", "TestMail"]);

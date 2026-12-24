@@ -26,6 +26,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const tool = await getLegacyPortalData(slug);
   if (!tool) return { title: "Rekentool" };
+  if (tool.company.isTest) return { title: "Test", robots: { index: false, follow: false } };
 
   const title = `Rekentool ${tool.company.naam}`;
   const description = `Bereken direct een schatting van de kosten voor jouw project bij ${tool.company.naam}.`;

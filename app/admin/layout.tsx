@@ -19,6 +19,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <nav aria-label="Beheer" className="flex items-center gap-1 text-sm font-medium">
           <Link href="/admin" className="rounded-md px-3 py-2 hover:bg-secondary">Klanten</Link>
           <Link href="/admin/instellingen" className="rounded-md px-3 py-2 hover:bg-secondary">Instellingen en cijfers</Link>
+          <Link href="/admin/testomgeving" className="rounded-md px-3 py-2 hover:bg-secondary">Testomgeving</Link>
+          <Link href="/admin/functies" className="rounded-md px-3 py-2 hover:bg-secondary">Functies</Link>
         </nav>
         <span className="ml-auto hidden truncate text-sm text-muted-foreground sm:block">{admin.email}</span>
         <Link href="/dashboard" className="rounded-md px-3 py-2 text-sm font-medium hover:bg-secondary">Naar mijn dashboard</Link>

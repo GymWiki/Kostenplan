@@ -255,6 +255,7 @@ const PUBLIEKE_TOOL_INCLUDE = {
       urenPerDagdeel: true,
       urenPerDag: true,
       werkgebied: true,
+      isTest: true,
       offerteGegevens: { select: { korActief: true } },
       creator: { select: { email: true } },
     },

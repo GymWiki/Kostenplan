@@ -11,6 +11,9 @@ import { laadOfferteGegevens } from "@/app/lib/offerte/gegevens-server";
 import { ontbrekendeVerplichteGegevens } from "@/app/lib/offerte/gegevens";
 import { adminFontClasses } from "@/app/lib/admin-fonts";
 import { AdminBanner } from "@/app/components/dashboard/admin-banner";
+import { TestBanner } from "@/app/components/dashboard/test-banner";
+import { laadFlags } from "@/app/lib/testomgeving/feature-flags";
+import { FeatureFlagProvider } from "@/app/lib/testomgeving/feature-flags-client";
 
 export default async function DashboardLayout({
   children,
@@ -29,14 +32,17 @@ export default async function DashboardLayout({
   ]);
   const nieuweLeads = nieuweAanvragen + offerteReacties;
 
+  const flags = await laadFlags().catch(() => ({}));
+
   return (
+    <FeatureFlagProvider flags={flags}>
     <KopProvider>
     <div data-admin-theme className={`flex min-h-screen bg-background text-foreground md:has-[[data-editor-root]]:h-dvh md:has-[[data-editor-root]]:overflow-hidden ${adminFontClasses}`}>
       <aside className="hidden w-52 shrink-0 overflow-y-auto border-r border-border md:flex xl:w-64">
         <Sidebar />
       </aside>
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        {adminModus && <AdminBanner bedrijfsnaam={company.naam} />}
+        {adminModus && (company.isTest ? <TestBanner accountNaam={company.naam} /> : <AdminBanner bedrijfsnaam={company.naam} />)}
         <MobieleKop />
         <Topbar
           bedrijfsnaam={company.naam}
@@ -58,5 +64,6 @@ export default async function DashboardLayout({
       <PwaBasis />
     </div>
     </KopProvider>
+    </FeatureFlagProvider>
   );
 }

@@ -81,6 +81,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       where: {
         status: "GEPUBLICEERD",
         deletedAt: null,
+        company: { isTest: false },
         products: { some: { actief: true } },
       },
       select: { slug: true, updatedAt: true, company: { select: { slug: true } } },

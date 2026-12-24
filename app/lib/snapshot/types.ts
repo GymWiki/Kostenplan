@@ -30,6 +30,8 @@ export type RekentoolSnapshot = {
     // Alleen wat de hovenier zelf op zijn rekentool toont.
     telefoon: string | null;
     email: string | null;
+    // Alleen gezet voor een testaccount: dan toont de rekentool een "Test"-badge.
+    test?: boolean;
   };
   tier: SubscriptionTier;
   soort: "klassiek" | "engine";

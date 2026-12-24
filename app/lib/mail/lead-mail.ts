@@ -2,6 +2,7 @@ import "server-only";
 import { prismaBasis } from "@/app/lib/prisma";
 import { formatCurrency } from "@/app/lib/format";
 import type { LeadSnapshot } from "@/app/lib/leads";
+import { leidTestMailOm } from "@/app/lib/testomgeving/test-mail";
 
 // Uitgaande e-mail over nieuwe leads. De lead staat dan al in de database; de
 // mail is een bijzaak die opnieuw geprobeerd wordt tot hij lukt, zodat een
@@ -55,7 +56,6 @@ export function bouwLeadMail(lead: {
 
 // Verstuurt de mail van één lead. Gooit nooit; legt de uitkomst vast.
 export async function verstuurLeadMail(leadId: string): Promise<"verzonden" | "later" | "overgeslagen"> {
-  if (!mailGeconfigureerd()) return "overgeslagen";
   try {
     const lead = await prismaBasis.lead.findUnique({
       where: { id: leadId },
@@ -69,12 +69,19 @@ export async function verstuurLeadMail(leadId: string): Promise<"verzonden" | "l
         totaalIndicatie: true,
         mailVerzondOp: true,
         mailPogingen: true,
-        company: { select: { naam: true, creator: { select: { email: true } } } },
+        companyId: true,
+        company: { select: { naam: true, isTest: true, creator: { select: { email: true } } } },
       },
     });
     if (!lead || lead.mailVerzondOp) return "overgeslagen";
 
     const mail = bouwLeadMail(lead);
+    // Testaccount: de mail gaat nergens heen maar wordt bewaard (zie "Verzonden testmails" in het support-dashboard).
+    if (lead.company.isTest && (await leidTestMailOm({ bron: "Nieuwe aanvraag", aan: lead.company.creator.email, onderwerp: mail.onderwerp, tekst: mail.tekst, companyId: lead.companyId }))) {
+      await prismaBasis.lead.update({ where: { id: leadId }, data: { mailVerzondOp: new Date(), mailFout: null, mailVolgendePoging: null } });
+      return "verzonden";
+    }
+    if (!mailGeconfigureerd()) return "overgeslagen";
     try {
       const res = await fetch("https://api.brevo.com/v3/smtp/email", {
         method: "POST",
@@ -120,7 +127,6 @@ export async function verstuurLeadMail(leadId: string): Promise<"verzonden" | "l
 
 // Haalt mails in die nog niet verstuurd zijn en aan de beurt zijn.
 export async function verwerkMailWachtrij(max = 10): Promise<{ verzonden: number; later: number }> {
-  if (!mailGeconfigureerd()) return { verzonden: 0, later: 0 };
   let verzonden = 0;
   let later = 0;
   try {
@@ -129,6 +135,8 @@ export async function verwerkMailWachtrij(max = 10): Promise<{ verzonden: number
       where: {
         mailVerzondOp: null,
         mailPogingen: { lt: MAX_POGINGEN },
+        // Zonder maildienst blijven alleen de testaccounts over: hun mail wordt omgeleid en heeft geen maildienst nodig.
+        ...(mailGeconfigureerd() ? {} : { company: { isTest: true } }),
         OR: [{ mailVolgendePoging: null }, { mailVolgendePoging: { lte: nu } }],
       },
       orderBy: { createdAt: "asc" },
