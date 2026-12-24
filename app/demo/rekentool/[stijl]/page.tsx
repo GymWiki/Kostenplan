@@ -20,7 +20,11 @@ export default async function DemoRekentoolPage({ params }: { params: Promise<{ 
   const draft = bouwDemoDraft(stijl);
   const t = demoToestand(draft, stijl);
   return (
-    <VoorbeeldClient
+    <>
+      <p className="bg-muted px-4 py-2 text-center text-sm text-foreground">
+        <strong>Voorbeeld</strong> met een fictief bedrijf en voorbeeldprijzen.
+      </p>
+      <VoorbeeldClient
       toolId={GAST_TOOL_ID}
       bedrijfsnaam={draft.company.name}
       email=""
@@ -29,5 +33,6 @@ export default async function DemoRekentoolPage({ params }: { params: Promise<{ 
       engine={null}
       startModus="uitproberen"
     />
+    </>
   );
 }

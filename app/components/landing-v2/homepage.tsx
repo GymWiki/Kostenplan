@@ -116,6 +116,7 @@ export function HomepageInhoud({ h1 = HOME_H1 }: { h1?: string }) {
               </div>
               <div className="min-w-0">
                 <HeroDevices />
+                <p className="mt-3 text-center text-sm v2-ink2">Voorbeeld met een fictief bedrijf en voorbeeldprijzen.</p>
               </div>
             </div>
           </section>

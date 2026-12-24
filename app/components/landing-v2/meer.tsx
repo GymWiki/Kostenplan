@@ -62,7 +62,7 @@ export function V2Meer() {
                 <ul>
                   {g.links.map((l) => (
                     <li key={l.href}>
-                      <Link href={l.href} onClick={() => setOpen(false)} className="flex min-h-10 items-center rounded-xl px-3 text-sm font-medium hover:bg-(--v2-soft)">
+                      <Link href={l.href} onClick={() => setOpen(false)} className="flex min-h-11 items-center rounded-xl px-3 text-sm font-medium hover:bg-(--v2-soft)">
                         {l.label}
                       </Link>
                     </li>
@@ -73,7 +73,7 @@ export function V2Meer() {
           </div>
           {/* Op middelgrote schermen is er geen plek voor Inloggen in de balk. */}
           <div className="mt-2 border-t v2-bd pt-2 lg:hidden">
-            <Link href="/login" onClick={() => setOpen(false)} className="flex min-h-10 items-center rounded-xl px-3 text-sm font-medium hover:bg-(--v2-soft)">
+            <Link href="/login" onClick={() => setOpen(false)} className="flex min-h-11 items-center rounded-xl px-3 text-sm font-medium hover:bg-(--v2-soft)">
               Inloggen
             </Link>
           </div>

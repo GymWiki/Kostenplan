@@ -1004,7 +1004,7 @@ export function RekentoolEditor(props: EditorProps) {
               disabled={wisselt}
               onClick={() => void setModus(m)}
               className={cn(
-                "h-9 cursor-pointer rounded-md px-3 text-sm font-semibold",
+                "h-11 cursor-pointer rounded-md px-3 text-sm font-semibold",
                 modus === m ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-secondary"
               )}
             >
@@ -1020,7 +1020,7 @@ export function RekentoolEditor(props: EditorProps) {
               aria-pressed={apparaat === k}
               aria-label={label}
               onClick={() => setApparaat(k)}
-              className={cn("flex h-9 w-9 cursor-pointer items-center justify-center rounded-md", apparaat === k ? "bg-secondary text-foreground" : "text-muted-foreground hover:bg-secondary")}
+              className={cn("flex h-11 w-11 cursor-pointer items-center justify-center rounded-md", apparaat === k ? "bg-secondary text-foreground" : "text-muted-foreground hover:bg-secondary")}
             >
               <Icoon className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -1080,7 +1080,7 @@ export function RekentoolEditor(props: EditorProps) {
             type="button"
             aria-label="Voorbeeld sluiten"
             onClick={() => setTabelVoorbeeld(false)}
-            className="absolute right-3 top-3 z-40 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-background text-foreground shadow-md hover:bg-secondary"
+            className="absolute right-3 top-3 z-40 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-background text-foreground shadow-md hover:bg-secondary"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
