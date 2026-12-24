@@ -244,7 +244,11 @@ function MobieleWeergave({ inhoud, gekozen, onToggle, kanKiezen, kleur }: { inho
               return (
                 <li key={r.id} className={`border-b border-neutral-100 px-4 py-3 text-sm last:border-b-0 ${r.type === "optioneel" && !gekozen.includes(r.id) ? "text-neutral-500" : ""}`}>
                   <div className="flex items-start gap-3">
-                    {r.type === "optioneel" && kanKiezen ? <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0" style={{ accentColor: kleur }} checked={gekozen.includes(r.id)} onChange={() => onToggle(r.id)} aria-label={`${r.omschrijving} kiezen`} /> : null}
+                    {r.type === "optioneel" && kanKiezen ? (
+                      <label className="-m-3 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center">
+                        <input type="checkbox" className="h-5 w-5" style={{ accentColor: kleur }} checked={gekozen.includes(r.id)} onChange={() => onToggle(r.id)} aria-label={`${r.omschrijving} kiezen`} />
+                      </label>
+                    ) : null}
                     <div className="min-w-0 flex-1">
                       <p className="font-medium">
                         {r.omschrijving}

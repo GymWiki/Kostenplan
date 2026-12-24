@@ -186,13 +186,11 @@ export function HomepageInhoud({ h1 = HOME_H1 }: { h1?: string }) {
 
             <div
               className="v2-ed v2-onthul mt-14 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:self-center"
-              role="img"
-              aria-label="De editor van Kostenplan op een computerscherm en op een telefoon. Je ziet de instellingen van het onderdeel Bestrating en terras: zichtbaarheid, rekenmethode, materialen en prijzen, werktempo en vaste kosten."
             >
-              <div aria-hidden="true">
+              <div>
                 <div className="ed-mon">
                   <div className="ed-mon-body">
-                    <Image src="/landing/editor-desktop.webp" alt="" width={1920} height={1120} unoptimized sizes="(min-width: 1024px) 700px, 100vw" />
+                    <Image src="/landing/editor-desktop.webp" alt="De editor van Kostenplan op een computerscherm: links de rekentool zoals je klant die ziet, rechts de instellingen van het onderdeel Bestrating en terras met materialen, prijzen, werktempo en vaste kosten" width={1920} height={1120} unoptimized sizes="(min-width: 1024px) 700px, 100vw" />
                   </div>
                   <div className="ed-neck" />
                   <div className="ed-base" />
@@ -200,7 +198,7 @@ export function HomepageInhoud({ h1 = HOME_H1 }: { h1?: string }) {
                 <div className="ed-phone">
                   <span className="ed-notch" />
                   <div className="ed-screen">
-                    <Image src="/landing/editor-mobiel.webp" alt="" width={780} height={1688} unoptimized sizes="(min-width: 1024px) 200px, 36vw" />
+                    <Image src="/landing/editor-mobiel.webp" alt="Dezelfde editor op een telefoon: de instellingen van het onderdeel Bestrating en terras onder elkaar" width={780} height={1688} unoptimized sizes="(min-width: 1024px) 200px, 36vw" />
                   </div>
                 </div>
               </div>
