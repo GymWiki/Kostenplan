@@ -1,3 +1,4 @@
+import { HelpTip } from "@/app/components/ui/help-tip";
 import { cn } from "@/app/lib/cn";
 
 // Eén blok van het bewerkscherm: icoon + titel + korte uitleg (+ optionele
@@ -8,6 +9,7 @@ export function SectionCard({
   icon: Icon,
   title,
   description,
+  uitleg,
   action,
   className,
   children,
@@ -16,6 +18,8 @@ export function SectionCard({
   icon?: React.ComponentType<{ className?: string }>;
   title: string;
   description?: React.ReactNode;
+  // Korte uitleg achter de titel (HelpTip) voor onderdelen die niet vanzelf spreken.
+  uitleg?: string;
   action?: React.ReactNode;
   className?: string;
   children: React.ReactNode;
@@ -33,8 +37,9 @@ export function SectionCard({
           </span>
         )}
         <div className="min-w-0 flex-1">
-          <h2 id={id ? `${id}-titel` : undefined} className="text-lg font-bold leading-tight text-foreground">
+          <h2 id={id ? `${id}-titel` : undefined} className="flex items-center gap-1.5 text-lg font-bold leading-tight text-foreground">
             {title}
+            {uitleg && <HelpTip title={title} description={uitleg} />}
           </h2>
           {description && <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>}
         </div>

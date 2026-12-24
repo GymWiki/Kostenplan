@@ -6,6 +6,7 @@ import { Button } from "@/app/components/shadcn/button";
 import { Field } from "@/app/components/ui/field";
 import { Input } from "@/app/components/shadcn/input";
 import { NativeSelect as Select } from "@/app/components/shadcn/native-select";
+import { HelpTip } from "@/app/components/ui/help-tip";
 import { Switch } from "@/app/components/ui/switch";
 import { cn } from "@/app/lib/cn";
 import { KNOP_POSITIES, WEERGAVEN, WEERGAVE_LABEL, WEERGAVE_UITLEG, type KnopPositie, type Plaatsing, type Weergave, type WeergaveConfig } from "@/app/lib/weergave/config";
@@ -52,7 +53,7 @@ export function WeergaveBlok({ waarde, onChange, metPlaatsing = true, deel = "al
     <div className="flex flex-col gap-5">
       {toonWeergave && (<>
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-base font-bold text-foreground">Weergave</legend>
+        <legend className="mb-1 flex items-center gap-1.5 text-base font-bold text-foreground">Weergave<HelpTip title="Weergave" description="Bepaalt hoe je klant zijn onderdelen kiest: alles op één pagina, als tegels, of stap voor stap. De berekening blijft hetzelfde." /></legend>
         <p className="-mt-1 text-sm text-muted-foreground">Zo kiest je klant wat hij nodig heeft. Je ziet het direct in het voorbeeld.</p>
         <div role="radiogroup" aria-label="Weergave" className="grid gap-2">
           {WEERGAVEN.map((w) => {
@@ -128,11 +129,11 @@ export function WeergaveBlok({ waarde, onChange, metPlaatsing = true, deel = "al
       <fieldset className="flex flex-col divide-y divide-border rounded-lg border border-border px-3">
         <legend className="px-1 text-sm font-bold text-foreground">Prijzen</legend>
         <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 text-sm font-semibold text-foreground">
-          Voorrijkosten meenemen in de vanaf-prijs
+          <span className="flex items-center gap-1.5">Voorrijkosten meenemen in de vanaf-prijs<HelpTip title="Vanaf-prijs" description="De vanaf-prijs op een tegel is de prijs voor een kleine, gangbare maat. Met deze schakelaar tellen de voorrijkosten daar wel of niet in mee." /></span>
           <Switch checked={waarde.vanafInclVoorrij} onChange={(e) => onChange({ vanafInclVoorrij: e.target.checked })} aria-label="Voorrijkosten meenemen in de vanaf-prijs" />
         </label>
         <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 py-1 text-sm font-semibold text-foreground">
-          Prijs pas tonen na de contactgegevens
+          <span className="flex items-center gap-1.5">Prijs pas tonen na de contactgegevens<HelpTip title="Prijs na contactgegevens" description="Je klant ziet het bedrag pas nadat die naam en e-mailadres heeft ingevuld. Zo krijg je altijd een aanvraag bij een prijs die is bekeken." /></span>
           <Switch checked={waarde.prijsNaContact} onChange={(e) => onChange({ prijsNaContact: e.target.checked })} aria-label="Prijs pas tonen na de contactgegevens" />
         </label>
       </fieldset>

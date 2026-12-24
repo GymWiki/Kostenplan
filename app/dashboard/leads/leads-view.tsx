@@ -254,13 +254,13 @@ export function LeadsView({
             Offerte-aanvragen vanuit je klantenportaal, op één plek.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-end gap-2">
           {tools.length > 1 && (
+            <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">Rekentool
             <select
               value={toolFilter}
               onChange={(e) => setToolFilter(e.target.value)}
-              aria-label="Filter op rekentool"
-              className="h-10 rounded-md border border-input bg-card px-3 text-sm text-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring"
+              className="h-11 rounded-md border border-input bg-card px-3 text-sm text-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring"
             >
               <option value="alle">Alle rekentools</option>
               {tools.map((tool) => (
@@ -269,12 +269,13 @@ export function LeadsView({
                 </option>
               ))}
             </select>
+            </label>
           )}
+          <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">Offerte
           <select
             value={offerteFilter}
             onChange={(e) => updateQuery({ offerte: e.target.value === "alle" ? null : e.target.value })}
-            aria-label="Filter op offertestatus"
-            className="h-10 rounded-md border border-input bg-card px-3 text-sm text-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring"
+            className="h-11 rounded-md border border-input bg-card px-3 text-sm text-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring"
           >
             {OFFERTE_FILTER_OPTIES.map((o) => (
               <option key={o.waarde} value={o.waarde}>
@@ -282,12 +283,13 @@ export function LeadsView({
               </option>
             ))}
           </select>
+          </label>
           {toonMarkeringFilter && (
+            <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">Werkgebied
             <select
               value={markeringFilter}
               onChange={(e) => updateQuery({ markering: e.target.value === "alle" ? null : e.target.value })}
-              aria-label="Filter op werkgebied en minimum"
-              className="h-10 rounded-md border border-input bg-card px-3 text-sm text-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring"
+              className="h-11 rounded-md border border-input bg-card px-3 text-sm text-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring"
             >
               {MARKERING_FILTER_OPTIES.map((o) => (
                 <option key={o.waarde} value={o.waarde}>
@@ -295,6 +297,7 @@ export function LeadsView({
                 </option>
               ))}
             </select>
+            </label>
           )}
           <div className="flex items-center gap-1 rounded-lg border border-border bg-card p-1">
             <button
@@ -302,7 +305,7 @@ export function LeadsView({
               onClick={() => setGekozenView("kanban")}
               aria-pressed={view === "kanban"}
               className={cn(
-                "flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium transition-colors cursor-pointer",
+                "flex min-h-11 items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium transition-colors cursor-pointer",
                 view === "kanban"
                   ? "bg-primary/10 text-primary"
                   : "text-muted-foreground hover:text-foreground"
@@ -316,7 +319,7 @@ export function LeadsView({
               onClick={() => setGekozenView("lijst")}
               aria-pressed={view === "lijst"}
               className={cn(
-                "flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium transition-colors cursor-pointer",
+                "flex min-h-11 items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium transition-colors cursor-pointer",
                 view === "lijst"
                   ? "bg-primary/10 text-primary"
                   : "text-muted-foreground hover:text-foreground"
