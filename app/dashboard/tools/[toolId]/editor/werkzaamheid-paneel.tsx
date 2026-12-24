@@ -473,7 +473,7 @@ export function WerkzaamheidPaneel({
         </p>
       )}
 
-      <SectionCard icon={Ruler} title="Basis" description="Hoe reken je dit af?">
+      <SectionCard icon={Ruler} title="Basis" description="Hoe reken je dit af?" uitleg="De rekenmethode bepaalt wat je klant invult: meters, vierkante meters, lengte en breedte, of een aantal stuks.">
         <Field label="Rekenmethode" as="fieldset">
           <Segmented<Methode>
             name="methode"
@@ -518,7 +518,7 @@ export function WerkzaamheidPaneel({
         )}
       </SectionCard>
 
-      <SectionCard icon={Clock} title="Werktempo" description="Los van het materiaal.">
+      <SectionCard icon={Clock} title="Werktempo" description="Los van het materiaal." uitleg="Hoeveel werk je in één dagdeel doet. Daarmee rekent Kostenplan de arbeid uit: hoeveelheid gedeeld door het werktempo, keer je tarief per dagdeel.">
         <div className="flex flex-col gap-3">
           {eenheidKeuze}
           <Field label={arbeidVraag(draft.naam, eenheid, tempoEenheid)} htmlFor="wz-tempo">
@@ -545,6 +545,7 @@ export function WerkzaamheidPaneel({
         icon={Truck}
         title="Vaste kosten"
         description="Komen uit je tarieven."
+        uitleg="Voorrijkosten en transport reken je één keer per aanvraag, niet per onderdeel. Je past ze aan bij Profiel, onder Tarieven."
         action={
           <button type="button" onClick={openTarieven} className="min-h-11 cursor-pointer text-sm font-semibold underline">
             Wijzigen

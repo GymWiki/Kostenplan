@@ -70,7 +70,7 @@ export function V2Prijzen() {
             [false, "Per maand"],
             [true, "Per jaar"],
           ].map(([v, l]) => (
-            <button key={String(l)} type="button" aria-pressed={jaar === v} onClick={() => setJaar(v as boolean)} className={`min-h-10 cursor-pointer rounded-full px-4 text-sm font-semibold transition-colors ${jaar === v ? "bg-(--v2-deep) text-white" : "hover:bg-(--v2-soft)"}`}>
+            <button key={String(l)} type="button" aria-pressed={jaar === v} onClick={() => setJaar(v as boolean)} className={`min-h-11 cursor-pointer rounded-full px-4 text-sm font-semibold transition-colors ${jaar === v ? "bg-(--v2-deep) text-white" : "hover:bg-(--v2-soft)"}`}>
               {l as string}
             </button>
           ))}
@@ -123,6 +123,9 @@ export function V2Prijzen() {
       </div>
 
       <p className="mt-6 text-sm v2-ink2">
+        Kostenplan maakt gebruik van de kleineondernemersregeling (KOR) en rekent daarom geen btw. De prijzen hierboven zijn de eindprijs.
+      </p>
+      <p className="mt-3 text-sm v2-ink2">
         Plus kost {eur(PRIJZEN.PLUS.JAARLIJKS)} per jaar, Pro {eur(PRIJZEN.PRO.JAARLIJKS)} per jaar. Je bouwt eerst gratis een voorbeeld zonder account en kiest pas later een pakket.{" "}
         <Link href="/prijzen#vergelijking" className="v2-link">
           Volledige vergelijking

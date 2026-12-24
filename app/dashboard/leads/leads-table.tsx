@@ -110,7 +110,7 @@ export function LeadsTable({
                     {lead.voortgang.actie && <p className="text-xs text-muted-foreground">{lead.voortgang.actie.label}</p>}
                   </TableCell>
                   <TableCell className="whitespace-normal px-4 py-3" onClick={(e) => e.stopPropagation()}>
-                    <StatusSelect leadId={lead.id} status={lead.status} className="h-9 w-auto min-w-40" onStatusChange={onUpdateStatus} />
+                    <StatusSelect leadId={lead.id} status={lead.status} className="h-11 w-auto min-w-40" onStatusChange={onUpdateStatus} />
                   </TableCell>
                   <TableCell className="whitespace-normal px-4 py-3">
                     {lead.offerte ? (
@@ -157,7 +157,7 @@ export function LeadsTable({
               </div>
               <div className="flex items-center justify-between gap-2">
                 <div onClick={(e) => e.stopPropagation()}>
-                  <StatusSelect leadId={lead.id} status={lead.status} className="h-9 w-auto" onStatusChange={onUpdateStatus} />
+                  <StatusSelect leadId={lead.id} status={lead.status} className="h-11 w-auto" onStatusChange={onUpdateStatus} />
                 </div>
                 {lead.offerte ? (
                   <div className="flex items-center gap-1.5">

@@ -821,7 +821,7 @@ function OfferteEditorBinnen({ offerteId, revisie: beginRevisie, status, vergren
         <div className="ml-auto flex items-center gap-3">
           {statusBlok}
           {(!isFactuur || alleenLezen) && (
-            <a href={pdfHref} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border px-3 text-sm font-medium text-foreground hover:bg-secondary">
+            <a href={pdfHref} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center gap-1.5 rounded-md border border-border px-3 text-sm font-medium text-foreground hover:bg-secondary">
               <Download className="h-4 w-4" aria-hidden="true" /> PDF
             </a>
           )}
@@ -852,7 +852,7 @@ function OfferteEditorBinnen({ offerteId, revisie: beginRevisie, status, vergren
           <div className="mb-3 flex items-center justify-between gap-2">
             <h2 className="text-base font-bold text-foreground">{selectie ? PANEEL_TITEL[selectie.soort] : isFactuur ? "Factuur" : "Offerte"}</h2>
             {selectie && (
-              <button type="button" className="min-h-9 text-sm font-semibold underline" onClick={() => setSelectie(null)}>
+              <button type="button" className="min-h-11 text-sm font-semibold underline" onClick={() => setSelectie(null)}>
                 Sluiten
               </button>
             )}

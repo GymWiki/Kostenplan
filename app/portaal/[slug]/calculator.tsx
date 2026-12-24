@@ -754,14 +754,14 @@ function ContactBalk({
         {telefoonnummer && (
           <a
             href={`tel:${telefoonnummer.replace(/[^+\d]/g, "")}`}
-            className="flex items-center gap-1.5 hover:underline"
+            className="flex min-h-11 items-center gap-1.5 hover:underline"
           >
             <Phone className="h-3.5 w-3.5 text-muted-foreground" />
             {telefoonnummer}
           </a>
         )}
         {email && (
-          <a href={`mailto:${email}`} className="flex items-center gap-1.5 hover:underline">
+          <a href={`mailto:${email}`} className="flex min-h-11 items-center gap-1.5 hover:underline">
             <Mail className="h-3.5 w-3.5 text-muted-foreground" />
             {email}
           </a>

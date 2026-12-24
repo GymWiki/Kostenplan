@@ -30,7 +30,7 @@ export function V2Footer() {
           <ul className="grid grid-cols-2 gap-x-6 sm:grid-cols-3">
             {LINKS.map((l) => (
               <li key={l.href}>
-                <Link href={l.href} className="inline-flex min-h-10 items-center text-sm hover:underline">
+                <Link href={l.href} className="inline-flex min-h-11 items-center text-sm hover:underline">
                   {l.label}
                 </Link>
               </li>

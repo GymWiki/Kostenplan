@@ -89,7 +89,7 @@ export function OffertePubliek({ token, inhoud, status, versie, laatsteVersie, n
         <>
           {" "}
           op{" "}
-          <a href={`tel:${contact.telefoon.replace(/\s/g, "")}`} className="font-semibold underline">
+          <a href={`tel:${contact.telefoon.replace(/\s/g, "")}`} className="inline-flex min-h-11 items-center font-semibold underline">
             {contact.telefoon}
           </a>
         </>
@@ -98,7 +98,7 @@ export function OffertePubliek({ token, inhoud, status, versie, laatsteVersie, n
         <>
           {" "}
           of via{" "}
-          <a href={`mailto:${contact.email}`} className="font-semibold underline">
+          <a href={`mailto:${contact.email}`} className="inline-flex min-h-11 items-center font-semibold underline">
             {contact.email}
           </a>
         </>
@@ -201,7 +201,7 @@ export function OffertePubliek({ token, inhoud, status, versie, laatsteVersie, n
             </button>
           </div>
           <p className="mt-1 text-center">
-            <button type="button" onClick={() => setDialoog("afwijzen")} className="min-h-9 cursor-pointer text-xs text-neutral-600 underline">
+            <button type="button" onClick={() => setDialoog("afwijzen")} className="min-h-11 cursor-pointer text-xs text-neutral-600 underline">
               Offerte afwijzen
             </button>
           </p>
@@ -244,7 +244,11 @@ function MobieleWeergave({ inhoud, gekozen, onToggle, kanKiezen, kleur }: { inho
               return (
                 <li key={r.id} className={`border-b border-neutral-100 px-4 py-3 text-sm last:border-b-0 ${r.type === "optioneel" && !gekozen.includes(r.id) ? "text-neutral-500" : ""}`}>
                   <div className="flex items-start gap-3">
-                    {r.type === "optioneel" && kanKiezen ? <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0" style={{ accentColor: kleur }} checked={gekozen.includes(r.id)} onChange={() => onToggle(r.id)} aria-label={`${r.omschrijving} kiezen`} /> : null}
+                    {r.type === "optioneel" && kanKiezen ? (
+                      <label className="-m-3 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center">
+                        <input type="checkbox" className="h-5 w-5" style={{ accentColor: kleur }} checked={gekozen.includes(r.id)} onChange={() => onToggle(r.id)} aria-label={`${r.omschrijving} kiezen`} />
+                      </label>
+                    ) : null}
                     <div className="min-w-0 flex-1">
                       <p className="font-medium">
                         {r.omschrijving}
@@ -288,7 +292,7 @@ function MobieleWeergave({ inhoud, gekozen, onToggle, kanKiezen, kleur }: { inho
 
       {termijnen.length > 0 && (
         <details className="rounded-xl border border-neutral-200 bg-white p-4 text-sm">
-          <summary className="min-h-9 cursor-pointer font-semibold">Betaling</summary>
+          <summary className="min-h-11 cursor-pointer font-semibold">Betaling</summary>
           <ul className="mt-2">
             {termijnen.map((x, i) => (
               <li key={i} className="flex justify-between border-b border-neutral-100 py-1.5 last:border-b-0"><span>{x.label} ({formatAantal(x.percentage)}%)</span><span className="tabular-nums">{formatCents(x.bedrag)}</span></li>
@@ -298,7 +302,7 @@ function MobieleWeergave({ inhoud, gekozen, onToggle, kanKiezen, kleur }: { inho
       )}
       {(inhoud.planning.startweek || inhoud.planning.doorlooptijd) && (
         <details className="rounded-xl border border-neutral-200 bg-white p-4 text-sm">
-          <summary className="min-h-9 cursor-pointer font-semibold">Planning</summary>
+          <summary className="min-h-11 cursor-pointer font-semibold">Planning</summary>
           <p className="mt-2 text-neutral-700">
             {inhoud.planning.startweek ? `Verwachte start: ${formatWeek(inhoud.planning.startweek)}. ` : ""}
             {inhoud.planning.doorlooptijd ? `Verwachte doorlooptijd: ${inhoud.planning.doorlooptijd}. ` : ""}Dit is een indicatie.
@@ -306,7 +310,7 @@ function MobieleWeergave({ inhoud, gekozen, onToggle, kanKiezen, kleur }: { inho
         </details>
       )}
       <details className="rounded-xl border border-neutral-200 bg-white p-4 text-sm">
-        <summary className="min-h-9 cursor-pointer font-semibold">Voorwaarden</summary>
+        <summary className="min-h-11 cursor-pointer font-semibold">Voorwaarden</summary>
         <ul className="mt-2 list-disc pl-5 text-neutral-700">
           {inhoud.voorwaarden.map((v, i) => (
             <li key={i}>{v}</li>

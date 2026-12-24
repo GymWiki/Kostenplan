@@ -48,7 +48,7 @@ export function V2Meer() {
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen((o) => !o)}
-        className="flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium v2-ink2 transition-colors hover:bg-(--v2-soft) hover:text-(--v2-ink) aria-expanded:bg-(--v2-soft) aria-expanded:text-(--v2-ink) xl:px-4"
+        className="flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full min-h-11 px-3 py-2 text-sm font-medium v2-ink2 transition-colors hover:bg-(--v2-soft) hover:text-(--v2-ink) aria-expanded:bg-(--v2-soft) aria-expanded:text-(--v2-ink) xl:px-4"
       >
         Meer
         <ChevronDown aria-hidden="true" className={`h-4 w-4 transition-transform duration-200 motion-reduce:transition-none ${open ? "rotate-180" : ""}`} />
@@ -62,7 +62,7 @@ export function V2Meer() {
                 <ul>
                   {g.links.map((l) => (
                     <li key={l.href}>
-                      <Link href={l.href} onClick={() => setOpen(false)} className="flex min-h-10 items-center rounded-xl px-3 text-sm font-medium hover:bg-(--v2-soft)">
+                      <Link href={l.href} onClick={() => setOpen(false)} className="flex min-h-11 items-center rounded-xl px-3 text-sm font-medium hover:bg-(--v2-soft)">
                         {l.label}
                       </Link>
                     </li>
@@ -73,7 +73,7 @@ export function V2Meer() {
           </div>
           {/* Op middelgrote schermen is er geen plek voor Inloggen in de balk. */}
           <div className="mt-2 border-t v2-bd pt-2 lg:hidden">
-            <Link href="/login" onClick={() => setOpen(false)} className="flex min-h-10 items-center rounded-xl px-3 text-sm font-medium hover:bg-(--v2-soft)">
+            <Link href="/login" onClick={() => setOpen(false)} className="flex min-h-11 items-center rounded-xl px-3 text-sm font-medium hover:bg-(--v2-soft)">
               Inloggen
             </Link>
           </div>
