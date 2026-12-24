@@ -20,7 +20,7 @@ export function V2Header() {
           </Link>
           <nav aria-label="Hoofdnavigatie" className="hidden items-center gap-1 md:flex">
             {HOOFD_LINKS.map((l) => (
-              <Link key={l.href} href={l.href} className="whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium v2-ink2 transition-colors hover:bg-(--v2-soft) hover:text-(--v2-ink) xl:px-4">
+              <Link key={l.href} href={l.href} className="whitespace-nowrap rounded-full min-h-11 inline-flex items-center px-3 py-2 text-sm font-medium v2-ink2 transition-colors hover:bg-(--v2-soft) hover:text-(--v2-ink) xl:px-4">
                 {l.label}
               </Link>
             ))}

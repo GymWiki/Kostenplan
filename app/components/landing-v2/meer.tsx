@@ -48,7 +48,7 @@ export function V2Meer() {
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen((o) => !o)}
-        className="flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium v2-ink2 transition-colors hover:bg-(--v2-soft) hover:text-(--v2-ink) aria-expanded:bg-(--v2-soft) aria-expanded:text-(--v2-ink) xl:px-4"
+        className="flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full min-h-11 px-3 py-2 text-sm font-medium v2-ink2 transition-colors hover:bg-(--v2-soft) hover:text-(--v2-ink) aria-expanded:bg-(--v2-soft) aria-expanded:text-(--v2-ink) xl:px-4"
       >
         Meer
         <ChevronDown aria-hidden="true" className={`h-4 w-4 transition-transform duration-200 motion-reduce:transition-none ${open ? "rotate-180" : ""}`} />
