@@ -122,7 +122,19 @@ for (const plaatsing of ["inline", "popup"] as const) {
 
       // Aanvraag versturen.
       await f.getByRole("button", { name: /Offerte aanvragen/ }).click();
+      // Validatie bij het verlaten van het veld: de fout verschijnt na blur en verdwijnt zodra de invoer klopt.
+      await f.locator("#lead-email").fill("geen-adres");
+      await expect(f.getByText("Vul een geldig e-mailadres in")).toHaveCount(0);
+      await f.locator("#lead-email").blur();
+      await expect(f.getByText("Vul een geldig e-mailadres in")).toBeVisible();
+      await f.locator("#lead-email").fill("matrix@example.com");
+      await expect(f.getByText("Vul een geldig e-mailadres in")).toHaveCount(0);
       await f.locator("#lead-naam").fill("Matrix Test");
+      await f.locator("#lead-naam").fill("");
+      await f.locator("#lead-naam").blur();
+      await expect(f.getByText("Vul je naam in")).toBeVisible();
+      await f.locator("#lead-naam").fill("Matrix Test");
+      await expect(f.getByText("Vul je naam in")).toHaveCount(0);
       await f.locator("#lead-email").fill("matrix@example.com");
       await f.getByRole("button", { name: "Versturen" }).click();
       await expect(f.getByText(/Bedankt voor (je|uw) aanvraag/)).toBeVisible({ timeout: 20000 });

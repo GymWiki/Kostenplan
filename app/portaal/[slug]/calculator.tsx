@@ -10,6 +10,7 @@ import { STANDAARD_WEERGAVE_CONFIG, type WeergaveConfig } from "@/app/lib/weerga
 import { vindOnderdeel } from "@/app/lib/weergave/embed-opties";
 import { actieveProducten, bewaarTuinplan, leegTuinplan, leesTuinplan, planInvoer, verwijderUitPlan, type Tuinplan } from "@/app/lib/weergave/tuinplan";
 import { vanafPrijsCenten } from "@/app/lib/weergave/vanaf";
+import { useLeadVeldFouten } from "./lead-veld-fouten";
 import { TegelsWeergave } from "./weergaven/tegels";
 import { BewaarAlsPdf } from "./bewaar-als-pdf";
 import { MAX_OVERIG, OverigKeuze, type Configurator } from "./weergaven/gedeeld";
@@ -1306,6 +1307,7 @@ function Summary({
   // Los bijgehouden (niet defaultValue): React reset uncontrolled velden na
   // elke form action, ook bij een fout. Zonder deze eigen state raakt de
   // klant bij bijv. een ongeldig e-mailadres ook de al ingevulde naam kwijt.
+  const veldFouten = useLeadVeldFouten();
   const [leadNaam, setLeadNaam] = useState("");
   const [leadEmail, setLeadEmail] = useState("");
   const [leadTelefoon, setLeadTelefoon] = useState("");
@@ -1508,11 +1510,14 @@ function Summary({
                       id="lead-naam"
                       name="naam"
                       value={leadNaam}
-                      onChange={(e) => { setLeadNaam(e.target.value); setAangepast((a) => ({ ...a, naam: true })); }}
+                      onChange={(e) => { setLeadNaam(e.target.value); setAangepast((a) => ({ ...a, naam: true })); veldFouten.bijWijzigen("naam", e.target.value); }}
+                      onBlur={(e) => veldFouten.bijVerlaten("naam", e.target.value)}
+                      aria-invalid={veldFouten.fouten.naam ? true : undefined}
                       required
                       autoFocus
                     />
-                    {state?.fieldErrors?.naam && !aangepast.naam && (
+                    {veldFouten.fouten.naam && <p className="text-xs text-destructive">{veldFouten.fouten.naam}</p>}
+                    {state?.fieldErrors?.naam && !aangepast.naam && !("naam" in veldFouten.fouten) && (
                       <p className="text-xs text-destructive">{state.fieldErrors.naam}</p>
                     )}
                   </div>
@@ -1523,10 +1528,13 @@ function Summary({
                       name="email"
                       type="email"
                       value={leadEmail}
-                      onChange={(e) => { setLeadEmail(e.target.value); setAangepast((a) => ({ ...a, email: true })); }}
+                      onChange={(e) => { setLeadEmail(e.target.value); setAangepast((a) => ({ ...a, email: true })); veldFouten.bijWijzigen("email", e.target.value); }}
+                      onBlur={(e) => veldFouten.bijVerlaten("email", e.target.value)}
+                      aria-invalid={veldFouten.fouten.email ? true : undefined}
                       required
                     />
-                    {state?.fieldErrors?.email && !aangepast.email && (
+                    {veldFouten.fouten.email && <p className="text-xs text-destructive">{veldFouten.fouten.email}</p>}
+                    {state?.fieldErrors?.email && !aangepast.email && !("email" in veldFouten.fouten) && (
                       <p className="text-xs text-destructive">{state.fieldErrors.email}</p>
                     )}
                   </div>
@@ -1538,10 +1546,12 @@ function Summary({
                         name="telefoonnummer"
                         type="tel"
                         value={leadTelefoon}
-                        onChange={(e) => { setLeadTelefoon(e.target.value); setAangepast((a) => ({ ...a, telefoon: true })); }}
-                        aria-invalid={state?.fieldErrors?.telefoonnummer && !aangepast.telefoon ? true : undefined}
+                        onChange={(e) => { setLeadTelefoon(e.target.value); setAangepast((a) => ({ ...a, telefoon: true })); veldFouten.bijWijzigen("telefoon", e.target.value); }}
+                        onBlur={(e) => veldFouten.bijVerlaten("telefoon", e.target.value)}
+                        aria-invalid={veldFouten.fouten.telefoon || (state?.fieldErrors?.telefoonnummer && !aangepast.telefoon) ? true : undefined}
                       />
-                      {state?.fieldErrors?.telefoonnummer && !aangepast.telefoon && (
+                      {veldFouten.fouten.telefoon && <p className="text-xs text-destructive">{veldFouten.fouten.telefoon}</p>}
+                      {state?.fieldErrors?.telefoonnummer && !aangepast.telefoon && !("telefoon" in veldFouten.fouten) && (
                         <p className="text-xs text-destructive">{state.fieldErrors.telefoonnummer}</p>
                       )}
                     </div>

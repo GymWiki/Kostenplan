@@ -1,5 +1,6 @@
 "use client";
 
+import { useLeadVeldFouten } from "./lead-veld-fouten";
 import { renderTemplate } from "@/app/lib/sjabloon/render";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
@@ -467,6 +468,7 @@ function ResultaatKaart({
 }) {
   const [formOpen, setFormOpen] = useState(false);
   const [state, formAction, pending] = useLeadVersturen({ toolId, bedrijfsnaam, contact, uitgeschakeld: previewModus });
+  const veldFouten = useLeadVeldFouten();
   const [leadNaam, setLeadNaam] = useState("");
   const [leadEmail, setLeadEmail] = useState("");
   const [leadTelefoon, setLeadTelefoon] = useState("");
@@ -565,8 +567,8 @@ function ResultaatKaart({
                   <p className="text-sm text-muted-foreground">Vul je gegevens in en verstuur je aanvraag. Het bedrijf neemt contact met je op en stuurt je vrijblijvend een offerte; je bent niets verplicht.</p>
                   <div className="flex flex-col gap-1.5">
                     <Label htmlFor="lead-naam">Naam</Label>
-                    <Input id="lead-naam" name="naam" autoComplete="name" value={leadNaam} onChange={(e) => setLeadNaam(e.target.value)} required />
-                    {state?.fieldErrors?.naam && <p className="text-xs text-destructive">{state.fieldErrors.naam}</p>}
+                    <Input id="lead-naam" name="naam" autoComplete="name" value={leadNaam} onChange={(e) => { setLeadNaam(e.target.value); veldFouten.bijWijzigen("naam", e.target.value); }} onBlur={(e) => veldFouten.bijVerlaten("naam", e.target.value)} aria-invalid={veldFouten.fouten.naam ? true : undefined} aria-describedby={veldFouten.fouten.naam ? "lead-naam-fout" : undefined} required />
+                    {veldFouten.fouten.naam ? <p id="lead-naam-fout" className="text-xs text-destructive">{veldFouten.fouten.naam}</p> : state?.fieldErrors?.naam && !("naam" in veldFouten.fouten) && <p className="text-xs text-destructive">{state.fieldErrors.naam}</p>}
                   </div>
                   <div className="flex flex-col gap-1.5">
                     <Label htmlFor="lead-email">E-mailadres</Label>
@@ -576,10 +578,13 @@ function ResultaatKaart({
                       type="email"
                       autoComplete="email"
                       value={leadEmail}
-                      onChange={(e) => setLeadEmail(e.target.value)}
+                      onChange={(e) => { setLeadEmail(e.target.value); veldFouten.bijWijzigen("email", e.target.value); }}
+                      onBlur={(e) => veldFouten.bijVerlaten("email", e.target.value)}
+                      aria-invalid={veldFouten.fouten.email ? true : undefined}
+                      aria-describedby={veldFouten.fouten.email ? "lead-email-fout" : undefined}
                       required
                     />
-                    {state?.fieldErrors?.email && <p className="text-xs text-destructive">{state.fieldErrors.email}</p>}
+                    {veldFouten.fouten.email ? <p id="lead-email-fout" className="text-xs text-destructive">{veldFouten.fouten.email}</p> : state?.fieldErrors?.email && !("email" in veldFouten.fouten) && <p className="text-xs text-destructive">{state.fieldErrors.email}</p>}
                   </div>
                   <div className="flex flex-col gap-1.5">
                     <Label htmlFor="lead-telefoon">Telefoonnummer (optioneel)</Label>
@@ -589,8 +594,12 @@ function ResultaatKaart({
                       type="tel"
                       autoComplete="tel"
                       value={leadTelefoon}
-                      onChange={(e) => setLeadTelefoon(e.target.value)}
+                      onChange={(e) => { setLeadTelefoon(e.target.value); veldFouten.bijWijzigen("telefoon", e.target.value); }}
+                      onBlur={(e) => veldFouten.bijVerlaten("telefoon", e.target.value)}
+                      aria-invalid={veldFouten.fouten.telefoon ? true : undefined}
+                      aria-describedby={veldFouten.fouten.telefoon ? "lead-telefoon-fout" : undefined}
                     />
+                    {veldFouten.fouten.telefoon && <p id="lead-telefoon-fout" className="text-xs text-destructive">{veldFouten.fouten.telefoon}</p>}
                   </div>
                   {state?.error && (
                     <p className="text-sm text-destructive" aria-live="polite">
