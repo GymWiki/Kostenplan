@@ -12,7 +12,7 @@ test("volgorde van de secties; ankers uit de navigatie en oude ankerlinks bestaa
     "Meer tijd voor je vak",
     "In vier eenvoudige stappen jouw eigen rekentool online",
     "Eenvoudig ingesteld, volledig van jou",
-    "Hij rekent op jouw site. Ook als jij niet werkt.",
+    "Jouw rekentool werkt door, ook buiten werktijd.",
     "Wat Kostenplan kost",
     "Vragen van vakspecialisten",
     "Bouw je rekentool vanavond nog.",
