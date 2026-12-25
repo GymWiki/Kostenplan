@@ -60,7 +60,29 @@ export const test = basis.extend<{ gebruiker: Gebruiker | "auto" | null; axe: (n
   context: async ({ context, gebruiker, baseURL }, gebruik, info) => {
     const g = gebruiker === "auto" ? (info.project.name === "mobiel" ? "a1" : "a2") : gebruiker;
     if (g) await context.addCookies([cookie(GEBRUIKERS[g], baseURL)]);
-    await gebruik(context);
+    // De beheerder heeft maar één beheerssessie tegelijk (een nieuwe start beëindigt de vorige): tests als beheerder wachten op elkaar.
+    if (g !== "admin") return gebruik(context);
+    const map = path.join(os.tmpdir(), "kp-e2e-slot-admin");
+    const begin = Date.now();
+    for (;;) {
+      try {
+        fs.mkdirSync(map);
+        break;
+      } catch {
+        try {
+          if (Date.now() - fs.statSync(map).mtimeMs > 180_000) fs.rmdirSync(map);
+        } catch {}
+        if (Date.now() - begin > 600_000) throw new Error("Wachten op het beheerders-slot duurde te lang.");
+        await new Promise((r) => setTimeout(r, 300));
+      }
+    }
+    try {
+      await gebruik(context);
+    } finally {
+      try {
+        fs.rmdirSync(map);
+      } catch {}
+    }
   },
   // axe-core op de pagina; faalt bij serious/critical (AXE_SOFT=1: alleen melden).
   axe: async ({ page }, gebruik) => {

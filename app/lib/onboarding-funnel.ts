@@ -12,6 +12,7 @@ export async function laadFunnel(): Promise<Funnel> {
       count(*) FILTER (WHERE EXISTS (SELECT 1 FROM "CompanyMember" m JOIN "Tool" t ON t."companyId" = m."companyId" JOIN "Product" p ON p."toolId" = t.id WHERE m."userId" = u.id)) AS onderdeel,
       count(*) FILTER (WHERE EXISTS (SELECT 1 FROM "CompanyMember" m JOIN "Company" c ON c.id = m."companyId" WHERE m."userId" = u.id AND c."eersteLiveOp" IS NOT NULL)) AS live
     FROM "User" u LEFT JOIN "OnboardingVoortgang" v ON v."userId" = u.id
-    WHERE COALESCE(v."bestaand", false) = false`;
+    WHERE COALESCE(v."bestaand", false) = false
+      AND NOT EXISTS (SELECT 1 FROM "CompanyMember" m JOIN "Company" c ON c.id = m."companyId" WHERE m."userId" = u.id AND c."isTest")`;
   return { account: Number(r.account), rekentool: Number(r.rekentool), onderdeel: Number(r.onderdeel), live: Number(r.live) };
 }

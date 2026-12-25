@@ -11,6 +11,8 @@ const TOEGESTAAN = [
   /^app\/lib\/actions\/admin(-inrichten)?\.ts$/,
   /^app\/lib\/prisma\.ts$/,
   /^app\/components\/dashboard\/admin-banner\.tsx$/,
+  // Testomgeving: seed en reset van de testaccounts (beheerders-only, aangeroepen vanuit de beheerroute).
+  /^app\/lib\/testomgeving\//,
   // De inrichting: alleen de verwerking (beheer) en de ene plek die de interne status vertaalt naar wat de hovenier mag zien.
   /^app\/lib\/import\//,
   /^app\/lib\/import-hovenier\.ts$/,

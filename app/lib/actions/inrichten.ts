@@ -80,7 +80,7 @@ export async function startInrichtingAction(_vorige: InrichtFormState, formData:
   if (!pro) {
     const instelling = await prisma.adminInstelling.findUnique({ where: { id: "global" } });
     const max = instelling?.maxGratisConceptenPerWeek ?? 10;
-    const dezeWeek = await prisma.importJob.count({ where: { createdAt: { gte: weekStart(new Date()) }, status: { not: "WACHTLIJST" }, company: { subscriptionTier: "GRATIS", overrideTier: null } } });
+    const dezeWeek = await prisma.importJob.count({ where: { createdAt: { gte: weekStart(new Date()) }, status: { not: "WACHTLIJST" }, company: { subscriptionTier: "GRATIS", overrideTier: null, isTest: false } } });
     if (wachtlijstNodig(dezeWeek, max)) status = "WACHTLIJST";
   }
 

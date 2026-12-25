@@ -48,6 +48,7 @@ export function bouwSnapshotInhoud(
       naam: tool.company.naam,
       telefoon: branding?.toonTelefoonnummer ? (branding.telefoonnummer ?? null) : null,
       email: branding?.toonEmail ? tool.company.creator.email : null,
+      ...(tool.company.isTest ? { test: true } : {}),
     },
     tier: effectiveTier(tool.company),
     soort: engineConfig ? "engine" : "klassiek",

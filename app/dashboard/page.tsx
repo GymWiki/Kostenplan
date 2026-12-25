@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { isEnabled } from "@/app/lib/testomgeving/feature-flags";
 import Link from "next/link";
 import { Wrench, Package, Users, ArrowRight } from "lucide-react";
 import { requireActiveCompany, getDashboardStats } from "@/app/lib/dal";
@@ -21,6 +22,7 @@ const STANDAARD_KLEUR = "#15803d";
 
 export default async function DashboardPage() {
   const { company, user } = await requireActiveCompany();
+  const voorbeeldFunctie = await isEnabled("voorbeeld-nieuwe-functie").catch(() => false);
 
   const { toolsCount, publishedTool, productsCount, leadsCount, nieuweLeadsCount, recenteLeads, heeftGepubliceerdeTool } =
     await getDashboardStats(company.id);
@@ -54,6 +56,11 @@ export default async function DashboardPage() {
         {toonStartKeuzes && <StartKeuzes />}
         {toonOnboarding && <AanDeSlag stappen={onboardingStappen} ingeklapt={voortgang.checklistIngeklapt} />}
       </div>
+    )}
+    {voorbeeldFunctie && (
+      <p data-functie="voorbeeld-nieuwe-functie" className="rounded-lg border border-dashed border-border px-4 py-2 text-sm text-muted-foreground">
+        Nieuwe functie (voorbeeld): dit blokje is alleen zichtbaar zolang de functie voor jouw account aan staat.
+      </p>
     )}
     {vandaag && <VandaagMobiel data={vandaag} />}
     <div className="hidden flex-col gap-8 md:flex">

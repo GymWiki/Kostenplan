@@ -12,10 +12,10 @@ export default async function AdminInstellingen({ searchParams }: { searchParams
   const sp = await searchParams;
   const [instelling, concepten, sessies, opgeleverd, dezeWeek, funnel] = await Promise.all([
     prisma.adminInstelling.findUnique({ where: { id: "global" } }),
-    prisma.importJob.count({ where: { status: { in: ["CONCEPT", "IN_REVIEW", "KLAAR", "LIVE"] } } }),
-    prisma.reviewSessie.findMany({ select: { importJobId: true, startOp: true, eindOp: true }, take: 5000 }),
-    prisma.importJob.findMany({ where: { status: { in: ["KLAAR", "LIVE"] } }, select: { company: { select: { subscriptionTier: true, overrideTier: true } } }, take: 5000 }),
-    prisma.importJob.count({ where: { createdAt: { gte: weekStart(new Date()) }, status: { not: "WACHTLIJST" }, company: { subscriptionTier: "GRATIS", overrideTier: null } } }),
+    prisma.importJob.count({ where: { status: { in: ["CONCEPT", "IN_REVIEW", "KLAAR", "LIVE"] }, company: { isTest: false } } }),
+    prisma.reviewSessie.findMany({ where: { importJob: { company: { isTest: false } } }, select: { importJobId: true, startOp: true, eindOp: true }, take: 5000 }),
+    prisma.importJob.findMany({ where: { status: { in: ["KLAAR", "LIVE"] }, company: { isTest: false } }, select: { company: { select: { subscriptionTier: true, overrideTier: true } } }, take: 5000 }),
+    prisma.importJob.count({ where: { createdAt: { gte: weekStart(new Date()) }, status: { not: "WACHTLIJST" }, company: { subscriptionTier: "GRATIS", overrideTier: null, isTest: false } } }),
     laadFunnel(),
   ]);
   const max = instelling?.maxGratisConceptenPerWeek ?? 10;

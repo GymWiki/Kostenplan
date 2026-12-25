@@ -1,5 +1,6 @@
 import "server-only";
 
+import { leidTestMailOm } from "@/app/lib/testomgeving/test-mail";
 import { mailGeconfigureerd } from "@/app/lib/mail/lead-mail";
 
 // Mails aan de hovenier over zijn inrichtingsaanvraag. Alles spreekt over "ons team"; er staat niets in over hoe we het doen.
@@ -30,8 +31,9 @@ export function bouwInrichtMail(soort: keyof typeof MAILTEKSTEN, bedrijf: string
 
 // Eén poging, nooit een fout naar de aanroeper: de aanvraag zelf staat dan al in de database.
 export async function stuurInrichtMail(soort: keyof typeof MAILTEKSTEN, aan: string, bedrijf: string): Promise<void> {
-  if (!mailGeconfigureerd()) return;
   const mail = bouwInrichtMail(soort, bedrijf);
+  if (await leidTestMailOm({ bron: `Inrichting: ${soort}`, aan, onderwerp: mail.onderwerp, tekst: mail.tekst }).catch(() => false)) return;
+  if (!mailGeconfigureerd()) return;
   try {
     const res = await fetch("https://api.brevo.com/v3/smtp/email", {
       method: "POST",

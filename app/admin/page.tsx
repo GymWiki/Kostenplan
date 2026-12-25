@@ -20,6 +20,7 @@ export default async function AdminKlanten({ searchParams }: { searchParams: Pro
   const tier = TIERS.find((t) => t === een("abonnement"));
   const status = isImportStatus(een("status")) ? (een("status") as (typeof INTERNE_STATUS_VOLGORDE)[number]) : een("status") === "geen" ? "geen" : null;
   const tools = een("tools"); // "met" | "zonder"
+  const toonTest = een("test") === "1";
   const pagina = Math.max(1, Number.parseInt(een("pagina"), 10) || 1);
 
   const where: Prisma.CompanyWhereInput = { AND: [] };
@@ -36,6 +37,8 @@ export default async function AdminKlanten({ searchParams }: { searchParams: Pro
     });
   }
   // Het geldende abonnement: de handmatige override wint van het betaalde abonnement.
+  // Testaccounts (Testomgeving) staan standaard niet in de klantenlijst en tellen niet mee in de aantallen.
+  if (!toonTest) and.push({ isTest: false });
   if (tier) and.push({ OR: [{ overrideTier: tier }, { overrideTier: null, subscriptionTier: tier }] });
   if (tools === "met") and.push({ tools: { some: { deletedAt: null } } });
   if (tools === "zonder") and.push({ tools: { none: { deletedAt: null } } });
@@ -65,7 +68,7 @@ export default async function AdminKlanten({ searchParams }: { searchParams: Pro
   const paginas = Math.max(1, Math.ceil(totaal / PER_PAGINA));
   const link = (p: number) => {
     const u = new URLSearchParams();
-    for (const [k, v] of Object.entries({ q, abonnement: tier ?? "", status: status ?? "", tools, pagina: String(p) })) if (v) u.set(k, v);
+    for (const [k, v] of Object.entries({ q, abonnement: tier ?? "", status: status ?? "", tools, test: toonTest ? "1" : "", pagina: String(p) })) if (v) u.set(k, v);
     return `/admin?${u.toString()}`;
   };
 
@@ -103,6 +106,9 @@ export default async function AdminKlanten({ searchParams }: { searchParams: Pro
             <option value="geen">Geen aanvraag</option>
             {INTERNE_STATUS_VOLGORDE.map((s) => <option key={s} value={s}>{INTERNE_STATUS_LABEL[s]}</option>)}
           </NativeSelect>
+        </label>
+        <label className="flex min-h-11 items-center gap-2 text-sm font-medium text-foreground">
+          <input type="checkbox" name="test" value="1" defaultChecked={toonTest} className="h-5 w-5" /> Toon testaccounts
         </label>
         <Button type="submit" className="h-11">Filter</Button>
       </form>

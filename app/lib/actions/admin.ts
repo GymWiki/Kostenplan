@@ -34,8 +34,9 @@ export async function stopAdminModusAction(): Promise<void> {
   const admin = await requireAdmin();
   const sessie = await leesAdminSessie();
   await stopAdminSessie();
-  if (sessie) await logAdminActie(admin, { companyId: sessie.companyId, model: "AdminSessie", actie: "stop-admin-modus" });
-  redirect(sessie ? `/admin/klanten/${sessie.companyId}` : "/admin");
+  const test = sessie ? await prismaBasis.company.findUnique({ where: { id: sessie.companyId }, select: { isTest: true } }) : null;
+  if (sessie) await logAdminActie(admin, { companyId: sessie.companyId, model: test?.isTest ? "Testomgeving" : "AdminSessie", actie: test?.isTest ? "stop-testomgeving" : "stop-admin-modus" });
+  redirect(test?.isTest ? "/admin/testomgeving" : sessie ? `/admin/klanten/${sessie.companyId}` : "/admin");
 }
 
 // Het abonnement dat telt (overrideTier) handmatig zetten of weghalen; voorheen alleen via SQL in Supabase Studio.

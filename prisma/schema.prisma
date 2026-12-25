@@ -299,6 +299,11 @@ model Company {
   createdBy String
   creator   User   @relation("CompanyCreator", fields: [createdBy], references: [id])
 
+  // Testomgeving (support-dashboard): een testbedrijf telt niet mee in cijfers, krijgt nooit echte mail of betalingen en is niet
+  // indexeerbaar. `testSleutel` is de vaste naam van het testaccount ("pro", "gratis", "leeg").
+  isTest      Boolean @default(false)
+  testSleutel String? @unique
+
   // Het abonnement zoals Mollie-webhooks het bijhouden — zie effectiveTier().
   subscriptionTier SubscriptionTier  @default(GRATIS)
   // Handmatige override — uitsluitend via Supabase Studio (Table editor of
@@ -1536,4 +1541,32 @@ model ImportVraag {
   beantwoordOp DateTime?
 
   @@index([importJobId])
+}
+
+// Vlaggen voor nieuwe functies: een functie wordt in productie meegeleverd maar staat eerst alleen voor het testaccount aan.
+enum FeatureFlagBereik {
+  UIT
+  TEST
+  ADMIN
+  IEDEREEN
+}
+
+model FeatureFlag {
+  sleutel     String            @id
+  omschrijving String
+  bereik      FeatureFlagBereik @default(TEST)
+  updatedAt   DateTime          @updatedAt
+}
+
+// Mails die een testaccount "verstuurt": ze gaan nergens heen en staan hier om te kunnen bekijken.
+model TestMail {
+  id        String   @id @default(cuid())
+  companyId String
+  bron      String
+  aan       String
+  onderwerp String
+  tekst     String
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
 }
