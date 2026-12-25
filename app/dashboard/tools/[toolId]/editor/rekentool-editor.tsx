@@ -569,13 +569,13 @@ export function RekentoolEditor(props: EditorProps) {
     setModus("bewerken");
     setPaneel("weergave");
   };
-  // Gratis: klanten zien de prijs, maar kunnen geen aanvraag versturen. Dat moet de hovenier hier lezen, niet pas bij Abonnement.
+  // Gratis: alleen een voorbeeldweergave. Dat moet de hovenier hier lezen, niet pas bij Abonnement.
   const gratisNode =
     !gast && tier === "GRATIS" ? (
       <div role="note" className="rounded-xl border border-warning bg-warning/10 p-3 text-sm text-foreground">
-        <p className="font-semibold">Aanvragen ontvangen kan vanaf Plus</p>
+        <p className="font-semibold">Je rekentool op je website zetten kan vanaf Plus</p>
         <p className="mt-1">
-          Met Gratis zien je klanten de prijs, maar ze kunnen geen aanvraag naar je sturen. Ze krijgen dan je telefoonnummer en e-mailadres te zien.{" "}
+          Met Gratis ontwerp je je rekentool en bekijk je hem als voorbeeld. Publiceren op je website en aanvragen ontvangen kan vanaf Plus.{" "}
           <a href="/dashboard/abonnement" className="font-semibold underline">Kies een abonnement</a>
         </p>
       </div>

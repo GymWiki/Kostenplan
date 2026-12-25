@@ -96,7 +96,7 @@ export async function laadEditorProps(toolId: string, paneel: string | undefined
     },
     aanvraag: { vraagTelefoon: aanvraag.vraagTelefoon, bedankTekst: branding.bedankTekst },
     weergave: parseWeergaveConfig(tool.weergaveConfig),
-    website: { toolUrl, embedCode, iframeCode, embedOpties, heeftContact: Boolean(contact.telefoon || contact.email), embedConfig, magEmbedden, magPubliceren, limiet: PLAN_LIMITS[tier].maxActiveTools },
+    website: { toolUrl, embedCode, iframeCode, embedOpties, heeftContact: Boolean(contact.telefoon || contact.email), embedConfig, magEmbedden, magPubliceren, limiet: !PLAN_LIMITS[tier].publiceren ? null : PLAN_LIMITS[tier].maxActiveTools },
     anderen: andereTools.map((t) => ({ id: t.id, naam: t.naam, werkzaamheden: t.products })),
     magNieuweTool,
     werkgebied: { bedrijf: parseWerkgebied(company.werkgebied), tool: tool.werkgebied == null ? null : parseWerkgebied(tool.werkgebied) },

@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Check } from "lucide-react";
+import { Check, X } from "lucide-react";
+import { PAKKETTEN, type Kenmerk } from "@/app/lib/landing/feiten";
 import { cn } from "@/app/lib/cn";
 import { formatCurrency } from "@/app/lib/format";
 import { Badge } from "@/app/components/shadcn/badge";
@@ -10,25 +11,8 @@ import type { BillingInterval, SubscriptionTier } from "@/app/generated/prisma/c
 
 const PLANS: SubscriptionTier[] = ["GRATIS", "PLUS", "PRO"];
 
-const FEATURES: Record<SubscriptionTier, string[]> = {
-  GRATIS: [
-    "Eigen rekentool voor je klantenportaal",
-    "Tot 10 onderdelen",
-    "Alle kosteninstellingen (arbeid, transport, materiaal, btw)",
-    "“Powered by Kostenplan”-badge op je portaal",
-  ],
-  PLUS: [
-    "Alles van Gratis",
-    "Onbeperkt aantal onderdelen",
-    "Eigen logo en merkkleuren, geen badge",
-    "“Vraag offerte aan”-knop voor aanvragen",
-  ],
-  PRO: [
-    "Alles van Plus",
-    "Rekentool op je eigen website insluiten",
-    "Prioriteit bij support",
-  ],
-};
+// Zelfde pakketinhoud als op de site (app/lib/landing/feiten.ts).
+const KENMERKEN = Object.fromEntries(PAKKETTEN.map((p) => [p.id, p.kenmerken])) as Record<SubscriptionTier, Kenmerk[]>;
 
 const MEEST_GEKOZEN: SubscriptionTier = "PLUS";
 
@@ -59,7 +43,7 @@ export function PricingTable({
               : "text-muted-foreground hover:text-foreground"
           )}
         >
-          Maandelijks
+          Per maand
         </button>
         <button
           type="button"
@@ -71,7 +55,7 @@ export function PricingTable({
               : "text-muted-foreground hover:text-foreground"
           )}
         >
-          Jaarlijks
+          Per jaar
           <span
             className={cn(
               "rounded-full px-2 py-0.5 text-xs font-semibold",
@@ -138,10 +122,10 @@ export function PricingTable({
               </div>
 
               <ul className="flex flex-1 flex-col gap-2.5">
-                {FEATURES[plan].map((feature) => (
-                  <li key={feature} className="flex items-start gap-2 text-sm text-foreground">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                    {feature}
+                {KENMERKEN[plan].map((k) => (
+                  <li key={k.tekst} className={cn("flex items-start gap-2 text-sm", k.inbegrepen ? "text-foreground" : "text-muted-foreground")}>
+                    {k.inbegrepen ? <Check aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-primary" /> : <X aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />}
+                    {k.tekst}
                   </li>
                 ))}
               </ul>
