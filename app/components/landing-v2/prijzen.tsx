@@ -2,13 +2,10 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Check } from "lucide-react";
+import { Check, X } from "lucide-react";
 import { V2Cta } from "@/app/components/landing-v2/cta";
-import { PAKKETTEN, VERGELIJKING, eur } from "@/app/lib/landing/feiten";
-import { PRIJZEN, jaarlijkseBesparing } from "@/app/lib/subscription";
-
-// Dezelfde bron als de betaling (subscription.ts) en de vergelijkingstabel (feiten.ts).
-const TOON = ["Rekentools (aantal)", "Onderdelen", "Eigen logo en kleuren", "Aanvragen, offertes en facturen", "Rekentool op je website"];
+import { PAKKETTEN, VERGELIJKING, eur, jaarVoordeel } from "@/app/lib/landing/feiten";
+import { PRIJZEN } from "@/app/lib/subscription";
 
 // Uitgebreide vergelijking per pakket (zelfde bron als de kaarten hierboven).
 export function V2Vergelijking() {
@@ -56,15 +53,12 @@ export function V2Vergelijking() {
   );
 }
 
-export function V2Prijzen() {
+export function V2Prijzen({ ondertitel = "Begin gratis met het samenstellen van je eigen rekentool en kies het pakket dat aansluit bij jouw wensen en bedrijfsvoering." }: { ondertitel?: string }) {
   const [jaar, setJaar] = useState(false);
-  const rijen = VERGELIJKING.filter((r) => TOON.includes(r.label));
   return (
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <p className="text-base v2-ink2">
-          Een maandabonnement zeg je op met één maand opzegtermijn. Een jaarabonnement zeg je op tegen het einde van de 12 maanden.
-        </p>
+        <p className="max-w-2xl text-lg v2-ink2">{ondertitel}</p>
         <div role="group" aria-label="Betaalperiode" className="inline-flex rounded-full border v2-bd v2-surface p-0.5">
           {[
             [false, "Per maand"],
@@ -80,7 +74,7 @@ export function V2Prijzen() {
       <div className="mt-8 grid gap-4 md:grid-cols-3">
         {PAKKETTEN.map((p, k) => {
           const plus = p.id === "PLUS";
-          const besparing = p.maand > 0 && p.maand * 12 > p.jaar ? p.maand * 12 - p.jaar : 0;
+          const voordeel = jaarVoordeel(p);
           return (
             <div key={p.id} style={{ ["--i" as string]: k }} className={`v2-onthul flex flex-col rounded-3xl p-6 sm:p-7 ${plus ? "v2-lit md:-my-3 md:py-10" : "v2-card v2-card-hover"}`}>
               <div className="flex items-center justify-between gap-2">
@@ -93,28 +87,22 @@ export function V2Prijzen() {
                 <span className="text-sm opacity-80">{p.maand === 0 ? "altijd gratis" : jaar ? "per jaar" : "per maand"}</span>
               </p>
               <p className="mt-1 h-5 text-sm font-semibold">
-                {jaar && besparing > 0 && (
+                {jaar && voordeel && (
                   <span className={plus ? "text-(--v2-mint)" : "text-(--v2-accent)"}>
-                    Bespaar {eur(besparing)} per jaar ({jaarlijkseBesparing(p.id as "PLUS" | "PRO")}%)
+                    Bespaar {eur(voordeel.euro)} per jaar ({voordeel.procent}%)
                   </span>
                 )}
               </p>
               <ul className="mt-5 flex flex-1 flex-col gap-2.5 border-t border-current/15 pt-5 text-sm">
-                {rijen.map((r) => {
-                  const w = r.waarden[k];
-                  const nee = w === "Nee";
-                  return (
-                    <li key={r.label} className="flex items-start gap-2.5">
-                      <Check aria-hidden="true" className={`mt-0.5 h-4 w-4 shrink-0 ${nee ? "invisible" : ""}`} />
-                      <span className={nee ? "v2-nee" : ""}>
-                        {r.label}: <span className={nee ? "" : "font-semibold"}>{nee ? "Nee" : w}</span>
-                      </span>
-                    </li>
-                  );
-                })}
+                {p.kenmerken.map((m) => (
+                  <li key={m.tekst} className="flex items-start gap-2.5">
+                    {m.inbegrepen ? <Check aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" /> : <X aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 v2-nee" />}
+                    <span className={m.inbegrepen ? "" : "v2-nee"}>{m.tekst}</span>
+                  </li>
+                ))}
               </ul>
               <V2Cta href={p.id === "GRATIS" ? "/probeer" : "/registreren"} bron="prijzen" actie="pakket-kiezen" pakket={p.id} variant={plus ? "licht" : "ghost"} className="mt-7 w-full">
-                {p.id === "GRATIS" ? "Begin" : "Kies"}
+                Kies
                 <span className="sr-only"> met {p.naam}</span>
               </V2Cta>
             </div>
@@ -123,11 +111,14 @@ export function V2Prijzen() {
       </div>
 
       <p className="mt-6 text-sm v2-ink2">
-        Kostenplan maakt gebruik van de kleineondernemersregeling (KOR) en rekent daarom geen btw. De prijzen hierboven zijn de eindprijs.
+        Alle prijzen zijn eindprijzen. Kostenplan maakt gebruik van de kleineondernemersregeling (KOR) en brengt daarom geen btw in rekening.
+      </p>
+      <p className="mt-3 text-sm v2-ink2">
+        Een maandabonnement heeft een opzegtermijn van één maand. Een jaarabonnement is opzegbaar tegen het einde van de abonnementsperiode van 12 maanden.
       </p>
       <p className="mt-3 text-sm v2-ink2">
         Plus kost {eur(PRIJZEN.PLUS.JAARLIJKS)} per jaar, Pro {eur(PRIJZEN.PRO.JAARLIJKS)} per jaar. Je bouwt eerst gratis een voorbeeld zonder account en kiest pas later een pakket.{" "}
-        <Link href="/prijzen#vergelijking" className="v2-link">
+        <Link href="#vergelijking" className="v2-link">
           Volledige vergelijking
         </Link>
       </p>

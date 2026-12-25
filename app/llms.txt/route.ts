@@ -16,11 +16,11 @@ Laatst bijgewerkt: ${LAATST_BIJGEWERKT.tekst}. Taal: Nederlands. Doelgroep: hove
 - Zijn klanten berekenen op zijn website zelf de prijs en sturen een aanvraag; de hovenier past een conceptofferte aan en verstuurt die.
 - Logo en kleuren kunnen automatisch van de website van de hovenier worden gehaald.
 - Starten kan gratis en zonder account op ${SITE_URL}/probeer.
-- Werkt met elke website; de rekentool kan ingesloten worden (Pro) of via een link gedeeld worden. Uitleg voor ${WEBSITEBOUWERS.join(", ")}.
+- Werkt met elke website; de rekentool kan ingesloten worden (Pro) of via een link gedeeld worden (Plus en Pro). Uitleg voor ${WEBSITEBOUWERS.join(", ")}.
 
 ## Prijzen (EUR)
-${PAKKETTEN.map((p) => (p.maand === 0 ? `- Gratis: ${eur(0)}. Tot ${PLAN_LIMITS.GRATIS.maxProductsPerCompany} onderdelen, ${PLAN_LIMITS.GRATIS.maxActiveTools} rekentool, delen via een link.` : `- ${p.naam}: ${eur(p.maand)} per maand of ${eur(p.jaar)} per jaar.`)).join("\n")}
-- Eigen logo en kleuren en aanvragen/offertes: vanaf Plus. Insluiten in een eigen pagina: Pro.
+${PAKKETTEN.map((p) => (p.maand === 0 ? `- Gratis: ${eur(0)}. Eigen rekentool ontwerpen met maximaal ${PLAN_LIMITS.GRATIS.maxProductsPerCompany} onderdelen en een voorbeeldweergave voor klanten; geen publicatie op je website, geen aanvragen, offertes en facturen.` : `- ${p.naam}: ${eur(p.maand)} per maand of ${eur(p.jaar)} per jaar. ${p.kort}`)).join("\n")}
+- Eigen logo en huisstijl, een link naar je rekentool en aanvragen, offertes en facturen: vanaf Plus. Insluiten in een eigen pagina en onderhoud van je inventaris door Kostenplan: Pro.
 
 ## Belangrijkste pagina's
 - [Home](${SITE_URL}/): wat Kostenplan is, demo, prijzen, veelgestelde vragen
