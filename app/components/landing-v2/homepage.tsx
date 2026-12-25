@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ListChecks, Euro, Palette, Globe, Moon, Hourglass, PhoneOff, Calculator, Inbox, FileText, Coins, Truck, Eye } from "lucide-react";
+import { ListChecks, Euro, Palette, Globe, Moon, Hourglass, Tag, Calculator, Inbox, FileText, Coins, Truck, Eye } from "lucide-react";
 import { V2Cta } from "@/app/components/landing-v2/cta";
 import { HeroDevices } from "@/app/components/landing-v2/devices";
 import { V2Prijzen } from "@/app/components/landing-v2/prijzen";
@@ -43,20 +43,20 @@ const PROBLEMEN = [
   {
     icoon: Moon,
     stijl: "licht",
-    titel: "Geen offertes meer uitrekenen na werktijd.",
-    tekst: "Je klant rekent zelf. Jij krijgt een aanvraag met een conceptofferte die je alleen nog controleert.",
+    titel: "Minder rekenwerk na werktijd",
+    tekst: "Je klant rekent zelf. Jij ontvangt een aanvraag met een conceptofferte die je alleen nog hoeft te controleren.",
   },
   {
     icoon: Hourglass,
     stijl: "zacht",
-    titel: "Minder tijd kwijt aan aanvragen die niets opleveren.",
-    tekst: "Je klant ziet de prijs voordat hij contact opneemt. Wie dan een aanvraag stuurt, weet wat het ongeveer kost.",
+    titel: "Minder tijd kwijt, meer concrete aanvragen",
+    tekst: "Je ontvangt direct een aanvraag met de projectwensen van je klant. Zo besteed je minder tijd aan het achterhalen van informatie en kun je sneller aan de slag.",
   },
   {
-    icoon: PhoneOff,
+    icoon: Tag,
     stijl: "donker",
-    titel: "Minder bellen over de prijs.",
-    tekst: "De prijsindicatie staat al op je website, dus een prijs komt niet meer als verrassing in het gesprek.",
+    titel: "Minder verrassingen over de prijs",
+    tekst: "Je klant heeft via jouw website al inzicht in de kosten, waardoor de prijs tijdens het gesprek niet meer als een verrassing komt.",
   },
 ];
 
@@ -143,11 +143,10 @@ export function HomepageInhoud({ h1 = HOME_H1 }: { h1?: string }) {
               })}
             </ul>
             <p className="mt-12 max-w-2xl text-lg v2-ink2">
-              Met een rekentool op je website ziet je klant de prijs voordat hij contact opneemt. Dat scheelt rekenwerk en telefoontjes.{" "}
+              Laat klanten zelf de kosten van hun project berekenen op jouw website. Minder rekenwerk, minder telefoontjes en vooraf duidelijkheid over de prijs.{" "}
               <Link href="/features/prijsindicatie-tool" className="v2-link">
-                Hoe een prijsindicatie werkt
+                Ontdek hoe het werkt.
               </Link>
-              .
             </p>
           </div>
         </section>
