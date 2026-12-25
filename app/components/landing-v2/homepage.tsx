@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ListChecks, Euro, Palette, Globe, Moon, Hourglass, Tag, Calculator, Inbox, FileText, Coins, Truck, Eye } from "lucide-react";
 import { V2Cta } from "@/app/components/landing-v2/cta";
 import { HeroDevices } from "@/app/components/landing-v2/devices";
-import { V2Prijzen } from "@/app/components/landing-v2/prijzen";
+import { V2Prijzen, V2Vergelijking } from "@/app/components/landing-v2/prijzen";
 import { V2Vragen } from "@/app/components/landing-v2/vragen";
 import { V2GoogleUitleg } from "@/app/components/landing-v2/google-uitleg";
 import { V2WebsiteInvoer } from "@/app/components/landing-v2/website-invoer";
@@ -265,9 +265,10 @@ export function HomepageInhoud({ h1 = HOME_H1 }: { h1?: string }) {
         <section id="prijzen" aria-labelledby="h-prijzen" className="border-t v2-bd">
           <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
             <h2 id="h-prijzen" className="mb-4 text-4xl leading-[1.05] sm:text-5xl">
-              Wat Kostenplan kost
+              Kies het pakket dat bij jouw bedrijf past
             </h2>
             <V2Prijzen />
+            <V2Vergelijking />
           </div>
         </section>
 

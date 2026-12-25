@@ -34,7 +34,7 @@ export default function PrijzenPage() {
       <main id="main-content" className="flex-1">
         <section id="prijzen" aria-labelledby="h-prijzen" className="mx-auto max-w-6xl px-4 pb-20 pt-6 sm:px-6 sm:pb-28 sm:pt-10">
           <h1 id="h-prijzen" className="mb-4 text-4xl leading-[1.05] sm:text-5xl">
-            Wat Kostenplan kost
+            Kies het pakket dat bij jouw bedrijf past
           </h1>
           <V2Prijzen />
           <V2Vergelijking />

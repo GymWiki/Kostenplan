@@ -94,7 +94,7 @@ export const PRIJS_CALCULATOR: PaginaInhoud = {
     { vraag: "Is de prijs die de klant ziet bindend?", antwoord: "Nee. De rekentool geeft een indicatie; dat staat ook onder de berekening. Jij maakt daarna een offerte, op basis van de aanvraag, en bepaalt de definitieve prijs." },
     { vraag: "Welke prijzen gebruikt de rekentool?", antwoord: "Alleen die van jou. Je stelt je tarieven, voorrijkosten, btw en materiaalprijzen zelf in; de rekentool rekent met jouw getallen en nooit met die van een ander." },
     { vraag: "Kan ik een minimumbedrag of werkgebied instellen?", antwoord: "Ja. De klant vult zijn postcode en huisnummer in. Een aanvraag buiten je werkgebied of onder je minimum komt als zodanig gemarkeerd binnen, zodat je dat meteen ziet." },
-    { vraag: "Kan ik het gratis proberen?", antwoord: "Ja. Op de proefpagina bouw je zonder account een voorbeeld. Gratis geldt voor 1 rekentool en tot 10 onderdelen; aanvragen ontvangen en je eigen huisstijl zijn er vanaf Plus." },
+    { vraag: "Kan ik het gratis proberen?", antwoord: "Ja. Op de proefpagina bouw je zonder account een voorbeeld. In Gratis ontwerp je je eigen rekentool met maximaal 10 onderdelen en bekijk je hem als voorbeeld; je rekentool op je website, aanvragen ontvangen en je eigen huisstijl zijn er vanaf Plus." },
   ],
   slot: { titel: "Bouw je eigen prijs calculator", tekst: "Kies je onderdelen, zet je prijzen erin en zie direct hoe je klant de rekentool ziet." },
   links: [
@@ -150,7 +150,7 @@ export const OFFERTE_CALCULATOR: PaginaInhoud = {
       id: "h-pakket",
       titel: "Vanaf welk pakket?",
       tekst: [
-        `Je rekentool bouwen en delen via een link is gratis. Aanvragen ontvangen en offertes versturen kan vanaf Plus (${eur(PLUS.maand)} per maand of ${eur(PLUS.jaar)} per jaar). Pro (${eur(PRO.maand)} per maand) voegt onbeperkt rekentools en insluiten op je eigen website toe.`,
+        `Je rekentool ontwerpen is gratis. Je rekentool delen via een link, aanvragen ontvangen en offertes versturen ontvangen en offertes versturen kan vanaf Plus (${eur(PLUS.maand)} per maand of ${eur(PLUS.jaar)} per jaar). Pro (${eur(PRO.maand)} per maand) voegt insluiten op je eigen website, onderhoud van je inventaris door Kostenplan en ondersteuning op dezelfde werkdag toe.`,
       ],
     },
   ],
@@ -158,7 +158,7 @@ export const OFFERTE_CALCULATOR: PaginaInhoud = {
     { vraag: "Wat is een offerte calculator?", antwoord: "Een offerte calculator is een rekentool waarmee een klant zelf een prijsindicatie berekent en daarna een offerte aanvraagt. De aanvraag bevat de keuzes van de klant, zodat jij niet hoeft uit te vragen wat hij wil." },
     { vraag: "Maakt Kostenplan de offerte automatisch?", antwoord: "Kostenplan maakt van de aanvraag een conceptofferte. Jij controleert en past hem aan, bijvoorbeeld met een stelpost, en verstuurt hem zelf. Er gaat dus niets naar je klant zonder dat jij het gezien hebt." },
     { vraag: "Is een offerte calculator hetzelfde als offertesoftware?", antwoord: "Nee. Offertesoftware ondersteunt het opstellen van een offerte. Een offerte calculator zorgt dat de klant eerst zelf rekent en daarna een aanvraag stuurt. In Kostenplan zit beide in één dashboard." },
-    { vraag: "Moet ik een pakket nemen om aanvragen te ontvangen?", antwoord: "Ja. Aanvragen, offertes en facturen zijn onderdeel van Plus en Pro. Bouwen, uitproberen en je rekentool via een link delen kan gratis." },
+    { vraag: "Moet ik een pakket nemen om aanvragen te ontvangen?", antwoord: "Ja. Aanvragen, offertes en facturen zijn onderdeel van Plus en Pro. Bouwen en uitproberen kan gratis." },
   ],
   slot: { titel: "Laat aanvragen binnenkomen met een prijs erbij", tekst: "Bouw je rekentool en zet hem op je website. Een aanvraag komt als aanvraag in je dashboard." },
   links: [
@@ -268,9 +268,9 @@ export const REKENTOOL: PaginaInhoud = {
       id: "h-pakketten",
       titel: "Wat je per pakket krijgt",
       kaarten: [
-        { titel: "Gratis", tekst: `${rij("Rekentools (aantal)")[0]} rekentool, tot 10 onderdelen, delen via een link.` },
-        { titel: "Plus", tekst: `${rij("Rekentools (aantal)")[1]} rekentools, onbeperkt onderdelen, eigen huisstijl, aanvragen en offertes.`, meta: `${eur(PLUS.maand)} per maand` },
-        { titel: "Pro", tekst: "Onbeperkt rekentools en de rekentool insluiten op je eigen website.", meta: `${eur(PRO.maand)} per maand` },
+        { titel: "Gratis", tekst: "Je eigen rekentool ontwerpen met maximaal 10 onderdelen en een voorbeeldweergave voor klanten." },
+        { titel: "Plus", tekst: "Onbeperkt onderdelen, eigen huisstijl, rekentool via een link, aanvragen en offertes.", meta: `${eur(PLUS.maand)} per maand` },
+        { titel: "Pro", tekst: "Alles van Plus, de rekentool direct insluiten op je website en wij houden je inventaris bij.", meta: `${eur(PRO.maand)} per maand` },
       ],
     },
   ],
@@ -278,7 +278,7 @@ export const REKENTOOL: PaginaInhoud = {
     { vraag: "Wat is een rekentool voor een website?", antwoord: "Een rekentool is een onderdeel van je website waarmee een bezoeker zelf invult wat hij wil en direct een prijsindicatie ziet, in plaats van te bellen of te mailen." },
     { vraag: "Heb ik programmeerkennis nodig?", antwoord: "Nee. Je kiest onderdelen, past prijzen aan en bepaalt het uiterlijk in de editor. Er is geen code voor nodig." },
     { vraag: "Hoe lang duurt het om een rekentool te bouwen?", antwoord: "Dat verschilt per bedrijf. De voorbeelden en voorbeeldprijzen zorgen dat je niet vanaf nul begint; je loopt ze na en past ze aan." },
-    { vraag: "Kan ik hem op mijn eigen website zetten?", antwoord: "Ja, met een link in elk pakket, en met Pro ook ingesloten op je eigen pagina." },
+    { vraag: "Kan ik hem op mijn eigen website zetten?", antwoord: "Ja, met een link in Plus en Pro, en met Pro ook ingesloten op je eigen pagina." },
   ],
   slot: { titel: "Bouw je eigen rekentool", tekst: "Begin gratis, zonder account, en bekijk hoe je klant hem ziet." },
   links: [
@@ -302,7 +302,7 @@ export const REKENTOOL_OP_EIGEN_WEBSITE: PaginaInhoud = {
       id: "h-twee",
       titel: "Twee manieren om hem te tonen",
       kaarten: [
-        { titel: "Een link", tekst: "Elke rekentool heeft een eigen pagina. Zet hem achter een knop op je website, in je e-mailhandtekening of op social media.", meta: `Alle pakketten: ${rij("Rekentool op je website")[0]}` },
+        { titel: "Een link", tekst: "Elke rekentool heeft een eigen pagina. Zet hem achter een knop op je website, in je e-mailhandtekening of op social media.", meta: "Plus en Pro" },
         { titel: "Insluiten", tekst: "Met een stukje code sluit je de rekentool in op je eigen pagina. Hij staat dan midden op je pagina, in je eigen stijl.", meta: "Vanaf Pro" },
       ],
     },
@@ -327,7 +327,7 @@ export const REKENTOOL_OP_EIGEN_WEBSITE: PaginaInhoud = {
   ],
   faqs: [
     { vraag: "Werkt het op WordPress, Wix of Squarespace?", antwoord: "Ja. Insluiten werkt op elke website waarop je een stukje HTML kunt plaatsen. In Kostenplan staat een korte uitleg voor WordPress, Wix, Squarespace en Jouwweb." },
-    { vraag: "Is insluiten ook mogelijk in Gratis en Plus?", antwoord: "Nee, insluiten is onderdeel van Pro. In Gratis en Plus deel je de link naar je rekentool, bijvoorbeeld achter een knop op je website." },
+    { vraag: "Is insluiten ook mogelijk in Plus?", antwoord: "Nee, insluiten is onderdeel van Pro. In Plus deel je de link naar je rekentool, bijvoorbeeld achter een knop op je website." },
     { vraag: "Ik beheer mijn website niet zelf. Wat nu?", antwoord: "Geef de code door aan degene die je website beheert, of gebruik voorlopig alleen de link, bijvoorbeeld als knop in je menu." },
     { vraag: "Kan ik mijn rekentool tijdelijk uitzetten?", antwoord: "Ja. Zet hem op Gepauzeerd. Hij is dan niet meer zichtbaar voor klanten, en je instellingen blijven bewaard." },
   ],
@@ -376,7 +376,7 @@ export const REKENTOOL_TEMPLATES: PaginaInhoud = {
   faqs: [
     { vraag: "Zijn de prijzen in de templates echt?", antwoord: "Nee. Het zijn voorbeeldprijzen om mee te beginnen; ze staan in Kostenplan met het label voorbeeld. Je past ze aan naar je eigen prijzen." },
     { vraag: "Kan ik onderdelen toevoegen die er niet bij staan?", antwoord: "Ja. Je maakt zelf een onderdeel met eigen vragen en prijzen." },
-    { vraag: "Hoeveel onderdelen kan ik gebruiken?", antwoord: `In Gratis tot ${rij("Onderdelen")[0].replace("Tot ", "")}, in Plus en Pro onbeperkt.` },
+    { vraag: "Hoeveel onderdelen kan ik gebruiken?", antwoord: `In Gratis tot ${rij("Aantal onderdelen")[0].replace("Tot ", "")}, in Plus en Pro onbeperkt.` },
   ],
   slot: { titel: "Begin met een template", tekst: "Kies je onderdelen en zie hoe je klant de rekentool ziet." },
   links: [
