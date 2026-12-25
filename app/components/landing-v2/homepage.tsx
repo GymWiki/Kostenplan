@@ -1,9 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ListChecks, Euro, Palette, Globe, Moon, Hourglass, PhoneOff, Calculator, Inbox, FileText, Coins, Truck, Eye } from "lucide-react";
+import { ListChecks, Euro, Palette, Globe, Moon, Hourglass, Tag, Calculator, Inbox, FileText, Coins, Truck, Eye } from "lucide-react";
 import { V2Cta } from "@/app/components/landing-v2/cta";
 import { HeroDevices } from "@/app/components/landing-v2/devices";
-import { V2Prijzen } from "@/app/components/landing-v2/prijzen";
+import { V2Prijzen, V2Vergelijking } from "@/app/components/landing-v2/prijzen";
 import { V2Vragen } from "@/app/components/landing-v2/vragen";
 import { V2GoogleUitleg } from "@/app/components/landing-v2/google-uitleg";
 import { V2WebsiteInvoer } from "@/app/components/landing-v2/website-invoer";
@@ -18,45 +18,45 @@ const KAART = {
 const VRIJHEID = [
   {
     icoon: Coins,
-    titel: "Je eigen prijzen en werktempo",
-    tekst: "Zet je eigen materiaalprijzen erin, hoeveel je in een dagdeel doet en wat je per dagdeel rekent.",
+    titel: "Bepaal je eigen prijzen en werktempo",
+    tekst: "Stel je materiaalprijzen en tarieven per uur of dagdeel in en geef aan hoeveel werk je per uur of dagdeel uitvoert.",
   },
   {
     icoon: Truck,
-    titel: "Je eigen vaste kosten",
-    tekst: "Stel per onderdeel je voorrijkosten en transport in.",
+    titel: "Stel je eigen vaste kosten in",
+    tekst: "Voeg per onderdeel je eigen voorrij- en transportkosten toe, afgestemd op jouw bedrijfsvoering.",
   },
   {
     icoon: Eye,
     titel: "Jij bepaalt wat je klant ziet",
-    tekst: "Zet onderdelen aan of uit, wijzig de volgorde, voeg zelf een onderdeel toe en kies hoe je klant ze ziet: als kaarten, lijst of dropdown.",
+    tekst: "Voeg onderdelen toe, schakel ze in of uit, wijzig de volgorde en bepaal zelf hoe je ze presenteert: als kaarten, lijst of keuzemenu.",
   },
 ];
 
 const FLOW = [
-  { icoon: Calculator, titel: "Je klant berekent zijn prijs", tekst: "Op jouw website, met jouw prijzen." },
-  { icoon: Inbox, titel: "Jij krijgt de aanvraag", tekst: "Met maten, materiaal, prijs en gegevens." },
-  { icoon: FileText, titel: "Je stuurt offerte en factuur", tekst: "Eerst de offerte, na akkoord de factuur." },
+  { icoon: Calculator, titel: "Je klant berekent", tekst: "Op jouw website, met jouw tarieven." },
+  { icoon: Inbox, titel: "Jij ontvangt", tekst: "Een complete aanvraag met alle benodigde gegevens." },
+  { icoon: FileText, titel: "Jij handelt af", tekst: "Van conceptofferte tot definitieve factuur." },
 ];
 
 const PROBLEMEN = [
   {
     icoon: Moon,
     stijl: "licht",
-    titel: "Geen offertes meer uitrekenen na werktijd.",
-    tekst: "Je klant rekent zelf. Jij krijgt een aanvraag met een conceptofferte die je alleen nog controleert.",
+    titel: "Minder rekenwerk na werktijd",
+    tekst: "Je klant rekent zelf. Jij ontvangt een aanvraag met een conceptofferte die je alleen nog hoeft te controleren.",
   },
   {
     icoon: Hourglass,
     stijl: "zacht",
-    titel: "Minder tijd kwijt aan aanvragen die niets opleveren.",
-    tekst: "Je klant ziet de prijs voordat hij contact opneemt. Wie dan een aanvraag stuurt, weet wat het ongeveer kost.",
+    titel: "Minder tijd kwijt, meer concrete aanvragen",
+    tekst: "Je ontvangt direct een aanvraag met de projectwensen van je klant. Zo besteed je minder tijd aan het achterhalen van informatie en kun je sneller aan de slag.",
   },
   {
-    icoon: PhoneOff,
+    icoon: Tag,
     stijl: "donker",
-    titel: "Minder bellen over de prijs.",
-    tekst: "De prijsindicatie staat al op je website, dus een prijs komt niet meer als verrassing in het gesprek.",
+    titel: "Minder verrassingen over de prijs",
+    tekst: "Je klant heeft via jouw website al inzicht in de kosten, waardoor de prijs tijdens het gesprek niet meer als een verrassing komt.",
   },
 ];
 
@@ -64,26 +64,30 @@ const STAPPEN = [
   {
     icoon: ListChecks,
     anker: "onderdelen",
-    titel: "Kies je onderdelen",
-    tekst: "Vink aan wat je doet: schutting, bestrating, graszoden, vlonder. Je krijgt meteen een werkende rekentool met voorbeeldprijzen, zonder iets te hoeven bouwen.",
+    titel: "Kies je werkzaamheden",
+    tekst: "Selecteer de werkzaamheden die jouw bedrijf uitvoert, zoals het plaatsen van schuttingen, bestrating, graszoden of vlonders. Kostenplan stelt direct een werkende rekentool met voorbeeldprijzen voor je samen.",
+    noot: null,
   },
   {
     icoon: Euro,
     anker: "prijzen-instellen",
-    titel: "Vul je prijzen in",
-    tekst: "Zet je eigen materiaalprijzen erin, hoeveel je in een dagdeel doet en wat je per dagdeel rekent. Voorbeeldprijzen zijn gemarkeerd tot je ze hebt aangepast.",
+    titel: "Bepaal je eigen tarieven",
+    tekst: "Vul je eigen materiaalprijzen, uurloon en tarieven per dagdeel in. Voorbeeldprijzen blijven gemarkeerd totdat je ze hebt aangepast.",
+    noot: null,
   },
   {
     icoon: Palette,
     anker: "huisstijl",
-    titel: "Maak hem van jou",
-    tekst: "Vul je website in en Kostenplan haalt je logo en hoofdkleur op. Eigen logo en kleuren in een gepubliceerde rekentool zijn onderdeel van Plus en Pro.",
+    titel: "Personaliseer je rekentool",
+    tekst: "Vul je websiteadres in en Kostenplan haalt automatisch je logo en hoofdkleur op. Zo geef je de rekentool de vertrouwde uitstraling van jouw bedrijf.",
+    noot: "Beschikbaar met Plus en Pro.",
   },
   {
     icoon: Globe,
     anker: "website-plaatsen",
-    titel: "Zet hem op je website",
-    tekst: `Plaats de rekentool op je website of deel de link. Het werkt op elke website, bijvoorbeeld op ${WEBSITEBOUWERS.slice(0, -1).join(", ")} of ${WEBSITEBOUWERS.at(-1)}. Insluiten is onderdeel van Pro; een link werkt in elk pakket.`,
+    titel: "Zet de rekentool op je website",
+    tekst: `Integreer de rekentool eenvoudig op je website of deel deze via een link. Geschikt voor onder andere ${WEBSITEBOUWERS.slice(0, -1).join(", ")} en ${WEBSITEBOUWERS.at(-1)}.`,
+    noot: "Een link delen kan met Plus en Pro, integreren met Pro.",
   },
 ];
 
@@ -99,7 +103,7 @@ export function HomepageInhoud({ h1 = HOME_H1 }: { h1?: string }) {
           <section aria-labelledby="h-hero" className="mx-auto max-w-6xl px-4 pb-20 pt-10 sm:px-6 sm:pb-28 sm:pt-14">
             <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-14">
               <div className="flex flex-col items-start">
-                <p className="v2-eyebrow v2-in" style={{ ["--d" as string]: 0 }}>Rekentool voor vakspecialisten</p>
+                <p className="v2-eyebrow v2-in" style={{ ["--d" as string]: 0 }}>De rekentool voor vakspecialisten</p>
                 <h1 id="h-hero" className="mt-3 text-[2.5rem] leading-[1.06] sm:text-6xl lg:text-5xl">
                   {h1}
                 </h1>
@@ -143,11 +147,10 @@ export function HomepageInhoud({ h1 = HOME_H1 }: { h1?: string }) {
               })}
             </ul>
             <p className="mt-12 max-w-2xl text-lg v2-ink2">
-              Met een rekentool op je website ziet je klant de prijs voordat hij contact opneemt. Dat scheelt rekenwerk en telefoontjes.{" "}
+              Laat klanten zelf de kosten van hun project berekenen op jouw website. Minder rekenwerk, minder telefoontjes en vooraf duidelijkheid over de prijs.{" "}
               <Link href="/features/prijsindicatie-tool" className="v2-link">
-                Hoe een prijsindicatie werkt
+                Ontdek hoe het werkt.
               </Link>
-              .
             </p>
           </div>
         </section>
@@ -155,9 +158,17 @@ export function HomepageInhoud({ h1 = HOME_H1 }: { h1?: string }) {
         {/* ZO WERKT HET: een echte volgorde, dus een verticale lijn */}
         <section id="zo-werkt-het" aria-labelledby="h-zo" className="v2-soft">
           <div className="mx-auto grid max-w-6xl gap-12 px-4 py-20 sm:px-6 sm:py-28 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-20">
-            <h2 id="h-zo" className="text-4xl leading-[1.05] sm:text-5xl lg:sticky lg:top-28 lg:self-start">
-              In vier stappen staat je rekentool online
-            </h2>
+            <div className="lg:sticky lg:top-28 lg:self-start">
+              <h2 id="h-zo" className="text-4xl leading-[1.05] sm:text-5xl">
+                In vier eenvoudige stappen jouw eigen rekentool online
+              </h2>
+              <p className="mt-5 max-w-md text-lg v2-ink2">Geen technische kennis nodig. Stel eenvoudig je eigen rekentool samen, volledig afgestemd op jouw bedrijf.</p>
+              <div className="mt-8 w-full sm:w-auto">
+                <V2Cta href="/probeer" bron="stappen" className="w-full sm:w-auto">
+                  Probeer het gratis
+                </V2Cta>
+              </div>
+            </div>
             <ol className="v2-lijn-v flex flex-col gap-10">
               {STAPPEN.map((s, i) => (
                 <li key={s.titel} id={s.anker} style={{ ["--i" as string]: i }} className="v2-onthul relative z-10 flex gap-6">
@@ -167,6 +178,7 @@ export function HomepageInhoud({ h1 = HOME_H1 }: { h1?: string }) {
                   <div className="pt-1.5">
                     <h3 className="text-xl">{s.titel}</h3>
                     <p className="mt-2 max-w-xl text-base leading-relaxed v2-ink2">{s.tekst}</p>
+                    {s.noot && <p className="mt-2 text-sm italic v2-ink2">{s.noot}</p>}
                   </div>
                 </li>
               ))}
@@ -179,9 +191,9 @@ export function HomepageInhoud({ h1 = HOME_H1 }: { h1?: string }) {
           <div className="mx-auto grid max-w-6xl gap-x-14 px-4 py-20 sm:px-6 sm:py-28 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-rows-[auto_auto] lg:content-center lg:py-16">
             <div className="lg:self-end">
               <h2 id="h-editor" className="max-w-2xl text-4xl leading-[1.05] sm:text-5xl">
-                Zo gemaakt, helemaal van jou
+                Eenvoudig ingesteld, volledig van jou
               </h2>
-              <p className="mt-6 max-w-2xl text-lg v2-ink2">Kies je onderdelen en je ziet meteen je rekentool, zoals je klant hem ziet. Daarna stel je alles zelf in.</p>
+              <p className="mt-6 max-w-2xl text-lg v2-ink2">Stel je eigen rekentool samen en zie direct hoe deze eruitziet voor jouw klant. Van tarieven tot uitstraling: jij bepaalt.</p>
             </div>
 
             <div
@@ -190,7 +202,7 @@ export function HomepageInhoud({ h1 = HOME_H1 }: { h1?: string }) {
               <div>
                 <div className="ed-mon">
                   <div className="ed-mon-body">
-                    <Image src="/landing/editor-desktop.webp" alt="De editor van Kostenplan op een computerscherm: links de rekentool zoals je klant die ziet, rechts de instellingen van het onderdeel Bestrating en terras met materialen, prijzen, werktempo en vaste kosten" width={1920} height={1120} unoptimized sizes="(min-width: 1024px) 700px, 100vw" />
+                    <Image src="/landing/editor-desktop.webp" alt="De editor van Kostenplan op een computerscherm: links de rekentool zoals je klant die ziet, rechts de instellingen van het onderdeel Bestrating en terras met materialen, prijzen, werktempo en vaste kosten" width={1920} height={1110} unoptimized sizes="(min-width: 1024px) 700px, 100vw" />
                   </div>
                   <div className="ed-neck" />
                   <div className="ed-base" />
@@ -221,16 +233,15 @@ export function HomepageInhoud({ h1 = HOME_H1 }: { h1?: string }) {
         {/* KLANT EN AANVRAAG */}
         <section id="aanvragen" aria-labelledby="h-klant" className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
           <h2 id="h-klant" className="max-w-3xl text-4xl leading-[1.05] sm:text-5xl">
-            Hij rekent op jouw site. Ook als jij niet werkt.
+            Jouw rekentool werkt door, ook buiten werktijd.
           </h2>
           <div className="mt-8 flex max-w-2xl flex-col gap-5 text-lg v2-ink2">
-            <p>Je klant berekent in een minuut zijn prijs op jouw website en stuurt een aanvraag, ook ’s avonds en in het weekend. Jij hoeft niet te bellen en niets uit te rekenen.</p>
+            <p>Je klant berekent eenvoudig zelf de kosten van zijn project op jouw website en verstuurt direct een aanvraag, ook ’s avonds en in het weekend. Zo bespaar jij tijd op rekenwerk en klantcontact.</p>
+            <p>Je ontvangt een complete aanvraag met de afmetingen, materiaalkeuzes, prijsindicatie en klantgegevens. Je hoeft de conceptofferte alleen nog te controleren, eventueel aan te passen en te versturen. Na akkoord zet je een offerte eenvoudig om in een factuur, allemaal binnen Kostenplan.</p>
             <p>
-              Een aanvraag komt binnen met alles wat je nodig hebt: de maten, het gekozen materiaal, de prijs die je klant al gezien heeft en zijn gegevens. Jij past de conceptofferte aan en verstuurt hem pas als hij klopt. Na akkoord van je klant maak je er in Kostenplan de factuur van.{" "}
               <Link href="/online-offerte-maken" className="v2-link">
-                Online offerte maken
+                Ontdek hoe je eenvoudig online offertes maakt.
               </Link>
-              .
             </p>
             <p className="text-sm">Aanvragen, offertes en facturen zijn onderdeel van Plus en Pro.</p>
           </div>
@@ -254,9 +265,10 @@ export function HomepageInhoud({ h1 = HOME_H1 }: { h1?: string }) {
         <section id="prijzen" aria-labelledby="h-prijzen" className="border-t v2-bd">
           <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
             <h2 id="h-prijzen" className="mb-4 text-4xl leading-[1.05] sm:text-5xl">
-              Wat Kostenplan kost
+              Kies het pakket dat bij jouw bedrijf past
             </h2>
             <V2Prijzen />
+            <V2Vergelijking />
           </div>
         </section>
 

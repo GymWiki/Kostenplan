@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   // NEXT_PUBLIC_APP_URL niet gezet is — zie app/lib/url.ts.
   metadataBase: new URL(getSiteUrl()),
   title: {
-    default: "Kostenplan — Rekentool voor hoveniers",
+    default: "Kostenplan — De rekentool voor vakspecialisten",
     template: "%s · Kostenplan",
   },
   description:
