@@ -18,18 +18,18 @@ const KAART = {
 const VRIJHEID = [
   {
     icoon: Coins,
-    titel: "Je eigen prijzen en werktempo",
-    tekst: "Zet je eigen materiaalprijzen erin, hoeveel je in een dagdeel doet en wat je per dagdeel rekent.",
+    titel: "Bepaal je eigen prijzen en werktempo",
+    tekst: "Stel je materiaalprijzen en tarieven per uur of dagdeel in en geef aan hoeveel werk je per uur of dagdeel uitvoert.",
   },
   {
     icoon: Truck,
-    titel: "Je eigen vaste kosten",
-    tekst: "Stel per onderdeel je voorrijkosten en transport in.",
+    titel: "Stel je eigen vaste kosten in",
+    tekst: "Voeg per onderdeel je eigen voorrij- en transportkosten toe, afgestemd op jouw bedrijfsvoering.",
   },
   {
     icoon: Eye,
     titel: "Jij bepaalt wat je klant ziet",
-    tekst: "Zet onderdelen aan of uit, wijzig de volgorde, voeg zelf een onderdeel toe en kies hoe je klant ze ziet: als kaarten, lijst of dropdown.",
+    tekst: "Voeg onderdelen toe, schakel ze in of uit, wijzig de volgorde en bepaal zelf hoe je ze presenteert: als kaarten, lijst of keuzemenu.",
   },
 ];
 
@@ -191,9 +191,9 @@ export function HomepageInhoud({ h1 = HOME_H1 }: { h1?: string }) {
           <div className="mx-auto grid max-w-6xl gap-x-14 px-4 py-20 sm:px-6 sm:py-28 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-rows-[auto_auto] lg:content-center lg:py-16">
             <div className="lg:self-end">
               <h2 id="h-editor" className="max-w-2xl text-4xl leading-[1.05] sm:text-5xl">
-                Zo gemaakt, helemaal van jou
+                Eenvoudig ingesteld, volledig van jou
               </h2>
-              <p className="mt-6 max-w-2xl text-lg v2-ink2">Kies je onderdelen en je ziet meteen je rekentool, zoals je klant hem ziet. Daarna stel je alles zelf in.</p>
+              <p className="mt-6 max-w-2xl text-lg v2-ink2">Stel je eigen rekentool samen en zie direct hoe deze eruitziet voor jouw klant. Van tarieven tot uitstraling: jij bepaalt.</p>
             </div>
 
             <div

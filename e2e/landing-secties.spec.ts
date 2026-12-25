@@ -11,7 +11,7 @@ test("volgorde van de secties; ankers uit de navigatie en oude ankerlinks bestaa
   expect(koppen).toEqual([
     "Meer tijd voor je vak",
     "In vier eenvoudige stappen jouw eigen rekentool online",
-    "Zo gemaakt, helemaal van jou",
+    "Eenvoudig ingesteld, volledig van jou",
     "Hij rekent op jouw site. Ook als jij niet werkt.",
     "Wat Kostenplan kost",
     "Vragen van vakspecialisten",
