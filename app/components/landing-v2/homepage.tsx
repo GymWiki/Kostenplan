@@ -103,7 +103,7 @@ export function HomepageInhoud({ h1 = HOME_H1 }: { h1?: string }) {
           <section aria-labelledby="h-hero" className="mx-auto max-w-6xl px-4 pb-20 pt-10 sm:px-6 sm:pb-28 sm:pt-14">
             <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-14">
               <div className="flex flex-col items-start">
-                <p className="v2-eyebrow v2-in" style={{ ["--d" as string]: 0 }}>Rekentool voor vakspecialisten</p>
+                <p className="v2-eyebrow v2-in" style={{ ["--d" as string]: 0 }}>De rekentool voor vakspecialisten</p>
                 <h1 id="h-hero" className="mt-3 text-[2.5rem] leading-[1.06] sm:text-6xl lg:text-5xl">
                   {h1}
                 </h1>
@@ -202,7 +202,7 @@ export function HomepageInhoud({ h1 = HOME_H1 }: { h1?: string }) {
               <div>
                 <div className="ed-mon">
                   <div className="ed-mon-body">
-                    <Image src="/landing/editor-desktop.webp" alt="De editor van Kostenplan op een computerscherm: links de rekentool zoals je klant die ziet, rechts de instellingen van het onderdeel Bestrating en terras met materialen, prijzen, werktempo en vaste kosten" width={1920} height={1120} unoptimized sizes="(min-width: 1024px) 700px, 100vw" />
+                    <Image src="/landing/editor-desktop.webp" alt="De editor van Kostenplan op een computerscherm: links de rekentool zoals je klant die ziet, rechts de instellingen van het onderdeel Bestrating en terras met materialen, prijzen, werktempo en vaste kosten" width={1920} height={1110} unoptimized sizes="(min-width: 1024px) 700px, 100vw" />
                   </div>
                   <div className="ed-neck" />
                   <div className="ed-base" />
