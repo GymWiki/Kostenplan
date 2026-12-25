@@ -10,7 +10,7 @@ test("volgorde van de secties; ankers uit de navigatie en oude ankerlinks bestaa
   const koppen = await page.locator("main h2").allTextContents();
   expect(koppen).toEqual([
     "Meer tijd voor je vak",
-    "In vier stappen staat je rekentool online",
+    "In vier eenvoudige stappen jouw eigen rekentool online",
     "Zo gemaakt, helemaal van jou",
     "Hij rekent op jouw site. Ook als jij niet werkt.",
     "Wat Kostenplan kost",

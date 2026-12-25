@@ -64,26 +64,30 @@ const STAPPEN = [
   {
     icoon: ListChecks,
     anker: "onderdelen",
-    titel: "Kies je onderdelen",
-    tekst: "Vink aan wat je doet: schutting, bestrating, graszoden, vlonder. Je krijgt meteen een werkende rekentool met voorbeeldprijzen, zonder iets te hoeven bouwen.",
+    titel: "Kies je werkzaamheden",
+    tekst: "Selecteer de werkzaamheden die jouw bedrijf uitvoert, zoals het plaatsen van schuttingen, bestrating, graszoden of vlonders. Kostenplan stelt direct een werkende rekentool met voorbeeldprijzen voor je samen.",
+    noot: null,
   },
   {
     icoon: Euro,
     anker: "prijzen-instellen",
-    titel: "Vul je prijzen in",
-    tekst: "Zet je eigen materiaalprijzen erin, hoeveel je in een dagdeel doet en wat je per dagdeel rekent. Voorbeeldprijzen zijn gemarkeerd tot je ze hebt aangepast.",
+    titel: "Bepaal je eigen tarieven",
+    tekst: "Vul je eigen materiaalprijzen, uurloon en tarieven per dagdeel in. Voorbeeldprijzen blijven gemarkeerd totdat je ze hebt aangepast.",
+    noot: null,
   },
   {
     icoon: Palette,
     anker: "huisstijl",
-    titel: "Maak hem van jou",
-    tekst: "Vul je website in en Kostenplan haalt je logo en hoofdkleur op. Eigen logo en kleuren in een gepubliceerde rekentool zijn onderdeel van Plus en Pro.",
+    titel: "Personaliseer je rekentool",
+    tekst: "Vul je websiteadres in en Kostenplan haalt automatisch je logo en hoofdkleur op. Zo geef je de rekentool de vertrouwde uitstraling van jouw bedrijf.",
+    noot: "Beschikbaar met Plus en Pro.",
   },
   {
     icoon: Globe,
     anker: "website-plaatsen",
-    titel: "Zet hem op je website",
-    tekst: `Plaats de rekentool op je website of deel de link. Het werkt op elke website, bijvoorbeeld op ${WEBSITEBOUWERS.slice(0, -1).join(", ")} of ${WEBSITEBOUWERS.at(-1)}. Insluiten is onderdeel van Pro; een link werkt in elk pakket.`,
+    titel: "Zet de rekentool op je website",
+    tekst: `Integreer de rekentool eenvoudig op je website of deel deze via een link. Geschikt voor onder andere ${WEBSITEBOUWERS.slice(0, -1).join(", ")} en ${WEBSITEBOUWERS.at(-1)}.`,
+    noot: "Een link delen kan met Plus en Pro, integreren met Pro.",
   },
 ];
 
@@ -154,9 +158,17 @@ export function HomepageInhoud({ h1 = HOME_H1 }: { h1?: string }) {
         {/* ZO WERKT HET: een echte volgorde, dus een verticale lijn */}
         <section id="zo-werkt-het" aria-labelledby="h-zo" className="v2-soft">
           <div className="mx-auto grid max-w-6xl gap-12 px-4 py-20 sm:px-6 sm:py-28 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-20">
-            <h2 id="h-zo" className="text-4xl leading-[1.05] sm:text-5xl lg:sticky lg:top-28 lg:self-start">
-              In vier stappen staat je rekentool online
-            </h2>
+            <div className="lg:sticky lg:top-28 lg:self-start">
+              <h2 id="h-zo" className="text-4xl leading-[1.05] sm:text-5xl">
+                In vier eenvoudige stappen jouw eigen rekentool online
+              </h2>
+              <p className="mt-5 max-w-md text-lg v2-ink2">Geen technische kennis nodig. Stel eenvoudig je eigen rekentool samen, volledig afgestemd op jouw bedrijf.</p>
+              <div className="mt-8 w-full sm:w-auto">
+                <V2Cta href="/probeer" bron="stappen" className="w-full sm:w-auto">
+                  Probeer het gratis
+                </V2Cta>
+              </div>
+            </div>
             <ol className="v2-lijn-v flex flex-col gap-10">
               {STAPPEN.map((s, i) => (
                 <li key={s.titel} id={s.anker} style={{ ["--i" as string]: i }} className="v2-onthul relative z-10 flex gap-6">
@@ -166,6 +178,7 @@ export function HomepageInhoud({ h1 = HOME_H1 }: { h1?: string }) {
                   <div className="pt-1.5">
                     <h3 className="text-xl">{s.titel}</h3>
                     <p className="mt-2 max-w-xl text-base leading-relaxed v2-ink2">{s.tekst}</p>
+                    {s.noot && <p className="mt-2 text-sm italic v2-ink2">{s.noot}</p>}
                   </div>
                 </li>
               ))}
