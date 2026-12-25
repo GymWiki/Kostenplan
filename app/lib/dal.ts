@@ -223,6 +223,8 @@ export async function canCreateTool(companyId: string, tier: ReturnType<typeof e
 // "aantal <= limiet" (mag niet over de limiet heen, mag er wel gelijk aan
 // zijn).
 export async function canPublishTool(companyId: string, tier: ReturnType<typeof effectiveTier>) {
+  // Gratis is alleen een voorbeeldweergave: publiceren kan met Plus en Pro.
+  if (!PLAN_LIMITS[tier].publiceren) return false;
   const limiet = PLAN_LIMITS[tier].maxActiveTools;
   if (limiet === null) return true;
   // Een voorbeeld van ons team telt niet mee voor de limiet.
@@ -276,6 +278,12 @@ const PUBLIEKE_TOOL_INCLUDE = {
   activeCalculatorConfig: true,
 };
 
+// Publieke routes tonen niets van een Gratis-bedrijf (alleen een voorbeeldweergave in de editor); een voorbeeld van ons team blijft zichtbaar.
+function alleenMetPublicatie<T extends { previewVerlooptOp: Date | null; company: Parameters<typeof effectiveTier>[0] }>(tool: T | null): T | null {
+  if (!tool) return null;
+  return PLAN_LIMITS[effectiveTier(tool.company)].publiceren || tool.previewVerlooptOp ? tool : null;
+}
+
 // Resolvet een Tool voor de canonieke publieke route
 // (/t/[bedrijfsslug]/[toolslug]) — geen auth. Geeft bewust ook een
 // niet-gepubliceerde tool terug (i.p.v. meteen null): de aanroepende pagina
@@ -284,14 +292,14 @@ const PUBLIEKE_TOOL_INCLUDE = {
 // een kale 404 — zie ToolStatus in schema.prisma). Alleen (soft-)verwijderde
 // tools zijn hier nooit bereikbaar.
 export async function getToolForPublicRoute(bedrijfsSlug: string, toolSlug: string) {
-  return prisma.tool.findFirst({
+  return alleenMetPublicatie(await prisma.tool.findFirst({
     where: {
       slug: toolSlug,
       deletedAt: null,
       company: { slug: bedrijfsSlug },
     },
     include: PUBLIEKE_TOOL_INCLUDE,
-  });
+  }));
 }
 
 // Legacy-compatibiliteit voor /portaal/[slug]: bestaande klanten kunnen deze
@@ -310,7 +318,7 @@ export async function getLegacyToolForCompanySlug(companySlug: string) {
     orderBy: { order: "asc" },
     include: PUBLIEKE_TOOL_INCLUDE,
   });
-  return tool;
+  return alleenMetPublicatie(tool);
 }
 
 // Voor het publiceren van de snapshot: zoals getToolForEmbed, maar óók een
@@ -327,10 +335,10 @@ export async function getToolForSnapshot(toolId: string) {
 // kan de embedpagina zelf de nette "niet beschikbaar"-status tonen i.p.v.
 // een kale 404.
 export async function getToolForEmbed(toolId: string) {
-  return prisma.tool.findFirst({
+  return alleenMetPublicatie(await prisma.tool.findFirst({
     where: { id: toolId, deletedAt: null },
     include: PUBLIEKE_TOOL_INCLUDE,
-  });
+  }));
 }
 
 // Levering B: haalt de MaterialCategory/MaterialOption-opties op waar de

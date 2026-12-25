@@ -17,13 +17,15 @@ import type { BillingInterval, SubscriptionTier } from "@/app/generated/prisma/c
 
 const VERLIES_PLUS = [
   "Onbeperkt aantal onderdelen — terug naar maximaal 10",
-  "Eigen logo en merkkleuren — terug naar de standaard Kostenplan-huisstijl",
-  "De “Vraag offerte aan”-knop en je aanvragenoverzicht verdwijnen",
+  "Eigen logo en huisstijl — terug naar de standaard Kostenplan-huisstijl",
+  "Je rekentool op je website, klantaanvragen, offertes en facturen verdwijnen (Gratis is alleen een voorbeeldweergave)",
+  "Persoonlijke ondersteuning binnen 3 werkdagen",
 ];
 
 const VERLIES_PRO_EXTRA = [
-  "Rekentool op je eigen website insluiten",
-  "Prioriteit bij support",
+  "Rekentool direct insluiten op je website",
+  "Onderhoud van je inventaris door Kostenplan",
+  "Persoonlijke ondersteuning op dezelfde werkdag",
 ];
 
 const REDEN_OPTIES: { value: string; label: string }[] = [
