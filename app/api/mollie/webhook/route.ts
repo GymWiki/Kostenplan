@@ -1,9 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
-import type { Payment, Subscription } from "@mollie/api-client";
+import type { Subscription } from "@mollie/api-client";
 import { getMollieClient, getMollieWebhookUrl } from "@/app/lib/mollie";
 import { prisma } from "@/app/lib/prisma";
-import { MOLLIE_INTERVAL, PRIJZEN } from "@/app/lib/subscription";
-import { parseMollieMetadata, type ParsedMollieMetadata } from "@/app/lib/mollie-metadata";
+import { activeerMetSlot } from "@/app/lib/mollie-activeren";
+import { MOLLIE_INTERVAL } from "@/app/lib/subscription";
+import { parseMollieMetadata } from "@/app/lib/mollie-metadata";
 import type { MollieSubscriptionStatus, SubscriptionTier } from "@/app/generated/prisma/client";
 
 // Mollie calls this with a form-encoded body containing only the payment id
@@ -35,8 +36,22 @@ export async function POST(request: NextRequest) {
         customerId: payment.customerId,
       });
       await syncSubscriptionStatus(payment.customerId, subscription);
+    } else if (payment.sequenceType === "first" && ["failed", "expired", "canceled"].includes(payment.status)) {
+      console.warn("Mollie webhook: eerste betaling mislukt", { paymentId: payment.id, status: payment.status });
     } else if (payment.status === "paid" && payment.sequenceType === "first") {
-      await activateSubscription(payment, request.nextUrl.origin);
+      const uitslag = await activeerMetSlot(payment, getMollieWebhookUrl(request.nextUrl.origin), (a) =>
+        mollie.customerSubscriptions.create({
+          customerId: a.customerId,
+          amount: { currency: "EUR", value: a.bedrag.toFixed(2) },
+          interval: MOLLIE_INTERVAL[a.interval],
+          description: `Kostenplan ${a.plan} (${a.interval === "JAARLIJKS" ? "jaarlijks" : "maandelijks"})`,
+          mandateId: a.mandateId,
+          webhookUrl: a.webhookUrl,
+          metadata: { companyId: a.companyId, plan: a.plan, interval: a.interval },
+        })
+      );
+      // Geen persoonsgegevens of tokens in het logboek: alleen het betaal-id en de reden.
+      if (!uitslag.ok && uitslag.reden !== "al-geactiveerd") console.error("Mollie webhook: betaling niet geactiveerd", { paymentId: payment.id, reden: uitslag.reden });
     }
   } catch (error) {
     // Mollie retries on any non-2xx response — logging and returning 200
@@ -46,62 +61,6 @@ export async function POST(request: NextRequest) {
   }
 
   return NextResponse.json({ received: true });
-}
-
-// Vertaalt geparste metadata (companyId óf legacy userId) naar een echt
-// companyId. Zie de toelichting bij migratedFromUserId in schema.prisma.
-async function resolveCompanyId(metadata: ParsedMollieMetadata) {
-  if (metadata.companyId) return metadata.companyId;
-  if (!metadata.legacyUserId) return null;
-
-  const company = await prisma.company.findUnique({
-    where: { migratedFromUserId: metadata.legacyUserId },
-    select: { id: true },
-  });
-  return company?.id ?? null;
-}
-
-async function activateSubscription(payment: Payment, fallbackBaseUrl: string) {
-  const metadata = parseMollieMetadata(payment.metadata);
-  if (!metadata || !payment.customerId || !payment.mandateId) {
-    console.error("Mollie webhook: eerste betaling gemarkeerd betaald maar metadata/mandaat ontbreekt", {
-      paymentId: payment.id,
-    });
-    return;
-  }
-
-  const companyId = await resolveCompanyId(metadata);
-  if (!companyId) {
-    console.error("Mollie webhook: kon geen company vinden voor eerste betaling", {
-      paymentId: payment.id,
-      metadata,
-    });
-    return;
-  }
-
-  const { plan, interval } = metadata;
-  const bedrag = PRIJZEN[plan][interval];
-
-  const subscription = await getMollieClient().customerSubscriptions.create({
-    customerId: payment.customerId,
-    amount: { currency: "EUR", value: bedrag.toFixed(2) },
-    interval: MOLLIE_INTERVAL[interval],
-    description: `Kostenplan ${plan} (${interval === "JAARLIJKS" ? "jaarlijks" : "maandelijks"})`,
-    mandateId: payment.mandateId,
-    webhookUrl: getMollieWebhookUrl(fallbackBaseUrl),
-    metadata: { companyId, plan, interval },
-  });
-
-  await prisma.company.update({
-    where: { id: companyId },
-    data: {
-      subscriptionTier: plan,
-      subscriptionStatus: "ACTIVE",
-      billingInterval: interval,
-      mollieSubscriptionId: subscription.id,
-      huidigePeriodeEind: subscription.nextPaymentDate ? new Date(subscription.nextPaymentDate) : null,
-    },
-  });
 }
 
 const STATUS_MAP: Record<Subscription["status"], MollieSubscriptionStatus> = {
