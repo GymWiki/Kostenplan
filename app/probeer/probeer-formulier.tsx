@@ -86,7 +86,7 @@ export function ProbeerFormulier({ siteStart }: { siteStart: string }) {
   const [opnieuw, setOpnieuw] = useState(false);
   const [site, setSite] = useState(siteStart);
   const [gekozen, setGekozen] = useState<string[]>(STANDAARD_GEKOZEN);
-  const [tarief, setTarief] = useState("180");
+  const [tarief, setTarief] = useState("");
   const [fout, setFout] = useState<string | null>(null);
   const [bezig, setBezig] = useState(false);
   const [ophalen, setOphalen] = useState<string | null>(null);

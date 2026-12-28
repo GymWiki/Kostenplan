@@ -57,7 +57,8 @@ export default async function ToolsOverzichtPage({
       tools={tools.map((t, i) => ({
         id: t.id,
         naam: t.naam,
-        live: t.status === "GEPUBLICEERD",
+        // Zonder Plus of Pro is een rekentool alleen een voorbeeld: hij staat dan nooit echt op je website.
+        live: t.status === "GEPUBLICEERD" && PLAN_LIMITS[tier].publiceren,
         voorbeeld: isPreviewBeperkt(previewStatus(t.previewVerlooptOp, tier)) ? previewTekst(previewStatus(t.previewVerlooptOp, tier)) : undefined,
         aantalWerkzaamheden: t._count.products,
         leadsDezeMaand: perTool.get(t.id) ?? 0,

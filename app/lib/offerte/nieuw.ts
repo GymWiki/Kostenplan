@@ -2,7 +2,7 @@ import { stelMinimumExactIn } from "./minimum";
 import type { Lead } from "@/app/generated/prisma/client";
 import type { LeadSnapshot } from "@/app/lib/leads";
 import { termijnenVoor, voorwaardenTeksten, type OfferteGegevensWaarden } from "./gegevens";
-import { leegAdres, type OfferteAfzender, type OfferteInhoud } from "./model";
+import { leegAdres, type Adres, type OfferteAfzender, type OfferteInhoud } from "./model";
 import { bouwOfferteUitLead } from "./uit-lead";
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -33,6 +33,19 @@ export function afzenderUit(g: OfferteGegevensWaarden, huisstijl: { kleur: strin
   };
 }
 
+// Het adres dat de klant in de rekentool invulde, als offerte-adres ("Voorstraat 5", "8011 AB", "Zwolle").
+// Leeg als de aanvraag geen (gevonden) adres heeft.
+export function adresUitSnapshot(snapshot: unknown): Adres {
+  const l = (snapshot as LeadSnapshot | null)?.locatie;
+  if (!l || !l.straat || !l.huisnummer) return leegAdres();
+  const pc = (l.postcode ?? "").replace(/\s/g, "");
+  return {
+    straat: `${l.straat} ${l.huisnummer}${l.toevoeging ? ` ${l.toevoeging}` : ""}`.trim(),
+    postcode: /^\d{4}[A-Za-z]{2}$/.test(pc) ? `${pc.slice(0, 4)} ${pc.slice(4).toUpperCase()}` : l.postcode ?? "",
+    plaats: l.plaats ?? "",
+  };
+}
+
 // Bouwt de inhoud van een nieuwe offerte (versie 1) uit een aanvraag en de
 // offertegegevens/standaarden van het bedrijf.
 export function bouwInhoudUitLead({
@@ -48,6 +61,7 @@ export function bouwInhoudUitLead({
   huisstijl: { kleur: string; lettertype: string };
   nu?: Date;
 }): { inhoud: OfferteInhoud; waarschuwingen: string[] } {
+  const adres = adresUitSnapshot(lead.snapshot);
   const bouw = bouwOfferteUitLead(lead.snapshot as unknown as LeadSnapshot, { btwStandaard: gegevens.btwStandaard });
   const geldigTot = new Date(nu);
   geldigTot.setDate(geldigTot.getDate() + gegevens.geldigheidDagen);
@@ -57,7 +71,7 @@ export function bouwInhoudUitLead({
     datum: iso(nu),
     geldigTot: iso(geldigTot),
     afzender: afzenderUit(gegevens, huisstijl),
-    klant: { type: "particulier", naam: lead.naam, bedrijfsnaam: "", adres: leegAdres(), email: lead.email, telefoon: lead.telefoonnummer ?? "" },
+    klant: { type: "particulier", naam: lead.naam, bedrijfsnaam: "", adres, email: lead.email, telefoon: lead.telefoonnummer ?? "" },
     projectadresGelijk: true,
     projectadres: leegAdres(),
     onderwerp: bouw.onderwerp,
