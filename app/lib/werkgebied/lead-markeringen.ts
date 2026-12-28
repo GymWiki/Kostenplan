@@ -1,7 +1,7 @@
 import type { LeadSnapshot } from "@/app/lib/leads";
 import { LABEL_BUITEN_WERKGEBIED, LABEL_NIET_GECONTROLEERD, LABEL_ONDER_MINIMUM } from "./teksten";
 
-// Wat een lead aan werkgebied-markeringen heeft, voor labels en het filter in Leads.
+// Wat een aanvraag aan werkgebied-markeringen heeft, voor labels en het filter in Leads.
 export type MarkeringSoort = "BUITEN_WERKGEBIED" | "ONDER_MINIMUM" | "WERKGEBIED_NIET_GECONTROLEERD";
 
 export const MARKERING_LABELS: Record<MarkeringSoort, string> = {
@@ -11,7 +11,7 @@ export const MARKERING_LABELS: Record<MarkeringSoort, string> = {
 };
 
 export const MARKERING_FILTER_OPTIES: { waarde: string; label: string; soort: MarkeringSoort | null }[] = [
-  { waarde: "alle", label: "Alle leads", soort: null },
+  { waarde: "alle", label: "Alle aanvragen", soort: null },
   { waarde: "buiten", label: LABEL_BUITEN_WERKGEBIED, soort: "BUITEN_WERKGEBIED" },
   { waarde: "minimum", label: LABEL_ONDER_MINIMUM, soort: "ONDER_MINIMUM" },
   { waarde: "niet-gecontroleerd", label: LABEL_NIET_GECONTROLEERD, soort: "WERKGEBIED_NIET_GECONTROLEERD" },

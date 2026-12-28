@@ -10,12 +10,13 @@ import { FACTUUR_STATUS_LABEL, titelVan, type FactuurInhoud } from "@/app/lib/fa
 import type { FactuurStatus } from "@/app/generated/prisma/client";
 
 // De online factuur voor de klant: bekijken, PDF downloaden, betaalgegevens kopiëren en de betaallink openen.
-export function FactuurPubliek({ token, inhoud, status, totaalInclCenten, betaaldCenten, contact }: { token: string; inhoud: FactuurInhoud; status: FactuurStatus; totaalInclCenten: number; betaaldCenten: number; contact: { naam: string; telefoon: string; email: string } }) {
+export function FactuurPubliek({ token, inhoud, status, totaalInclCenten, betaaldCenten, gecrediteerdCenten = 0, contact }: { gecrediteerdCenten?: number; token: string; inhoud: FactuurInhoud; status: FactuurStatus; totaalInclCenten: number; betaaldCenten: number; contact: { naam: string; telefoon: string; email: string } }) {
   const f = inhoud.factuur;
   const a = inhoud.afzender;
   const credit = f.soort === "creditnota";
   const t = berekenTotalen(inhoud);
-  const openstaand = Math.max(0, totaalInclCenten - betaaldCenten);
+  const openstaand = Math.max(0, totaalInclCenten - betaaldCenten - gecrediteerdCenten);
+  const dagenTeLaat = !credit && openstaand > 0 && f.vervaldatum ? Math.round((Date.now() - Date.parse(`${String(f.vervaldatum).slice(0, 10)}T00:00:00Z`)) / 86_400_000) : 0;
   const betaald = status === "BETAALD" || (!credit && openstaand === 0);
   const [gekopieerd, setGekopieerd] = useState<string | null>(null);
   const kopieer = async (sleutel: string, tekst: string) => {
@@ -27,11 +28,11 @@ export function FactuurPubliek({ token, inhoud, status, totaalInclCenten, betaal
       // klembord niet beschikbaar
     }
   };
-  const rij = (sleutel: string, label: string, waarde: string) => (
+  const rij = (sleutel: string, label: string, waarde: string, toon?: string) => (
     <div key={sleutel} className="flex items-center justify-between gap-3 border-b border-neutral-200 py-2.5 last:border-b-0">
       <div className="min-w-0">
         <div className="text-xs text-neutral-500">{label}</div>
-        <div className="break-words font-semibold text-neutral-900">{waarde}</div>
+        <div className="break-words font-semibold text-neutral-900">{toon ?? waarde}</div>
       </div>
       <button type="button" onClick={() => void kopieer(sleutel, waarde)} aria-label={`${label} kopiëren`} className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-neutral-200 text-neutral-700 hover:bg-neutral-50">
         {gekopieerd === sleutel ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
@@ -64,6 +65,8 @@ export function FactuurPubliek({ token, inhoud, status, totaalInclCenten, betaal
           ) : (
             <p className="text-neutral-700">
               Graag <strong>{formatCents(openstaand)}</strong> betalen vóór <strong>{formatDatum(f.vervaldatum)}</strong>.
+              {gecrediteerdCenten > 0 ? ` Hierin is al ${formatCents(gecrediteerdCenten)} verrekend met een creditnota.` : ""}
+              {dagenTeLaat > 0 ? <span className="mt-1 block font-semibold text-red-700">Deze factuur is {dagenTeLaat} {dagenTeLaat === 1 ? "dag" : "dagen"} te laat. Wil je hem zo snel mogelijk betalen?</span> : null}
             </p>
           )}
           <a href={`/f/${token}/pdf`} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-5 text-base font-semibold text-white" style={{ background: a.kleur }}>
@@ -76,7 +79,7 @@ export function FactuurPubliek({ token, inhoud, status, totaalInclCenten, betaal
             <h2 className="mb-1 font-bold">Betaalgegevens</h2>
             {rij("iban", "IBAN", a.iban)}
             {a.ibanTenaamstelling ? rij("naam", "Ten name van", a.ibanTenaamstelling) : null}
-            {rij("bedrag", "Bedrag", (openstaand / 100).toFixed(2).replace(".", ","))}
+            {rij("bedrag", "Bedrag", (openstaand / 100).toFixed(2).replace(".", ","), formatCents(openstaand))}
             {rij("kenmerk", "Betalingskenmerk", f.nummer ?? "")}
             {f.betaallink.trim() ? (
               <a href={f.betaallink.trim()} target="_blank" rel="noreferrer noopener" className="mt-3 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border-2 px-5 text-base font-semibold" style={{ borderColor: a.kleur, color: a.kleur }}>

@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { type NextRequest } from "next/server";
 import { createClient } from "@/app/lib/supabase/server";
+import { isAdminClaim } from "@/app/lib/admin-rechten";
 
 // PKCE-callback voor Google OAuth (zie signInWithGoogleAction in
 // app/lib/actions/auth.ts): Supabase stuurt de browser hierheen terug met
@@ -17,7 +18,9 @@ export async function GET(request: NextRequest) {
     const supabase = await createClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
-      redirect(next);
+      // Zonder gevraagde pagina komt een beheerder in het support-dashboard.
+      const { data: { user } } = await supabase.auth.getUser();
+      redirect(searchParams.get("next") === null && isAdminClaim(user) ? "/admin" : next);
     }
   }
 

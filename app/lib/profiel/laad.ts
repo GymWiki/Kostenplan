@@ -26,7 +26,7 @@ export async function laadTarieven(company: Awaited<ReturnType<typeof laadProfie
 
 export async function laadAbonnementInvoer(company: Awaited<ReturnType<typeof laadProfiel>>["company"]) {
   const plan = effectiveTier(company);
-  const gebruikt = await prisma.product.count({ where: { tool: { companyId: company.id } } });
+  const gebruikt = await prisma.product.count({ where: { tool: { companyId: company.id, previewVerlooptOp: null } } });
   return {
     plan,
     handmatigToegekend: company.overrideTier !== null,

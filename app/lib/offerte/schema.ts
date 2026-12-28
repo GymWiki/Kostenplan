@@ -8,7 +8,7 @@ const tekst = (max: number) => z.string().max(max);
 const adres = z.object({ straat: tekst(120), postcode: tekst(12), plaats: tekst(80) });
 
 const regel = z.object({
-  id: z.string().min(1).max(60),
+  id: z.string().min(1).max(60, "Gebruik maximaal 60 tekens."),
   type: z.enum(["normaal", "stelpost", "optioneel", "tekst"]),
   omschrijving: tekst(300),
   aantal: z.number().finite().min(0).max(1_000_000),
@@ -56,7 +56,7 @@ export const offerteInhoudSchema = z.object({
   projectadres: adres,
   onderwerp: tekst(200),
   introductie: tekst(3000),
-  secties: z.array(z.object({ id: z.string().min(1).max(60), titel: tekst(200), productId: z.string().max(60).optional(), regels: z.array(regel).max(100) })).max(40),
+  secties: z.array(z.object({ id: z.string().min(1).max(60, "Gebruik maximaal 60 tekens."), titel: tekst(200), productId: z.string().max(60, "Gebruik maximaal 60 tekens.").optional(), regels: z.array(regel).max(100, "Gebruik maximaal 100 tekens.") })).max(40, "Gebruik maximaal 40 tekens."),
   voorwaarden: z.array(tekst(1000)).max(30),
   herroeping: z.object({ aan: z.boolean(), tekst: tekst(4000) }),
   betaaltermijnen: z.array(z.object({ label: tekst(80), percentage: z.number().min(0).max(100) })).max(10),
@@ -64,7 +64,7 @@ export const offerteInhoudSchema = z.object({
   bijlagen: z.array(z.object({ naam: tekst(160), url: tekst(600) })).max(10),
   slottekst: tekst(3000),
   rekenregel: z.union([z.literal(2), z.literal(3)]).optional(),
-  bron: z.object({ leadId: z.string(), totaalRekentoolInclCenten: z.number(), bandbreedte: z.boolean().optional(), waarschuwingen: z.array(z.string().max(400)).max(20).optional() }).optional(),
+  bron: z.object({ leadId: z.string(), totaalRekentoolInclCenten: z.number(), bandbreedte: z.boolean().optional(), waarschuwingen: z.array(z.string().max(400, "Gebruik maximaal 400 tekens.")).max(20, "Gebruik maximaal 20 tekens.").optional() }).optional(),
 });
 
 export function parseOfferteInhoud(invoer: unknown): { ok: true; inhoud: OfferteInhoud } | { ok: false; error: string } {

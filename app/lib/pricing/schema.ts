@@ -40,6 +40,8 @@ export const extraSchema = z.object({
   prijsCenten: prijs,
   // Toeslag: telt altijd mee, zonder keuze van de klant.
   altijd: z.boolean().default(false),
+  // Hoeveel van de hoeveelheid van het onderdeel (in zijn eenheid) deze optie per stuk vervangt; 0 = niets.
+  vervangt: z.number().min(0).default(0),
 });
 
 export const onderdeelSchema = z.object({

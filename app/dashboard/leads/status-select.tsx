@@ -17,7 +17,7 @@ export function StatusSelect({
 }) {
   return (
     <Select
-      aria-label="Status van de lead"
+      aria-label="Status van de aanvraag"
       defaultValue={status}
       className={className}
       onChange={(e) => onStatusChange(leadId, e.target.value as LeadStatus)}

@@ -461,7 +461,7 @@ function magBedrag(min: number, max: number): Bedrag {
 
 // Eén representatief getal uit een Bedrag — voor plekken die per definitie
 // één enkel getal nodig hebben (bijv. Lead.totaalIndicatie, een simpel
-// KPI-getal in de leads-CRM). Neemt bewust de bovengrens: liever een te hoge
+// KPI-getal in de aanvragenoverzicht). Neemt bewust de bovengrens: liever een te hoge
 // dan een te lage pipeline-inschatting voor de vakman.
 export function bedragTop(bedrag: Bedrag): number {
   return typeof bedrag === "number" ? bedrag : bedrag.max;

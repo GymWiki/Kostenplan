@@ -62,7 +62,7 @@ export async function importDraftAction(ruw: unknown, modus?: "toevoegen" | "weg
 
   const tier = bestaandBedrijf ? effectiveTier(bestaandBedrijf) : "GRATIS";
   const limiet = PLAN_LIMITS[tier].maxProductsPerCompany;
-  const reedsAanwezig = bestaandBedrijf ? await prisma.product.count({ where: { tool: { companyId: bestaandBedrijf.id } } }) : 0;
+  const reedsAanwezig = bestaandBedrijf ? await prisma.product.count({ where: { tool: { companyId: bestaandBedrijf.id, previewVerlooptOp: null } } }) : 0;
   const ruimte = limiet === null ? draft.calculator.werkzaamheden.length : Math.max(0, limiet - reedsAanwezig);
   if (ruimte === 0 && draft.calculator.werkzaamheden.length > 0) return { status: "limiet", error: "Je zit al aan het maximum aantal onderdelen voor je pakket. Gooi het voorbeeld weg of upgrade eerst." };
   const onderdelen = draft.calculator.werkzaamheden.slice(0, ruimte);

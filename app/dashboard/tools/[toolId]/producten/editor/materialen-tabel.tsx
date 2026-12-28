@@ -90,6 +90,8 @@ export function MaterialenTabel({
                   </label>
                   <Input
                     id={`${id}-naam`}
+                    data-edit-field={`materiaal:${r.id ?? r.sleutel}`}
+                    maxLength={120}
                     value={r.naam}
                     placeholder="Bijv. Grenen schermen…"
                     autoFocus={focusSleutel === r.sleutel}
@@ -226,11 +228,6 @@ function PrijsVeld({
         {label} ({suffix})
       </label>
       <div className="relative">
-        {voorbeeld && (
-          <span className="pointer-events-none absolute -top-2 right-2 z-10 rounded bg-example px-1.5 py-px text-[11px] font-bold leading-4 text-example-foreground">
-            voorbeeld
-          </span>
-        )}
         <UnitInput
           id={id}
           prefix="€"
@@ -240,6 +237,9 @@ function PrijsVeld({
           onChange={(e) => onChange(e.target.value)}
         />
       </div>
+      {voorbeeld && (
+        <span className="mt-1 inline-block rounded bg-example px-1.5 py-px text-[11px] font-bold leading-4 text-example-foreground">voorbeeld</span>
+      )}
     </div>
   );
 }

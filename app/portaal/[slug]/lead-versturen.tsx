@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { Phone, Mail } from "lucide-react";
 import type { LeadFormState } from "@/app/lib/actions/leads";
+import { isGeldigTelefoon, TELEFOON_FOUT } from "@/app/lib/lead-validatie";
 import { formatCurrency } from "@/app/lib/format";
 import {
   leegWachtrij,
@@ -46,6 +47,7 @@ export function useLeadVersturen(opties: {
     const fieldErrors: Record<string, string> = {};
     if (!naam) fieldErrors.naam = "Vul je naam in";
     if (!EMAIL_PATROON.test(email)) fieldErrors.email = "Vul een geldig e-mailadres in";
+    if (!isGeldigTelefoon(telefoonnummer)) fieldErrors.telefoonnummer = TELEFOON_FOUT;
     if (Object.keys(fieldErrors).length > 0) return { fieldErrors };
 
     let snapshot: unknown;
@@ -121,7 +123,7 @@ export function UitgesteldMelding({ info, bedrijfsnaam }: { info: UitgesteldInfo
     "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[var(--brand-primary)] px-4 py-2 text-sm font-semibold text-foreground no-underline hover:bg-[var(--brand-primary)]/10 focus-visible:outline-2 focus-visible:outline-offset-2";
   return (
     <div role="alert" className="flex flex-col gap-3 rounded-lg border border-warning bg-warning/10 p-3 text-sm text-foreground">
-      <p className="font-semibold">Je aanvraag is nog niet verstuurd. We proberen het automatisch opnieuw.</p>
+      <p className="font-semibold">Je aanvraag is nog niet verstuurd. We proberen het automatisch opnieuw zolang je dit scherm open laat staan.</p>
       <p className="text-muted-foreground">Wil je niet wachten? Stuur je aanvraag zelf aan {bedrijfsnaam}.</p>
       <div className="flex flex-col gap-2 sm:flex-row">
         {info.mailto && (

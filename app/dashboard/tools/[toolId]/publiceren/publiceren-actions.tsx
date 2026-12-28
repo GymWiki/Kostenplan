@@ -84,11 +84,11 @@ export function PublicerenActions({
         open={upgradeOpen}
         onClose={() => setUpgradeOpen(false)}
         requiredPlan="PLUS"
-        title="Limiet van rekentools bereikt"
+        title={limiet ? "Limiet van rekentools bereikt" : "Publiceren kan met Plus en Pro"}
         description={
           limiet
             ? `Je huidige pakket biedt plek voor maximaal ${limiet} actieve rekentool${limiet === 1 ? "" : "s"}. Upgrade of pauzeer een andere tool om deze te kunnen publiceren.`
-            : "Upgrade je pakket om deze rekentool te kunnen publiceren."
+            : "Je rekentool op je website zetten is onderdeel van Plus en Pro. Upgrade om hem te publiceren."
         }
       />
       <ConfirmDialog

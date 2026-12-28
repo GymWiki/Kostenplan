@@ -427,3 +427,18 @@ summary,
   --font-lp-tekst: var(--font-lp-tekst), ui-sans-serif, system-ui, sans-serif;
   --font-lp-maat: var(--font-lp-maat), ui-monospace, monospace;
 }
+
+/* Editor: een veld dat je in het voorbeeld aanklikte licht ~1,5 s op in het zijpaneel (zie editor/veld-doelen.ts). */
+.kp-edit-highlight {
+  border-radius: 0.5rem;
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+  animation: kp-edit-highlight 1.5s ease-out;
+}
+@keyframes kp-edit-highlight {
+  0%, 60% { background-color: color-mix(in oklab, var(--ring) 22%, transparent); }
+  100% { background-color: transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kp-edit-highlight { animation: none; }
+}

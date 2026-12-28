@@ -1,7 +1,7 @@
 import { dagenTeLaat } from "@/app/lib/factuur/betaling";
 import type { FactuurStatus, LeadStatus, OfferteV2Status } from "@/app/generated/prisma/client";
 
-// De fase van een lead, afgeleid uit wat er al is gebeurd (offerte, facturen, handmatige stappen). Niets hiervan wordt
+// De fase van een aanvraag, afgeleid uit wat er al is gebeurd (offerte, facturen, handmatige stappen). Niets hiervan wordt
 // apart opgeslagen: de fase klopt dus altijd met de offerte en de facturen.
 //
 // Hoofdpad:  Nieuw → In contact → Offerte verstuurd → Akkoord → Ingepland → Opgeleverd → Gefactureerd → Betaald
@@ -169,7 +169,7 @@ export function valtOnderFilter(u: FaseUitkomst, f: FaseFilter): boolean {
     case "offerte":
       return u.fase === "in-contact" || u.fase === "offerte-verstuurd";
     case "akkoord":
-      // Alleen leads die nog ingepland moeten worden; ingepland en opgeleverd staan onder "Te factureren" zolang er geen eindfactuur is.
+      // Alleen aanvraags die nog ingepland moeten worden; ingepland en opgeleverd staan onder "Te factureren" zolang er geen eindfactuur is.
       return u.fase === "akkoord";
     case "te-factureren":
       return u.teFactureren;

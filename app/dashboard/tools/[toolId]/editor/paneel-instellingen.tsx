@@ -38,7 +38,7 @@ function useStatusMelding(autosave: { status: AutosaveStatus; fout: string | nul
 function Kop({ titel, uitleg }: { titel: string; uitleg: string }) {
   return (
     <div>
-      <h2 className="text-lg font-bold text-foreground">{titel}</h2>
+      <h2 className="sr-only">{titel}</h2>
       <p className="text-sm text-muted-foreground">{uitleg}</p>
     </div>
   );
@@ -90,7 +90,7 @@ export function PaneelResultaat({ toolId, start, onStatus, onWijzig }: { toolId:
       </fieldset>
       <p className="-mt-2 text-sm text-muted-foreground">Verborgen regels tellen nog wel mee in het totaal.</p>
       <Field label="Tekst op de knop" htmlFor="res-cta" hint="Leeg laten voor “Offerte aanvragen”.">
-        <Input id="res-cta" value={v.ctaTekst} maxLength={60} placeholder="Bijv. Vraag nu je offerte aan…" onChange={(e) => zet({ ctaTekst: e.target.value })} />
+        <Input id="res-cta" data-edit-field="cta" value={v.ctaTekst} maxLength={60} placeholder="Bijv. Vraag nu je offerte aan…" onChange={(e) => zet({ ctaTekst: e.target.value })} />
       </Field>
       <Field label="Toelichting onder de prijs" htmlFor="res-toel" hint="Bijvoorbeeld: dit is een indicatie, je ontvangt binnen 1 werkdag een offerte.">
         <Textarea id="res-toel" value={v.toelichting} maxLength={300} onChange={(e) => zet({ toelichting: e.target.value })} />
@@ -136,16 +136,30 @@ export function PaneelUiterlijk({
   branding,
   tier,
   email,
+  onStatus,
+  onWijzig,
+  introTitel,
+  onIntroTitel,
 }: {
   toolId: string;
   branding: Branding;
   tier: SubscriptionTier;
   email: string;
+  onStatus: StatusMelder;
+  onWijzig: (patch: Partial<Branding>) => void;
+  // Titel boven de onderdelen ("Stel je project samen"); hoort bij de tekst eronder (de welkomsttekst).
+  introTitel?: string;
+  onIntroTitel?: (titel: string) => void;
 }) {
   return (
     <div className="flex flex-col gap-4">
       <Kop titel="Uiterlijk" uitleg="Logo, kleuren en teksten bovenin je rekentool." />
-      <BrandingForm toolId={toolId} branding={branding} subscriptionTier={tier} email={email} />
+      {onIntroTitel && (
+        <Field label="Titel boven de onderdelen" htmlFor="intro-titel" hint="De tekst eronder pas je hieronder aan bij Welkomsttekst.">
+          <Input id="intro-titel" data-edit-field="intro-titel" value={introTitel ?? ""} maxLength={80} onChange={(e) => onIntroTitel(e.target.value)} />
+        </Field>
+      )}
+      <BrandingForm toolId={toolId} branding={branding} subscriptionTier={tier} email={email} onStatus={onStatus} onWijzig={onWijzig} />
     </div>
   );
 }
@@ -165,7 +179,9 @@ export function PaneelWebsite({
   magEmbedden,
   magPubliceren,
   limiet,
+  onStatus,
 }: {
+  onStatus?: StatusMelder;
   // Voor de code per plek op de site; zonder dit blijft de code van de server staan.
   embedOpties?: EmbedCodeOpties | null;
   weergave?: WeergaveConfig;
@@ -216,7 +232,7 @@ export function PaneelWebsite({
         {magEmbedden && code ? (
           <>
             <EmbedTutorialTabs embedCode={code} iframeCode={iframe} heeftContact={heeftContact} />
-            {!popup && <EmbedSettingsForm toolId={toolId} embedConfig={embedConfig} />}
+            {!popup && <EmbedSettingsForm toolId={toolId} embedConfig={embedConfig} onStatus={onStatus} />}
             {embedOpties && producten && <EmbedVarianten toolId={toolId} opties={embedOpties} producten={producten} live={status === "GEPUBLICEERD"} />}
           </>
         ) : (
@@ -316,7 +332,7 @@ export function PaneelAangepast({ toolId, onOmgezet }: { toolId: string; onOmgez
                 Omzetten met de prijzen hierboven?
               </p>
               <p className="mt-1 text-sm text-muted-foreground">
-                Je rekentool rekent daarna met onderdelen. Je leads blijven bewaard. Voorrijkosten en transport tellen vanaf dan per onderdeel mee.
+                Je rekentool rekent daarna met onderdelen. Je aanvragen blijven bewaard. Voorrijkosten en transport tellen vanaf dan per onderdeel mee.
               </p>
               <div className="mt-3 flex gap-2">
                 <Button type="button" className="h-11" disabled={bezig} onClick={() => void omzetten()}>

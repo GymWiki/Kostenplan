@@ -45,7 +45,7 @@ function revalidateToolPaths(toolId: string, companySlug: string, toolSlug: stri
 async function magNieuwProduct(company: ActiveCompany) {
   const limiet = PLAN_LIMITS[effectiveTier(company)].maxProductsPerCompany;
   if (limiet === null) return true;
-  const count = await prisma.product.count({ where: { tool: { companyId: company.id } } });
+  const count = await prisma.product.count({ where: { tool: { companyId: company.id, previewVerlooptOp: null } } });
   return count < limiet;
 }
 
@@ -266,6 +266,7 @@ export async function copyProductAction(formData: FormData) {
         create: origineel.materiaalCategorieen.map((categorie) => ({
           naam: categorie.naam,
           verplicht: categorie.verplicht,
+          displayMode: categorie.displayMode,
           order: categorie.order,
           materialen: {
             create: categorie.materialen.map((materiaal) => ({
@@ -291,6 +292,7 @@ export async function copyProductAction(formData: FormData) {
           prijs: extra.prijs,
           type: extra.type,
           altijd: extra.altijd,
+          vervangtHoeveelheid: extra.vervangtHoeveelheid,
           foto: extra.foto,
           actief: extra.actief,
           order: extra.order,

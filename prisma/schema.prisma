@@ -197,6 +197,25 @@ model User {
   createdCompanies   Company[]       @relation("CompanyCreator")
 
   brandingExtractionAttempts BrandingExtractionAttempt[]
+  onboardingVoortgang        OnboardingVoortgang?
+}
+
+// Zachte onboarding: wat deze gebruiker al gezien/gedaan heeft, zodat niets opnieuw verschijnt na verversen of op een ander
+// apparaat. Bestaande gebruikers krijgen bij de migratie `bestaand = true` (geen rondleiding; wel optioneel te starten).
+model OnboardingVoortgang {
+  userId             String    @id
+  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bestaand           Boolean   @default(false)
+  // null = nog niet gezien; "afgerond" of "overgeslagen".
+  rondleiding        String?
+  checklistGesloten  Boolean   @default(false)
+  checklistIngeklapt Boolean   @default(false)
+  // Gezet zodra de gebruiker de rekentool in de Uitproberen-modus heeft gebruikt.
+  uitgeprobeerdOp    DateTime?
+  // Weggeklikte hints (bijv. "eerste-onderdeel").
+  gesloten           String[]  @default([])
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
 }
 
 // Eén rij per aanroep van /api/branding/extract — puur voor de rate-limit
@@ -280,6 +299,11 @@ model Company {
   createdBy String
   creator   User   @relation("CompanyCreator", fields: [createdBy], references: [id])
 
+  // Testomgeving (support-dashboard): een testbedrijf telt niet mee in cijfers, krijgt nooit echte mail of betalingen en is niet
+  // indexeerbaar. `testSleutel` is de vaste naam van het testaccount ("pro", "gratis", "leeg").
+  isTest      Boolean @default(false)
+  testSleutel String? @unique
+
   // Het abonnement zoals Mollie-webhooks het bijhouden — zie effectiveTier().
   subscriptionTier SubscriptionTier  @default(GRATIS)
   // Handmatige override — uitsluitend via Supabase Studio (Table editor of
@@ -322,6 +346,8 @@ model Company {
   // tegelijk voltooid zijn geweest.
   onboardingPortaalBekeken Boolean @default(false)
   onboardingVoltooid       Boolean @default(false)
+  // Eerste keer dat een rekentool van dit bedrijf live ging (funnel: account → rekentool → onderdeel → live).
+  eersteLiveOp             DateTime?
 
   // Account-defaults (zie Levering A, "Beslissing 4"): een nieuwe Tool
   // gebruikt deze standaard (CostSettings.gebruiktAccountArbeidTarief e.d.
@@ -347,6 +373,8 @@ model Company {
   cancellationFeedback CancellationFeedback[]
   onderdeelBibliotheek OnderdeelBibliotheek[]
   pushAbonnementen     PushAbonnement[]
+  // Alleen voor het support-dashboard (/admin): de hovenier ziet dit nergens.
+  importJobs           ImportJob[]
 
   @@index([gastVerlooptOp])
 }
@@ -363,6 +391,11 @@ model Tool {
 
   // Sleutel van het browser-concept waaruit deze rekentool is aangemaakt (idempotent importeren).
   importSleutel String?
+
+  // Een voorbeeld dat ons team voor een gratis account heeft ingericht: tot deze datum te bekijken en uit te proberen, maar niet live te
+  // zetten, in te sluiten, te delen of te wijzigen. Leeg = een gewone rekentool. Het beperken zelf gebeurt in de database (trigger
+  // kp_blokkeer_preview) zolang het bedrijf geen Pro heeft; bij Pro vervalt de beperking meteen.
+  previewVerlooptOp DateTime?
 
   naam   String
   // Uniek binnen het bedrijf (niet globaal) — de publieke URL is
@@ -738,6 +771,9 @@ model MaterialCategory {
   // aanvragen. Zonder dit blijft een prijsindicatie mogelijk terwijl
   // materiaalkosten stil op €0 blijven staan omdat er niets is gekozen.
   verplicht Boolean @default(false)
+  // Hoe de klant uit deze groep kiest: "cards" (kaarten), "list" (lijst met keuzerondjes) of "dropdown" (keuzelijst).
+  // Leeg (bestaande groepen) = zoals voorheen: kaarten als er foto's zijn, anders een keuzelijst.
+  displayMode String?
 
   materialen MaterialOption[]
 
@@ -803,6 +839,9 @@ model ExtraOption {
   // Toeslag: telt altijd mee (niet door de klant te kiezen). Vast bedrag
   // (PER_STUK) of per eenheid van de hoeveelheid (PER_EENHEID).
   altijd       Boolean         @default(false)
+  // Vervangt een deel van de hoeveelheid van het onderdeel (in de eenheid van het onderdeel) per gekozen stuk, bijv. een poort die
+  // 1,2 m schutting vervangt. Leeg of 0 = geen effect. Zie app/lib/pricing/hoeveelheid.ts.
+  vervangtHoeveelheid Float?
   actief       Boolean         @default(true)
   order        Int             @default(0)
 
@@ -1379,4 +1418,155 @@ model FactuurNummerTeller {
   laatste   Int    @default(0)
 
   @@id([companyId, reeks, jaar])
+}
+
+// ---------------------------------------------------------------------------
+// Support-dashboard en "Wij richten je rekentool in" (alleen admin).
+// Alle tabellen hieronder zijn intern: RLS aan zonder policies, en nooit in een
+// query of prop voor de hovenier (zie app/lib/admin-tabellen.test.ts).
+// ---------------------------------------------------------------------------
+
+// Interne voortgang van een inrichtingsaanvraag. De hovenier ziet alleen
+// Ontvangen / In behandeling / Klaar (zie app/lib/admin-status.ts).
+enum ImportStatus {
+  ONTVANGEN
+  CONCEPT
+  IN_REVIEW
+  KLAAR
+  LIVE
+  // Het weekmaximum aan gratis concepten is bereikt.
+  WACHTLIJST
+}
+
+model ImportJob {
+  id        String       @id @default(cuid())
+  companyId String
+  company   Company      @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  // Het concept dat we voor de hovenier maken. Bewust geen relatie met Tool: Tool-rijen gaan naar de client.
+  toolId    String?
+  status    ImportStatus @default(ONTVANGEN)
+  // Gezet zodra de status op Klaar komt (voor de conversie van preview naar Pro).
+  klaarOp   DateTime?
+
+  // Het bestand van de hovenier staat in een privé-bucket (pad = willekeurig id, nooit de bestandsnaam).
+  bestandPad     String?
+  bestandNaam    String?
+  bestandGrootte Int?
+  bestandType    String?
+  // Antwoorden op de korte vragenlijst (uurtarief, werkgebied, minimum, voorrij, btw, prijsbasis).
+  vragenlijst    Json?
+  // Filter voor accounts zonder Pro: KvK-nummer of website (minstens één).
+  kvkNummer      String?
+  websiteUrl     String?
+  // Alles hieronder is alleen voor beheer: verwerking, meldingen en wat er is ingelezen.
+  fouten         Json?
+  parseSamenvatting Json?
+  aiMetadata     Json?
+  // Het concept in dezelfde vorm als een concept uit de browser (Draft); pas een rekentool als het op Klaar gaat.
+  conceptDraft   Json?
+  verwerkingStartOp DateTime?
+  verwerktOp     DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  reviewSessies ReviewSessie[]
+  vragen        ImportVraag[]
+  // Welke onderdelen (id in het concept) bij de review zijn goedgekeurd.
+  goedgekeurd   Json?
+
+  @@index([companyId])
+  @@index([status, createdAt])
+}
+
+// Eén sessie in het reviewscherm: start bij openen, stop bij sluiten. De som per concept geeft de reviewtijd.
+model ReviewSessie {
+  id          String    @id @default(cuid())
+  importJobId String
+  importJob   ImportJob @relation(fields: [importJobId], references: [id], onDelete: Cascade)
+  adminUserId String
+  startOp     DateTime  @default(now())
+  eindOp      DateTime?
+
+  @@index([importJobId])
+}
+
+// Wie deed wat, wanneer, met welke oude en nieuwe waarde — voor alles wat een beheerder in de admin-modus wijzigt.
+// Geen foreign keys: het log blijft bestaan als een bedrijf wordt verwijderd.
+model AdminAuditLog {
+  id          String   @id @default(cuid())
+  adminUserId String
+  adminEmail  String
+  companyId   String?
+  model       String
+  actie       String
+  recordId    String?
+  oud         Json?
+  nieuw       Json?
+  createdAt   DateTime @default(now())
+
+  @@index([companyId, createdAt])
+  @@index([createdAt])
+}
+
+// "Open in editor namens klant": een server-side sessie (de cookie bevat alleen een willekeurig token, hier als hash bewaard).
+model AdminSessie {
+  tokenHash   String   @id
+  adminUserId String
+  adminEmail  String
+  companyId   String
+  createdAt   DateTime @default(now())
+  verlooptOp  DateTime
+
+  @@index([adminUserId])
+}
+
+// Instellingen voor beheerders (één rij, id "global").
+model AdminInstelling {
+  id                        String   @id @default("global")
+  // Maximaal aantal gratis concepten per week; daarboven komt een aanvraag op de wachtlijst.
+  maxGratisConceptenPerWeek Int      @default(10)
+  updatedAt                 DateTime @updatedAt
+}
+
+// Een vraag van ons team aan de hovenier bij een inrichtingsaanvraag (bijv. een ontbrekende prijs), en het antwoord.
+model ImportVraag {
+  id           String    @id @default(cuid())
+  importJobId  String
+  importJob    ImportJob @relation(fields: [importJobId], references: [id], onDelete: Cascade)
+  vraag        String
+  antwoord     String?
+  gesteldDoor  String
+  gesteldOp    DateTime  @default(now())
+  beantwoordOp DateTime?
+
+  @@index([importJobId])
+}
+
+// Vlaggen voor nieuwe functies: een functie wordt in productie meegeleverd maar staat eerst alleen voor het testaccount aan.
+enum FeatureFlagBereik {
+  UIT
+  TEST
+  ADMIN
+  IEDEREEN
+}
+
+model FeatureFlag {
+  sleutel     String            @id
+  omschrijving String
+  bereik      FeatureFlagBereik @default(TEST)
+  updatedAt   DateTime          @updatedAt
+}
+
+// Mails die een testaccount "verstuurt": ze gaan nergens heen en staan hier om te kunnen bekijken.
+model TestMail {
+  id        String   @id @default(cuid())
+  companyId String
+  bron      String
+  aan       String
+  onderwerp String
+  tekst     String
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
 }

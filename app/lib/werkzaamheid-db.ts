@@ -4,8 +4,11 @@ import {
   valideerExtras,
   valideerMaterialen,
   type MateriaalRij,
+  MAX_WERKTEMPO,
+  isGroepWeergave,
   type WerkzaamheidDraft,
 } from "@/app/lib/werkzaamheid";
+import { bevatNul, NUL_MELDING } from "@/app/lib/zonder-nul";
 import type { Prisma } from "@/app/generated/prisma/client";
 
 // Database-kant van een onderdeel (werkzaamheid): validatie en de create-data.
@@ -25,10 +28,13 @@ export function valideerDraft(d: WerkzaamheidDraft): string | null {
   if (extraFouten.length > 0) return extraFouten[0].melding;
   if ((d.extras?.length ?? 0) > 50) return "Er zijn te veel extra's.";
   if (d.werktempoEenheid != null && !["UUR", "DAGDEEL", "DAG"].includes(d.werktempoEenheid)) return "Kies uur, dagdeel of dag.";
+  if (d.groepWeergave != null && !isGroepWeergave(d.groepWeergave)) return "Kies kaarten, lijst of dropdown.";
   const tempo = parseGetal(d.productiviteit, 0);
   if (d.productiviteit.trim() !== "" && (!(tempo >= 0) || Number.isNaN(parseGetal(d.productiviteit, NaN)))) {
     return "Vul bij arbeid een getal in.";
   }
+  if (tempo > MAX_WERKTEMPO) return `Het werktempo is erg hoog (meer dan ${MAX_WERKTEMPO.toLocaleString("nl-NL")}). Controleer of je het goed hebt ingevuld.`;
+  if (bevatNul(d)) return NUL_MELDING;
   return null;
 }
 
@@ -45,6 +51,8 @@ export function rijData(d: WerkzaamheidDraft, r: MateriaalRij) {
     // Werktempo per materiaal uit = eigen tempo's weg (bewuste keuze van de hovenier).
     productiviteitOverride: d.werktempoPerMateriaal && tempo > 0 ? tempo : null,
     isVoorbeeld: r.isVoorbeeld,
+    // Alleen schrijven als de draft het meestuurt (de tabel); het paneel laat het veld ongemoeid.
+    ...(r.actief !== undefined ? { actief: r.actief } : {}),
   };
 }
 
@@ -88,6 +96,7 @@ export function productCreateData(
           naam: "Materiaal",
           verplicht: true,
           order: 0,
+          displayMode: draft.groepWeergave ?? "cards",
           materialen: { create: draft.materialen.map((r, i) => ({ ...rijData(draft, r), order: i })) },
         },
       ],

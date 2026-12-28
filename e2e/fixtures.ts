@@ -7,7 +7,7 @@ import { execFileSync } from "node:child_process";
 const { cookie, GEBRUIKERS } = require("../scripts/test/ids.js");
 
 export type Gebruiker = keyof typeof GEBRUIKERS;
-export type Seed = { a1: SeedA; a2: SeedA; a3: SeedA; b: { company1: string; tools: { rekentool: string } } };
+export type Seed = { a1: SeedA; a2: SeedA; a3: SeedA; b: { company1: string; tools: { rekentool: string } }; c: { company1: string }; d: { company1: string } };
 export type SeedA = { bedrijfSlug: string; tuinaanlegSlug: string; factuurTokens: Record<string, string>; offerteTokens: Record<string, string>; company1: string; company2: string; tools: { tuinaanleg: string; onderhoud: string; heggen: string }; leads: Record<string, string>; facturen: Record<string, string> };
 
 export const seed = (): Seed => JSON.parse(fs.readFileSync(path.join(__dirname, "../test-results/seed.json"), "utf8"));
@@ -38,23 +38,51 @@ export const test = basis.extend<{ gebruiker: Gebruiker | "auto" | null; axe: (n
         }
       }
       const toolId = seed()[eigen].tools.tuinaanleg;
-      slotSql(`UPDATE "Tool" SET "weergaveConfig" = '{}'::jsonb WHERE id = '${toolId}'`);
+      // Terug naar de beginstand: weergave van de rekentool en weergave van de keuzegroepen (bestaande rekentools hebben geen eigen keuze).
+      const reset = () => {
+        slotSql(`UPDATE "Tool" SET "weergaveConfig" = '{}'::jsonb WHERE id = '${toolId}'`);
+        slotSql(`UPDATE "MaterialCategory" SET "displayMode" = NULL WHERE "productId" IN (SELECT id FROM "Product" WHERE "toolId" = '${toolId}')`);
+      };
+      reset();
       try {
         await gebruik();
       } finally {
-        slotSql(`UPDATE "Tool" SET "weergaveConfig" = '{}'::jsonb WHERE id = '${toolId}'`);
+        reset();
         try {
           fs.rmdirSync(map);
         } catch {}
       }
     },
-    { auto: false },
+    // Wachten op het slot van een andere test telt niet mee voor de time-out van de test zelf.
+    { auto: false, timeout: 600_000 },
   ],
   gebruiker: [null, { option: true }],
   context: async ({ context, gebruiker, baseURL }, gebruik, info) => {
     const g = gebruiker === "auto" ? (info.project.name === "mobiel" ? "a1" : "a2") : gebruiker;
     if (g) await context.addCookies([cookie(GEBRUIKERS[g], baseURL)]);
-    await gebruik(context);
+    // De beheerder heeft maar één beheerssessie tegelijk (een nieuwe start beëindigt de vorige): tests als beheerder wachten op elkaar.
+    if (g !== "admin") return gebruik(context);
+    const map = path.join(os.tmpdir(), "kp-e2e-slot-admin");
+    const begin = Date.now();
+    for (;;) {
+      try {
+        fs.mkdirSync(map);
+        break;
+      } catch {
+        try {
+          if (Date.now() - fs.statSync(map).mtimeMs > 180_000) fs.rmdirSync(map);
+        } catch {}
+        if (Date.now() - begin > 600_000) throw new Error("Wachten op het beheerders-slot duurde te lang.");
+        await new Promise((r) => setTimeout(r, 300));
+      }
+    }
+    try {
+      await gebruik(context);
+    } finally {
+      try {
+        fs.rmdirSync(map);
+      } catch {}
+    }
   },
   // axe-core op de pagina; faalt bij serious/critical (AXE_SOFT=1: alleen melden).
   axe: async ({ page }, gebruik) => {
@@ -82,7 +110,7 @@ export async function rustig(page: Page) {
 }
 
 // Maskeert wat per dag verandert (datums, "x dagen geleden") bij visuele regressie.
-export const dynamisch = (page: Page) => [page.locator("time"), page.getByText(/\d+ (dagen?|uur|minuten) (geleden|te laat)|oktober|november|september|\d{1,2}-\d{1,2}-\d{4}/)];
+export const dynamisch = (page: Page) => [page.locator("time"), page.getByText(/\d+ (dagen?|uur|minuten) (geleden|te laat)|januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december|\d{1,2}-\d{1,2}-\d{4}/)];
 
 // Mobiel en desktop draaien parallel: wie data wijzigt, gebruikt een eigen kopie van hovenier A (mobiel = a1, desktop = a2).
 export const eigenA = (projectNaam: string): "a1" | "a2" => (projectNaam === "mobiel" ? "a1" : "a2");

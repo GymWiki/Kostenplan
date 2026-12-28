@@ -26,7 +26,7 @@ export function BedrijfVerwijderen({ company, abonnementLoopt, facturen = { aant
       {open && (
         <form action={formAction} className="flex flex-col gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm">
           <p className="text-foreground">
-            Dit verwijdert <strong>{company.naam}</strong> definitief, met alle rekentools, leads en offertes. Dit kan niet ongedaan worden gemaakt.
+            Dit verwijdert <strong>{company.naam}</strong> definitief, met alle rekentools, aanvragen en offertes. Dit kan niet ongedaan worden gemaakt.
           </p>
           <p className="text-foreground">
             {abonnementLoopt

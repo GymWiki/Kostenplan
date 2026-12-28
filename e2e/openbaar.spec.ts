@@ -8,6 +8,13 @@ const PAGINA_S = [
   ["registreren", "/registreren"],
   ["probeer", "/probeer"],
   ["voorbeelden", "/voorbeelden-rekentools"],
+  ["prijs-calculator", "/prijs-calculator"],
+  ["offerte-calculator", "/offerte-calculator"],
+  ["online-offerte", "/online-offerte-maken"],
+  ["rekentool", "/rekentool"],
+  ["rekentool-website", "/rekentool-op-eigen-website"],
+  ["rekentool-templates", "/rekentool-templates"],
+  ["voor-hoveniers", "/voor/hoveniers"],
 ] as const;
 
 for (const [naam, pad] of PAGINA_S) {

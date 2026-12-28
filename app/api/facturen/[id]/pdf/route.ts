@@ -13,6 +13,7 @@ export const maxDuration = 60;
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { company } = await requireActiveCompany();
   const { id } = await params;
+  if (!/^[A-Za-z0-9_-]{1,64}$/.test(id)) return new NextResponse("Niet gevonden", { status: 404 });
   const f = await prismaBasis.factuur.findFirst({ where: { id, companyId: company.id }, select: { id: true, status: true, inhoud: true } });
   if (!f) return new NextResponse("Niet gevonden", { status: 404 });
   const inhoud = f.inhoud as unknown as FactuurInhoud;

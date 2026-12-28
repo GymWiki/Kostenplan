@@ -190,7 +190,7 @@ export function LeadsView({
     return (
       <div className="flex flex-col gap-6">
         <div>
-          <h1 className="text-2xl font-semibold text-foreground">Leads</h1>
+          <h1 className="text-2xl font-semibold text-foreground">Aanvragen</h1>
           <p className="mt-1 text-muted-foreground">
             Offerte-aanvragen vanuit je klantenportaal, op één plek.
           </p>
@@ -198,8 +198,8 @@ export function LeadsView({
 
         <ProFeatureLock
           size="lg"
-          title="Leads ontvangen?"
-          description="Vanaf Plus verschijnt elke lead die een klant via je rekentool achterlaat direct hier, inclusief contactgegevens en prijsindicatie. Upgrade naar Plus of Pro om leads binnen te laten komen."
+          title="Aanvragen ontvangen?"
+          description="Vanaf Plus verschijnt elke aanvraag die een klant via je rekentool achterlaat direct hier, inclusief contactgegevens en prijsindicatie. Upgrade naar Plus of Pro om aanvragen binnen te laten komen."
           ctaLabel="Upgrade naar Plus of Pro"
         />
       </div>
@@ -249,18 +249,18 @@ export function LeadsView({
       />
       <div className="hidden flex-col gap-4 sm:flex-row sm:items-center sm:justify-between md:flex">
         <div>
-          <h1 className="text-2xl font-semibold text-foreground">Leads</h1>
+          <h1 className="text-2xl font-semibold text-foreground">Aanvragen</h1>
           <p className="mt-1 text-muted-foreground">
             Offerte-aanvragen vanuit je klantenportaal, op één plek.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-end gap-2">
           {tools.length > 1 && (
+            <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">Rekentool
             <select
               value={toolFilter}
               onChange={(e) => setToolFilter(e.target.value)}
-              aria-label="Filter op rekentool"
-              className="h-10 rounded-md border border-input bg-card px-3 text-sm text-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring"
+              className="h-11 rounded-md border border-input bg-card px-3 text-sm text-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring"
             >
               <option value="alle">Alle rekentools</option>
               {tools.map((tool) => (
@@ -269,12 +269,13 @@ export function LeadsView({
                 </option>
               ))}
             </select>
+            </label>
           )}
+          <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">Offerte
           <select
             value={offerteFilter}
             onChange={(e) => updateQuery({ offerte: e.target.value === "alle" ? null : e.target.value })}
-            aria-label="Filter op offertestatus"
-            className="h-10 rounded-md border border-input bg-card px-3 text-sm text-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring"
+            className="h-11 rounded-md border border-input bg-card px-3 text-sm text-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring"
           >
             {OFFERTE_FILTER_OPTIES.map((o) => (
               <option key={o.waarde} value={o.waarde}>
@@ -282,12 +283,13 @@ export function LeadsView({
               </option>
             ))}
           </select>
+          </label>
           {toonMarkeringFilter && (
+            <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">Werkgebied
             <select
               value={markeringFilter}
               onChange={(e) => updateQuery({ markering: e.target.value === "alle" ? null : e.target.value })}
-              aria-label="Filter op werkgebied en minimum"
-              className="h-10 rounded-md border border-input bg-card px-3 text-sm text-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring"
+              className="h-11 rounded-md border border-input bg-card px-3 text-sm text-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring"
             >
               {MARKERING_FILTER_OPTIES.map((o) => (
                 <option key={o.waarde} value={o.waarde}>
@@ -295,6 +297,7 @@ export function LeadsView({
                 </option>
               ))}
             </select>
+            </label>
           )}
           <div className="flex items-center gap-1 rounded-lg border border-border bg-card p-1">
             <button
@@ -302,7 +305,7 @@ export function LeadsView({
               onClick={() => setGekozenView("kanban")}
               aria-pressed={view === "kanban"}
               className={cn(
-                "flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium transition-colors cursor-pointer",
+                "flex min-h-11 items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium transition-colors cursor-pointer",
                 view === "kanban"
                   ? "bg-primary/10 text-primary"
                   : "text-muted-foreground hover:text-foreground"
@@ -316,7 +319,7 @@ export function LeadsView({
               onClick={() => setGekozenView("lijst")}
               aria-pressed={view === "lijst"}
               className={cn(
-                "flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium transition-colors cursor-pointer",
+                "flex min-h-11 items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium transition-colors cursor-pointer",
                 view === "lijst"
                   ? "bg-primary/10 text-primary"
                   : "text-muted-foreground hover:text-foreground"
@@ -335,12 +338,12 @@ export function LeadsView({
       <div className="hidden gap-4 md:grid [grid-template-columns:repeat(auto-fit,minmax(140px,1fr))]">
         <KpiCard
           icon={TrendingUp}
-          label="Pipeline waarde"
+          label="Waarde lopende aanvragen"
           value={formatCurrency(pipelineWaarde)}
-          hint="Actieve leads"
+          hint="Lopende aanvragen"
           help="leads.pipelineWaarde"
         />
-        <KpiCard icon={Users} label="Actieve leads" value={String(actieveCount)} />
+        <KpiCard icon={Users} label="Lopende aanvragen" value={String(actieveCount)} />
         <KpiCard icon={Trophy} label="Gewonnen" value={String(gewonnenCount)} />
         <KpiCard
           icon={Target}
@@ -356,13 +359,13 @@ export function LeadsView({
             <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
               <Users className="h-6 w-6" />
             </span>
-            <p className="font-medium text-foreground">{nieuwFilter ? "Geen nieuwe aanvragen" : "Nog geen leads"}</p>
+            <p className="font-medium text-foreground">{nieuwFilter ? "Geen nieuwe aanvragen" : "Nog geen aanvragen"}</p>
             <p className="max-w-sm text-sm text-muted-foreground">
               {nieuwFilter
                 ? "Alle aanvragen zijn al opgepakt. Wis het filter om alles te zien."
                 : toolFilter === "alle"
                 ? "Zodra een bezoeker via je rekentool een offerte aanvraagt, verschijnt die hier."
-                : "Deze rekentool heeft nog geen leads."}
+                : "Deze rekentool heeft nog geen aanvragen."}
             </p>
           </CardContent>
         </Card>

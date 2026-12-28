@@ -7,7 +7,6 @@ import { mailGeconfigureerd, verstuurLeadMail, verwerkMailWachtrij } from "./lea
 // twee snelle pogingen; daarna pakt de wachtrij (hieronder, of de dagelijkse
 // controle) het op. Ruimt bij de gelegenheid ook oudere onverstuurde mails op.
 export function planLeadMail(leadId: string): void {
-  if (!mailGeconfigureerd()) return;
   const werk = async () => {
     for (const pauze of [0, 3000, 10000]) {
       if (pauze) await new Promise((r) => setTimeout(r, pauze));

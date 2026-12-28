@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { MarketingShell } from "@/app/components/landing/marketing-shell";
+import { MarketingShell } from "@/app/components/landing-v2/marketing-shell";
 import { normaliseerSite } from "@/app/lib/site";
 import { ProbeerFormulier } from "./probeer-formulier";
 
@@ -26,13 +26,13 @@ export default async function ProbeerPage({ searchParams }: { searchParams: Prom
   const site = normaliseerSite(eerste(p.site));
   return (
     <MarketingShell>
-      <main id="main-content" className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-6 sm:py-14">
-        <h1 className="text-3xl font-bold leading-tight text-foreground sm:text-4xl">Maak gratis je rekentool</h1>
-        <p className="mt-3 text-lg text-muted-foreground">Je ziet hem meteen zoals je klant hem ziet. Geen account nodig.</p>
+      <main id="main-content" className="v2-hero-bg mx-auto w-full max-w-none flex-1 px-0 py-0"><div className="mx-auto w-full max-w-2xl px-4 pb-20 pt-10 sm:px-6 sm:pb-28 sm:pt-14">
+        <h1 className="text-[2.5rem] leading-[1.05] text-foreground sm:text-6xl">Maak gratis je rekentool</h1>
+        <p className="mt-4 text-lg text-muted-foreground">Je ziet hem meteen zoals je klant hem ziet. Geen account nodig.</p>
         <div className="mt-8">
           <ProbeerFormulier siteStart={site} />
         </div>
-      </main>
+      </div></main>
     </MarketingShell>
   );
 }

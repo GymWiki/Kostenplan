@@ -9,7 +9,7 @@ import { formatCenten } from "@/app/lib/pricing/format";
 import type { WeergaveConfig } from "@/app/lib/weergave/config";
 import { onderdeelIsGeldig, onderdeelInclCenten } from "@/app/lib/weergave/bedragen";
 import type { PricingResult } from "@/app/lib/pricing/engine";
-import { Bewerkbaar } from "../bewerkbaar";
+import { useEditDoel, Bewerkbaar } from "../bewerkbaar";
 import type { ProductWithDetails } from "../calculator";
 import { MERKKNOP, OnderdeelIcoon, ToevoegFab, Vinkje, planSamenvatting, VasteBalk, type Configurator } from "./gedeeld";
 import type { ZichtbaarGebied } from "./host-viewport";
@@ -55,6 +55,7 @@ function useKolommen(ref: React.RefObject<HTMLElement | null>): number {
 }
 
 export function TegelsWeergave(p: TegelsProps) {
+  const doel = useEditDoel();
   const rasterRef = useRef<HTMLUListElement>(null);
   const kolommen = useKolommen(rasterRef);
   const geopend = p.producten.find((x) => x.id === p.openId) ?? null;
@@ -114,7 +115,7 @@ export function TegelsWeergave(p: TegelsProps) {
   return (
     <div className="flex flex-col gap-4">
       <Bewerkbaar doel="weergave" label="Kop en weergave">
-        <h3 className="text-lg font-semibold text-foreground">{p.wc.kop}</h3>
+        <h3 className="text-lg font-semibold text-foreground" {...doel("kop")}>{p.wc.kop}</h3>
       </Bewerkbaar>
       <ul ref={rasterRef} className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4" style={{ listStyle: "none", padding: 0, margin: 0 }}>
         {p.producten.flatMap((product, i) => {
@@ -143,11 +144,11 @@ export function TegelsWeergave(p: TegelsProps) {
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[var(--brand-primary)]/10 text-foreground">
                     <OnderdeelIcoon product={product} className="h-6 w-6" />
                   </span>
-                  <span className="min-w-0 break-words font-semibold text-foreground">{product.naam}</span>
+                  <span className="min-w-0 break-words font-semibold text-foreground" {...doel(`onderdeel-naam:${product.id}`)}>{product.naam}</span>
                   {tekst && (
                     <span className="mt-auto flex items-center gap-1.5 text-sm tabular-nums text-muted-foreground">
                       {toegevoegd && <Vinkje />}
-                      <span className={cn(toegevoegd && "font-semibold text-foreground")}>{tekst}</span>
+                      <span className={cn(toegevoegd && "font-semibold text-foreground")} {...doel(`tegel-tekst:${product.id}`)}>{tekst}</span>
                       {toegevoegd && <span className="sr-only">{p.enkel ? " geselecteerd" : " toegevoegd aan je tuinplan"}</span>}
                     </span>
                   )}
@@ -279,6 +280,7 @@ function PaneelInhoud(p: TegelsProps & { product: ProductWithDetails; onSluit: (
 }
 
 function PaneelKnoppen(p: TegelsProps & { product: ProductWithDetails; onSluit: () => void; direct?: boolean; inDialoog?: boolean }) {
+  const doel = useEditDoel();
   const toegevoegd = p.toegevoegd.includes(p.product.id);
   const geldig = onderdeelIsGeldig(p.resultaatLive, p.product.id);
   const eigen = onderdeelInclCenten(p.resultaatLive, p.product.id);
@@ -308,7 +310,7 @@ function PaneelKnoppen(p: TegelsProps & { product: ProductWithDetails; onSluit: 
             if (!p.direct) p.onSluit();
           }}
         >
-          {toegevoegd ? "Klaar" : p.wc.toevoegTekst}
+          <span {...doel("toevoegknop")}>{toegevoegd ? "Klaar" : p.wc.toevoegTekst}</span>
         </Button>
       )}
     </div>

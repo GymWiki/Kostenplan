@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check } from "lucide-react";
+import { Check, Plus } from "lucide-react";
 import { getProductIcon } from "@/app/lib/icons";
 import { cn } from "@/app/lib/cn";
 import { formatCenten } from "@/app/lib/pricing/format";
@@ -82,5 +82,48 @@ export function ToevoegFab({ label, disabled, onClick }: { label: string; disabl
     >
       <Check className="h-7 w-7" strokeWidth={3} aria-hidden="true" />
     </button>
+  );
+}
+
+export const MAX_OVERIG = 500;
+
+// "Overig / zelf toevoegen": de klant beschrijft zelf een klus die niet in de lijst staat. Het komt zonder prijs mee in de aanvraag.
+export function OverigKeuze({ waarde, onChange }: { waarde: string; onChange: (tekst: string) => void }) {
+  const [open, setOpen] = useState(waarde.trim() !== "");
+  return (
+    <div className="flex flex-col gap-2 rounded-xl border-2 border-dashed border-border p-3 sm:p-4">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls="overig-tekst"
+        onClick={() => setOpen((o) => !o)}
+        className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg text-left font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      >
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[var(--brand-primary)]/10">
+          <Plus className="h-6 w-6" aria-hidden="true" />
+        </span>
+        <span className="min-w-0">
+          Overig / zelf toevoegen
+          <span className="block text-sm font-normal text-muted-foreground">Staat je klus er niet bij? Beschrijf hem zelf.</span>
+        </span>
+      </button>
+      {open && (
+        <div id="overig-tekst" className="flex flex-col gap-1">
+          <label htmlFor="overig-invoer" className="text-sm font-semibold text-foreground">
+            Wat wil je laten doen?
+          </label>
+          <textarea
+            id="overig-invoer"
+            value={waarde}
+            maxLength={MAX_OVERIG}
+            rows={3}
+            onChange={(e) => onChange(e.target.value)}
+            className="min-h-20 w-full rounded-md border border-input bg-card px-3 py-2 text-base text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            placeholder="Bijvoorbeeld: een vijver aanleggen, 3 bij 2 meter"
+          />
+          <p className="text-sm text-muted-foreground">Hier staat geen prijs bij. Als je een aanvraag verstuurt, neemt de hovenier contact met je op over dit onderdeel.</p>
+        </div>
+      )}
+    </div>
   );
 }

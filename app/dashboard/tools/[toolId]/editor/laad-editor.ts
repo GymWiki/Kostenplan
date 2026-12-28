@@ -1,3 +1,4 @@
+import { leesVoortgang, toonRondleiding } from "@/app/lib/onboarding-voortgang";
 import { after } from "next/server";
 import { canCreateTool, canPublishTool, requireActiveTool } from "@/app/lib/dal";
 import { prisma } from "@/app/lib/prisma";
@@ -9,12 +10,15 @@ import { blobGeconfigureerd } from "@/app/lib/snapshot/opslag";
 import type { EditorProps } from "./rekentool-editor";
 import { parseWerkgebied } from "@/app/lib/werkgebied/schema";
 
-const GELDIGE_PANELEN = ["uiterlijk", "resultaat", "aanvraag", "weergave", "website", "toevoegen", "aangepast", "account"];
+const GELDIGE_PANELEN = ["uiterlijk", "resultaat", "aanvraag", "weergave", "website", "toevoegen", "aangepast", "account", "algemeen", "checklist", "prijzen"];
+// ?sectie=… (algemeen, checklist, weergave, onderdelen, prijzen, uiterlijk) opent de editor op die sectie; zonder keuze opent het hoofdmenu (startPaneel "menu").
+const SECTIE_NAAR_PANEEL: Record<string, string> = { algemeen: "algemeen", checklist: "checklist", weergave: "weergave", onderdelen: "start", prijzen: "prijzen", uiterlijk: "uiterlijk" };
 
 // Alle gegevens voor de rekentool-editor van een ingelogde hovenier. (De gast-
 // variant in /probeer heeft geen database en vult de editor zelf, uit de browser.)
-export async function laadEditorProps(toolId: string, paneel: string | undefined): Promise<EditorProps> {
+export async function laadEditorProps(toolId: string, paneel: string | undefined, sectie?: string, modus?: string): Promise<EditorProps> {
   const { user, company, tool } = await requireActiveTool(toolId);
+  const voortgang = await leesVoortgang(user.id);
   const tier = effectiveTier(company);
 
   const [products, branding, costSettings, andereTools, magNieuweTool, magPubliceren] = await Promise.all([
@@ -31,7 +35,7 @@ export async function laadEditorProps(toolId: string, paneel: string | undefined
     prisma.branding.findUnique({ where: { toolId } }).then((b) => b ?? prisma.branding.create({ data: { toolId } })),
     prisma.costSettings.findUnique({ where: { toolId } }).then((c) => c ?? prisma.costSettings.create({ data: { toolId } })),
     prisma.tool.findMany({
-      where: { companyId: company.id, deletedAt: null, id: { not: toolId } },
+      where: { companyId: company.id, deletedAt: null, id: { not: toolId }, previewVerlooptOp: null },
       orderBy: { order: "asc" },
       take: 50,
       select: { id: true, naam: true, products: { orderBy: { order: "asc" }, select: { id: true, naam: true } } },
@@ -69,7 +73,9 @@ export async function laadEditorProps(toolId: string, paneel: string | undefined
     });
   }
 
-  const startPaneel = paneel && (GELDIGE_PANELEN.includes(paneel) || paneel.startsWith("werkzaamheid:")) ? paneel : "start";
+  const paneelUitSectie = sectie ? SECTIE_NAAR_PANEEL[sectie] : undefined;
+  const startPaneel =
+    paneel && (GELDIGE_PANELEN.includes(paneel) || paneel.startsWith("werkzaamheid:")) ? paneel : (paneelUitSectie ?? "menu");
 
   return {
     toolId,
@@ -90,11 +96,13 @@ export async function laadEditorProps(toolId: string, paneel: string | undefined
     },
     aanvraag: { vraagTelefoon: aanvraag.vraagTelefoon, bedankTekst: branding.bedankTekst },
     weergave: parseWeergaveConfig(tool.weergaveConfig),
-    website: { toolUrl, embedCode, iframeCode, embedOpties, heeftContact: Boolean(contact.telefoon || contact.email), embedConfig, magEmbedden, magPubliceren, limiet: PLAN_LIMITS[tier].maxActiveTools },
+    website: { toolUrl, embedCode, iframeCode, embedOpties, heeftContact: Boolean(contact.telefoon || contact.email), embedConfig, magEmbedden, magPubliceren, limiet: !PLAN_LIMITS[tier].publiceren ? null : PLAN_LIMITS[tier].maxActiveTools },
     anderen: andereTools.map((t) => ({ id: t.id, naam: t.naam, werkzaamheden: t.products })),
     magNieuweTool,
     werkgebied: { bedrijf: parseWerkgebied(company.werkgebied), tool: tool.werkgebied == null ? null : parseWerkgebied(tool.werkgebied) },
     startPaneel,
     publicatie: { actief: blobGeconfigureerd(), vuil: tool.snapshotVuil, fout: tool.snapshotFout },
+    onboarding: { rondleiding: toonRondleiding(voortgang), hintsGesloten: voortgang.gesloten },
+    startModus: modus === "uitproberen" ? "uitproberen" : "bewerken",
   };
 }

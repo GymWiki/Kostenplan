@@ -1,7 +1,7 @@
 import type { OfferteV2Status } from "@/app/generated/prisma/client";
 import { OFFERTE_V2_STATUS_LABEL, weergaveStatusV2 } from "./status";
 
-// Offertestatus van een lead voor het overzicht (labels en filter), voor nieuwe en oude offertes.
+// Offertestatus van een aanvraag voor het overzicht (labels en filter), voor nieuwe en oude offertes.
 export type LeadOfferteStatusSleutel = "geen" | "concept" | "verstuurd" | "bekeken" | "geaccepteerd" | "afgewezen" | "verlopen" | "ingetrokken";
 
 export const OFFERTE_FILTER_OPTIES: { waarde: "alle" | LeadOfferteStatusSleutel; label: string }[] = [

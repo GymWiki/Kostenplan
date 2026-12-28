@@ -38,7 +38,7 @@ export function OfferteStarter({ leadId, gegevens, ontbreekt, kleur }: { leadId:
       {fout ? (
         <>
           <p role="alert" className="text-destructive">{fout}</p>
-          <Link href="/dashboard/leads" className="font-semibold underline">Terug naar Leads</Link>
+          <Link href="/dashboard/leads" className="font-semibold underline">Terug naar Aanvragen</Link>
         </>
       ) : (
         <>

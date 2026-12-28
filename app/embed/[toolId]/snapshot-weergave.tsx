@@ -1,4 +1,5 @@
 import { Calculator } from "@/app/portaal/[slug]/calculator";
+import { TestBadge } from "@/app/components/test/test-badge";
 import { EngineCalculator } from "@/app/portaal/[slug]/engine-calculator";
 import type { RekentoolSnapshot } from "@/app/lib/snapshot/types";
 import { STANDAARD_WEERGAVE_CONFIG } from "@/app/lib/weergave/config";
@@ -15,6 +16,7 @@ export function SnapshotWeergave({ snapshot, opties }: { snapshot: RekentoolSnap
   return (
     <>
       <EmbedSignaal toolId={snapshot.toolId} />
+      {snapshot.bedrijf.test && <TestBadge />}
       {snapshot.engine ? (
         <EngineCalculator
           toolId={snapshot.toolId}

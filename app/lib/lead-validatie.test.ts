@@ -36,3 +36,11 @@ describe("valideerLead is niet soepeler dan de app-validatie", () => {
     expect(valideerLead({ ...basis, sleutel: undefined }).ok).toBe(false);
   });
 });
+
+import { isGeldigTelefoon } from "./lead-validatie";
+describe("isGeldigTelefoon", () => {
+  it("accepteert leeg en gewone nummers, weigert letters en te korte nummers", () => {
+    for (const ok of ["", "06 12345678", "+31 6 1234 5678", "(010) 123 45 67"]) expect(isGeldigTelefoon(ok)).toBe(true);
+    for (const fout of ["abc", "123", "06-abc12345"]) expect(isGeldigTelefoon(fout)).toBe(false);
+  });
+});

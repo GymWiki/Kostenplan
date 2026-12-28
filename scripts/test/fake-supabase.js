@@ -7,7 +7,7 @@ const path = require("path");
 const { userId, sessie, emailVanJwt } = require("./ids.js");
 const ROOT = process.env.FAKE_STORAGE || "/tmp/fake-storage";
 const bekend = new Set();
-const gebruiker = (email) => ({ id: userId(email), aud: "authenticated", role: "authenticated", email, app_metadata: { provider: "email" }, user_metadata: {}, created_at: "2026-01-01T00:00:00Z" });
+const gebruiker = (email) => ({ id: userId(email), aud: "authenticated", role: "authenticated", email, app_metadata: email === "admin@test.kostenplan.nl" ? { provider: "email", rol: "admin" } : { provider: "email" }, user_metadata: {}, created_at: "2026-01-01T00:00:00Z" });
 const body = (req) => new Promise((ok) => { const c = []; req.on("data", (x) => c.push(x)); req.on("end", () => ok(Buffer.concat(c))); });
 
 http.createServer(async (req, res) => {
@@ -46,6 +46,13 @@ http.createServer(async (req, res) => {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, b);
     return res.end(JSON.stringify({ Key: up[1], Id: "x" }));
+  }
+  // Een bestand uit een privé-bucket ophalen (zoals supabase-js download() dat doet).
+  const priv = url.match(/^\/storage\/v1\/object\/(?!public\/)(.+)$/);
+  if (priv && req.method === "GET") {
+    const file = path.join(ROOT, priv[1]);
+    if (fs.existsSync(file)) { res.setHeader("content-type", "application/octet-stream"); return res.end(fs.readFileSync(file)); }
+    res.statusCode = 404; return res.end(JSON.stringify({ statusCode: "404", error: "not_found", message: "Object not found" }));
   }
   const pub = url.match(/^\/storage\/v1\/object\/public\/(.+)$/);
   if (pub && req.method === "GET") {

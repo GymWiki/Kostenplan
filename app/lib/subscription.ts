@@ -65,12 +65,14 @@ export type PlanLimits = {
   maxProductsPerCompany: number | null;
   embedEnabled: boolean;
   customBranding: boolean;
+  // Een rekentool op je website zetten (publieke link). Gratis is alleen de voorbeeldweergave in de editor.
+  publiceren: boolean;
 };
 
 export const PLAN_LIMITS: Record<SubscriptionTier, PlanLimits> = {
-  GRATIS: { maxActiveTools: 1, maxProductsPerCompany: GRATIS_CATALOGUS_LIMIET, embedEnabled: false, customBranding: false },
-  PLUS: { maxActiveTools: 5, maxProductsPerCompany: null, embedEnabled: false, customBranding: true },
-  PRO: { maxActiveTools: null, maxProductsPerCompany: null, embedEnabled: true, customBranding: true },
+  GRATIS: { maxActiveTools: 1, maxProductsPerCompany: GRATIS_CATALOGUS_LIMIET, embedEnabled: false, customBranding: false, publiceren: false },
+  PLUS: { maxActiveTools: 5, maxProductsPerCompany: null, embedEnabled: false, customBranding: true, publiceren: true },
+  PRO: { maxActiveTools: null, maxProductsPerCompany: null, embedEnabled: true, customBranding: true, publiceren: true },
 };
 
 type TierUser = {

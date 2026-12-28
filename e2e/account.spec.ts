@@ -1,7 +1,7 @@
 import { test, expect, rustig } from "./fixtures";
 
-// Een nieuwe gebruiker: account aanmaken, bedrijf aanmaken, aankomen in het dashboard.
-test("registreren → bedrijf aanmaken → Overzicht", async ({ page }, info) => {
+// Een nieuwe gebruiker: account aanmaken en direct in het dashboard aankomen (geen verplichte stappen, zie onboarding.spec.ts).
+test("registreren → direct het dashboard", async ({ page }, info) => {
   const email = `nieuw-${info.project.name}-${Date.now()}@test.kostenplan.nl`;
   await page.goto("/registreren");
   await rustig(page);
@@ -10,12 +10,7 @@ test("registreren → bedrijf aanmaken → Overzicht", async ({ page }, info) =>
   const tweede = page.getByLabel(/herhaal|bevestig/i);
   if (await tweede.count()) await tweede.first().fill("Testwachtwoord1!");
   await page.getByRole("button", { name: /account aanmaken|registreren|aanmelden/i }).click();
-  await page.waitForURL(/onboarding|dashboard/, { timeout: 20000 });
-  if (/onboarding/.test(page.url())) {
-    await page.getByLabel(/naam/i).first().fill("Testtuinen BV");
-    await page.getByRole("button", { name: /doorgaan|aanmaken|opslaan|volgende/i }).first().click();
-    await page.waitForURL(/dashboard/, { timeout: 20000 });
-  }
+  await page.waitForURL(/\/dashboard/, { timeout: 20000 });
   await rustig(page);
   await expect(page.locator("body")).toContainText(/Overzicht|Welkom/);
 });

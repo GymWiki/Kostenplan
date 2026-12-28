@@ -128,6 +128,9 @@ export async function herberekenAanvraag(toolId: string, snapshot: LeadSnapshot,
   if (!resultaat.heeftSelectie) {
     // De invoer past niet (meer) bij de rekentool: niets om te rekenen.
     console.warn("[prijs] invoer geeft geen selectie", JSON.stringify({ toolId }));
+    // Een interactieve aanvraag waarvan de keuzes niet bij deze rekentool passen mag nooit met het bedrag van de browser
+    // worden opgeslagen (vervalste of verouderde aanvraag): de klant ververst de pagina en probeert het opnieuw.
+    if (interactief) return { snapshot, nagerekend: false, geweigerd: MELDING_INVOER_ONTBREEKT };
     return { snapshot, nagerekend: false };
   }
   const klantCenten = snapshot.rekenkern ? topCenten(snapshot.rekenkern.resultaat) : Math.round(snapshot.totaal * 100);

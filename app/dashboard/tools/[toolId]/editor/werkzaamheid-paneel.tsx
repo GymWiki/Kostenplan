@@ -24,6 +24,8 @@ import {
   arbeidVraag,
   bouwPreviewProduct,
   draftIsGeldig,
+  draftBasis,
+  effectieveGroepWeergave,
   draftVanProduct,
   kortEenheid,
   valideerExtras,
@@ -42,7 +44,9 @@ import { WerktempoEenheidKeuze } from "./werktempo-eenheid";
 import { useTarieven } from "../tarieven-context";
 import { useEditorRepository } from "./repository";
 import { KostenOpbouwKaart } from "../producten/editor/kosten-opbouw-kaart";
+import { onderdeeltypeVan, toegestaneMethodes } from "@/app/lib/presets/onderdeeltype";
 import { MaterialenTabel } from "../producten/editor/materialen-tabel";
+import { GroepWeergaveKeuze } from "./groep-weergave-keuze";
 import { useAutosave, type AutosaveStatus } from "../producten/editor/use-autosave";
 
 type Blok = "extra-vraag" | "toeslag" | "bandbreedte" | "tempo-per-materiaal";
@@ -98,6 +102,10 @@ export function WerkzaamheidPaneel({
   const [origineel] = useState(product);
   const [draft, setDraft] = useState<WerkzaamheidDraft>(() => draftVanProduct(product));
   const [actief, setActief] = useState(product.actief);
+  const type = useMemo(() => onderdeeltypeVan(product), [product]);
+  const methodeKeuzes = METHODE_OPTIES.filter((m) => toegestaneMethodes(type, draft.methode, METHODE_OPTIES.map((o) => o.value)).includes(m.value));
+  const klantInvoer = type?.klantInvoer ?? null;
+  const [matTitel, matEen, matMeer] = draft.methode === "BEZOEK" ? ["Opties en prijzen", "optie", "opties"] : ["Materialen en prijzen", "materiaal", "materialen"];
   const [fout, setFout] = useState<string | null>(null);
   const [toegevoegd, setToegevoegd] = useState<Set<Blok>>(() => {
     const d = draftVanProduct(product);
@@ -114,6 +122,8 @@ export function WerkzaamheidPaneel({
   const geldig = draftIsGeldig(draft);
 
   const idMap = useRef<Record<string, string>>({});
+  // De inhoud waar onze wijzigingen op voortbouwen; de server weigert een opslag als het onderdeel intussen elders is gewijzigd.
+  const basisRef = useRef<string>(draftBasis(draftVanProduct(origineel)));
   const autosave = useAutosave(
     draft,
     async (d) => {
@@ -122,9 +132,10 @@ export function WerkzaamheidPaneel({
         materialen: d.materialen.map((r) => ({ ...r, id: r.id ?? idMap.current[r.sleutel] })),
         extras: d.extras?.map((e) => ({ ...e, id: e.id ?? idMap.current[e.sleutel] })),
       };
-      const r = await repo.slaWerkzaamheidOp(product.id, payload);
+      const r = await repo.slaWerkzaamheidOp(product.id, payload, basisRef.current);
       if (r.ok) {
         idMap.current = { ...idMap.current, ...r.ids };
+        if (r.basis) basisRef.current = r.basis;
         return { ok: true };
       }
       return r;
@@ -208,6 +219,15 @@ export function WerkzaamheidPaneel({
     else setFout(r.error);
   }
 
+  const groepKeuze = (
+    <GroepWeergaveKeuze
+      waarde={effectieveGroepWeergave(draft.groepWeergave, { heeftFotos: Boolean(origineel.materiaalCategorieen[0]?.materialen.some((m) => m.foto)) })}
+      onChange={(w) => wijzig({ groepWeergave: w })}
+      aantalOpties={draft.materialen.length}
+      heeftFotos={Boolean(origineel.materiaalCategorieen[0]?.materialen.some((m) => m.foto))}
+    />
+  );
+
   // --- Mobiele weergaven (zelfde state en opslag als het paneel hierboven)
   const prijzenBlok = (
     <>
@@ -220,6 +240,7 @@ export function WerkzaamheidPaneel({
         tempoSuffix={`${eenheidKort} per ${woord}`}
         fouten={fouten}
       />
+      {groepKeuze}
       {heeftVoorbeeld && (
         <p className="rounded-md border border-example bg-example/15 px-3 py-2 text-sm text-foreground">
           Gele <strong>voorbeeld</strong>-labels zijn prijzen uit onze startlijst. Pas ze aan naar wat jij rekent.
@@ -287,7 +308,7 @@ export function WerkzaamheidPaneel({
             <div className="flex flex-col gap-1.5">
               <span className="text-sm font-semibold text-foreground">Rekenmethode</span>
               <div className="grid grid-cols-2 gap-2">
-                {METHODE_OPTIES.map((m) => (
+                {methodeKeuzes.map((m) => (
                   <button
                     key={m.value}
                     type="button"
@@ -299,14 +320,15 @@ export function WerkzaamheidPaneel({
                   </button>
                 ))}
               </div>
+              {klantInvoer && <p className="text-sm text-muted-foreground">{klantInvoer}</p>}
             </div>
           )}
         </SamenvattingRij>
 
         <SamenvattingRij
           id="materialen"
-          titel="Materialen en prijzen"
-          samenvatting={`${aantalMat} ${aantalMat === 1 ? "materiaal" : "materialen"}${range ? ` · ${bedragKort(range.min)}${range.max !== range.min ? `–${bedragKort(range.max)}` : ""} per ${eenheidKort}` : ""}`}
+          titel={matTitel}
+          samenvatting={`${aantalMat} ${aantalMat === 1 ? matEen : matMeer}${range ? ` · ${bedragKort(range.min)}${range.max !== range.min ? `–${bedragKort(range.max)}` : ""} per ${eenheidKort}` : ""}`}
           waarschuwing={voorbeeldAantal > 0 ? (voorbeeldAantal === 1 ? "1 voorbeeldprijs" : `${voorbeeldAantal} voorbeeldprijzen`) : null}
           open={openBlok === "materialen"}
           onToggle={() => wissel("materialen")}
@@ -335,6 +357,7 @@ export function WerkzaamheidPaneel({
               <dd className="text-lg font-bold text-foreground">{formatCurrency(costSettings.transportTarief)}</dd>
             </div>
           </dl>
+          <p className="text-sm text-muted-foreground">Deze kosten tellen één keer per offerte, ook als je klant meerdere onderdelen kiest.</p>
           <button type="button" onClick={openTarieven} className="min-h-11 w-fit cursor-pointer text-base font-semibold text-primary underline">
             Wijzigen
           </button>
@@ -450,16 +473,17 @@ export function WerkzaamheidPaneel({
         </p>
       )}
 
-      <SectionCard icon={Ruler} title="Basis" description="Hoe reken je dit af?">
+      <SectionCard icon={Ruler} title="Basis" description="Hoe reken je dit af?" uitleg="De rekenmethode bepaalt wat je klant invult: meters, vierkante meters, lengte en breedte, of een aantal stuks.">
         <Field label="Rekenmethode" as="fieldset">
           <Segmented<Methode>
             name="methode"
             value={draft.methode}
             onChange={(methode) => wijzig({ methode })}
-            options={METHODE_OPTIES}
+            options={methodeKeuzes}
             disabled={draft.methode === null}
             className="grid-cols-2 lg:grid-cols-2"
           />
+          {klantInvoer && draft.methode !== null && <p className="text-sm text-muted-foreground">{klantInvoer}</p>}
           {draft.methode === null && (
             <p className="rounded-md bg-muted px-3 py-2 text-sm text-foreground">
               Dit onderdeel rekent op een eigen manier. Die instelling blijft zoals ze is. Wijzigen kan in de{" "}
@@ -474,7 +498,7 @@ export function WerkzaamheidPaneel({
 
       <SectionCard
         icon={Layers}
-        title="Materialen en prijzen"
+        title={matTitel}
         description={`Wat de klant kan kiezen en wat jij per ${eenheidKort} rekent, inclusief je marge.`}
       >
         <MaterialenTabel
@@ -486,6 +510,7 @@ export function WerkzaamheidPaneel({
           tempoSuffix={`${eenheidKort} per ${woord}`}
           fouten={fouten}
         />
+        {groepKeuze}
         {heeftVoorbeeld && (
           <p className="mt-3 rounded-md border border-example bg-example/15 px-3 py-2 text-sm text-foreground">
             Gele <strong>voorbeeld</strong>-labels zijn prijzen uit onze startlijst. Pas ze aan naar wat jij rekent.
@@ -493,7 +518,7 @@ export function WerkzaamheidPaneel({
         )}
       </SectionCard>
 
-      <SectionCard icon={Clock} title="Werktempo" description="Los van het materiaal.">
+      <SectionCard icon={Clock} title="Werktempo" description="Los van het materiaal." uitleg="Hoeveel werk je in één dagdeel doet. Daarmee rekent Kostenplan de arbeid uit: hoeveelheid gedeeld door het werktempo, keer je tarief per dagdeel.">
         <div className="flex flex-col gap-3">
           {eenheidKeuze}
           <Field label={arbeidVraag(draft.naam, eenheid, tempoEenheid)} htmlFor="wz-tempo">
@@ -520,6 +545,7 @@ export function WerkzaamheidPaneel({
         icon={Truck}
         title="Vaste kosten"
         description="Komen uit je tarieven."
+        uitleg="Voorrijkosten en transport reken je één keer per aanvraag, niet per onderdeel. Je past ze aan bij Profiel, onder Tarieven."
         action={
           <button type="button" onClick={openTarieven} className="min-h-11 cursor-pointer text-sm font-semibold underline">
             Wijzigen
@@ -536,6 +562,7 @@ export function WerkzaamheidPaneel({
             <dd className="text-lg font-bold text-foreground">{formatCurrency(costSettings.transportTarief)}</dd>
           </div>
         </dl>
+        <p className="mt-2 text-sm text-muted-foreground">Deze kosten tellen één keer per offerte, ook als je klant meerdere onderdelen kiest.</p>
       </SectionCard>
 
       {toegevoegd.has("extra-vraag") && (
@@ -593,7 +620,7 @@ export function WerkzaamheidPaneel({
 }
 
 function nieuweExtra(altijd: boolean): ExtraRij {
-  return { sleutel: nieuweSleutel(), naam: "", prijs: "", type: altijd ? "PER_STUK" : "PER_EENHEID", altijd };
+  return { sleutel: nieuweSleutel(), naam: "", prijs: "", type: altijd ? "PER_STUK" : "PER_EENHEID", altijd, vervangt: "" };
 }
 
 function BlokKaart({ blok, onVerwijder, children }: { blok: Blok; onVerwijder: () => void; children: React.ReactNode }) {
@@ -628,7 +655,7 @@ function ExtraRijen({
 }: {
   altijd: boolean;
   rijen: ExtraRij[];
-  fouten: { sleutel: string; veld: "naam" | "prijs"; melding: string }[];
+  fouten: { sleutel: string; veld: "naam" | "prijs" | "vervangt"; melding: string }[];
   onChange: (rijen: ExtraRij[]) => void;
   eenheidKort: string;
 }) {
@@ -639,6 +666,7 @@ function ExtraRijen({
       {eigen.map((r) => {
         const naamFout = fouten.find((f) => f.sleutel === r.sleutel && f.veld === "naam");
         const prijsFout = fouten.find((f) => f.sleutel === r.sleutel && f.veld === "prijs");
+        const vervangtFout = fouten.find((f) => f.sleutel === r.sleutel && f.veld === "vervangt");
         return (
           <div key={r.sleutel} className="flex flex-col gap-2 rounded-lg border border-border p-3">
             <Field label={altijd ? "Naam van de toeslag" : "Vraag aan de klant"} htmlFor={`x-${r.sleutel}-naam`} error={naamFout?.melding}>
@@ -665,6 +693,16 @@ function ExtraRijen({
                 </select>
               </Field>
             </div>
+            {!altijd && (
+              <Field
+                label="Vervangt hoeveelheid hoofdproduct"
+                htmlFor={`x-${r.sleutel}-vervangt`}
+                error={vervangtFout?.melding}
+                hint={`Optioneel. Bijvoorbeeld: een poort vervangt 1,2 ${eenheidKort} per stuk. Leeg of 0 = geen effect.`}
+              >
+                <UnitInput id={`x-${r.sleutel}-vervangt`} data-edit-field={`extra-vervangt:${r.id ?? r.sleutel}`} suffix={`${eenheidKort} per stuk`} value={r.vervangt ?? ""} placeholder="0" onChange={(e) => update(r.sleutel, { vervangt: e.target.value })} />
+              </Field>
+            )}
             <Button type="button" variant="ghost" size="sm" className="self-end" onClick={() => onChange(rijen.filter((x) => x.sleutel !== r.sleutel))}>
               <Trash2 className="h-4 w-4" aria-hidden="true" /> Verwijderen
             </Button>

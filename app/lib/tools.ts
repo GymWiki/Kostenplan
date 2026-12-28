@@ -146,6 +146,8 @@ export type AccountDefaults = {
   // Wat een dagdeel en een dag in uren zijn (per hovenier); voor het werktempo in uur/dagdeel/dag, zie app/lib/werktempo.ts.
   urenPerDagdeel: number;
   urenPerDag: number;
+  // Kleineondernemersregeling: dan rekent de klant geen btw (zoals in de offerte), ook niet in de rekentool.
+  offerteGegevens?: { korActief: boolean } | null;
 };
 
 export function resolveCostSettings<T extends ResolveerbareCostSettings>(
@@ -162,8 +164,10 @@ export function resolveCostSettings<T extends ResolveerbareCostSettings>(
     voorrijTarief: costSettings.gebruiktAccountVoorrijTarief
       ? account.standaardVoorrijTarief
       : costSettings.voorrijTarief,
-    btwPercentage: costSettings.gebruiktAccountBtw
-      ? account.standaardBtwPercentage
-      : costSettings.btwPercentage,
+    btwPercentage: account.offerteGegevens?.korActief
+      ? 0
+      : costSettings.gebruiktAccountBtw
+        ? account.standaardBtwPercentage
+        : costSettings.btwPercentage,
   };
 }

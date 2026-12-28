@@ -28,6 +28,8 @@ export type NaarVoorbeeld = {
 export type VanVoorbeeld =
   | { type: "kp:ready" }
   | { type: "kp:select"; doel: string }
+  // Een veld in het voorbeeld aangeklikt (data-edit-target): de editor opent dat veld in het zijpaneel.
+  | { type: "kp:edit"; veld: string }
   | { type: "kp:verplaats"; doel: string; richting: -1 | 1 }
   | { type: "kp:sleep"; van: string; naar: string }
   | { type: "kp:toevoegen" };
@@ -111,6 +113,27 @@ export function VoorbeeldClient({
       window.removeEventListener("message", markeer);
     };
   }, []);
+
+  // Klik op een veld in het voorbeeld (data-edit-target): de editor opent dat veld in het zijpaneel. Alleen in Bewerken; de klik
+  // gaat niet naar de rekentool zelf. Bij het aanwijzen krijgt het veld een stippellijn.
+  useEffect(() => {
+    if (modus !== "bewerken") return;
+    const stijl = document.createElement("style");
+    stijl.textContent = "[data-edit-target]{cursor:pointer}[data-edit-target]:hover{outline:2px dashed #2563eb;outline-offset:2px;border-radius:4px}";
+    document.head.appendChild(stijl);
+    const klik = (e: MouseEvent) => {
+      const el = (e.target as HTMLElement | null)?.closest<HTMLElement>("[data-edit-target]");
+      if (!el || (e.target as HTMLElement).closest("[data-editor-knop]")) return;
+      e.preventDefault();
+      e.stopPropagation();
+      stuur({ type: "kp:edit", veld: el.dataset.editTarget ?? "" });
+    };
+    document.addEventListener("click", klik, true);
+    return () => {
+      document.removeEventListener("click", klik, true);
+      stijl.remove();
+    };
+  }, [modus]);
 
   const actieve = useMemo(() => data.products.filter((p) => p.actief), [data.products]);
 

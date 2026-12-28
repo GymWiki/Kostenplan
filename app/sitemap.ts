@@ -65,6 +65,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.3,
     },
     { url: `${BASE_URL}/privacybeleid`, lastModified, changeFrequency: "yearly", priority: 0.3 },
+    { url: `${BASE_URL}/cookies`, lastModified, changeFrequency: "yearly", priority: 0.3 },
   ];
 
   // Publieke rekentools: alleen gepubliceerde tools met minstens één actief
@@ -80,6 +81,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       where: {
         status: "GEPUBLICEERD",
         deletedAt: null,
+        company: { isTest: false },
         products: { some: { actief: true } },
       },
       select: { slug: true, updatedAt: true, company: { select: { slug: true } } },

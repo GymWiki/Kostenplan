@@ -6,7 +6,8 @@ import path from "node:path";
 // Copy-regel: in de UI heet het "onderdeel"; het woord "werkzaamheid" komt niet
 // meer voor in teksten die een gebruiker leest. Interne code-, route- en
 // databasenamen (bijv. `werkzaamheid:<id>` in de URL) blijven zoals ze zijn.
-const SKIP_BESTAND = /api\/landing-event|factuur\/export\.ts|landing\/track\.ts|probeer\/lokale-repository|lib\/draft\.ts|laad-editor|calculator-engine|generated/;
+// De definitieve teksten van de homepage (feedback 2026-12) gebruiken bewust "werkzaamheden"; dat geldt alleen voor die ene marketingpagina.
+const SKIP_BESTAND = /landing-v2\/homepage\.tsx|api\/landing-event|factuur\/export\.ts|landing\/track\.ts|probeer\/lokale-repository|lib\/draft\.ts|laad-editor|calculator-engine|generated/;
 
 function bestanden(map: string, uit: string[] = []): string[] {
   for (const e of fs.readdirSync(map, { withFileTypes: true })) {

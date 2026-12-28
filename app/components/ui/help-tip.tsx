@@ -26,7 +26,7 @@ export function HelpTip({ contentKey, title, description, className }: HelpTipPr
           <button
             type="button"
             aria-label={resolvedTitle ? `Uitleg: ${resolvedTitle}` : "Meer uitleg"}
-            className="inline-flex h-4.5 w-4.5 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background"
+            className="relative after:absolute after:top-1/2 after:left-1/2 after:size-full after:min-h-11 after:min-w-11 after:-translate-x-1/2 after:-translate-y-1/2 inline-flex h-4.5 w-4.5 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background"
           >
             <HelpCircle className="h-3.5 w-3.5" />
           </button>

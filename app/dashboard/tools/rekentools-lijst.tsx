@@ -29,6 +29,8 @@ export type RekentoolKaartData = {
   id: string;
   naam: string;
   live: boolean;
+  // Een voorbeeld van ons team ("Voorbeeld · nog 12 dagen"): niet live te zetten en niet aan te passen.
+  voorbeeld?: string;
   aantalWerkzaamheden: number;
   leadsDezeMaand: number;
   nieuweLeads: number;
@@ -38,23 +40,26 @@ export type RekentoolKaartData = {
 };
 
 // Kaarten van het Rekentools-overzicht: naam, aantal werkzaamheden, status,
-// leads deze maand en "Openen". Naam wijzigen, dupliceren en verwijderen
+// aanvragen deze maand en "Openen". Naam wijzigen, dupliceren en verwijderen
 // (met bevestiging in de pagina en "Ongedaan maken") zitten in het menu.
 export function RekentoolsLijst({
   tools,
   magNieuweTool,
+  startNieuw = false,
   limiet,
   verwijderd,
 }: {
   tools: RekentoolKaartData[];
   magNieuweTool: boolean;
+  // Opent meteen "Nieuwe rekentool" (vanuit het lege dashboard).
+  startNieuw?: boolean;
   limiet: number | null;
   verwijderd: { id: string; naam: string } | null;
 }) {
   const router = useRouter();
   const [melding, setMelding] = useState<{ id: string; naam: string } | null>(verwijderd);
   const [fout, setFout] = useState<string | null>(null);
-  const [nieuwOpen, setNieuwOpen] = useState(false);
+  const [nieuwOpen, setNieuwOpen] = useState(startNieuw && magNieuweTool);
   const [upgradeOpen, setUpgradeOpen] = useState(false);
 
   async function herstel() {
@@ -163,7 +168,7 @@ function KaartMobiel({ tool }: { tool: RekentoolKaartData }) {
           {tool.naam}
         </Link>
         <span className="mt-1 flex flex-wrap items-center gap-2">
-          <Badge variant={tool.live ? "success" : "secondary"}>{tool.live ? "Live" : "Concept"}</Badge>
+          {tool.voorbeeld ? <Badge variant="warning">{tool.voorbeeld}</Badge> : <Badge variant={tool.live ? "success" : "secondary"}>{tool.live ? "Live" : "Concept"}</Badge>}
           <span className="text-sm text-muted-foreground">
             {tool.aantalWerkzaamheden} {tool.aantalWerkzaamheden === 1 ? "onderdeel" : "onderdelen"}
           </span>
@@ -250,11 +255,11 @@ function Kaart({ tool, magDupliceren, onVerwijderd }: { tool: RekentoolKaartData
               ariaLabel={`Meer acties voor ${naam}`}
               className="relative z-10 h-11 w-11"
               items={[
-                { label: "Naam wijzigen", icon: Pencil, onSelect: () => { setTekst(naam); setModus("hernoem"); } },
+                { label: "Naam wijzigen", icon: Pencil, disabled: Boolean(tool.voorbeeld), onSelect: () => { setTekst(naam); setModus("hernoem"); } },
                 {
                   label: "Dupliceren",
                   icon: Copy,
-                  disabled: !magDupliceren,
+                  disabled: !magDupliceren || Boolean(tool.voorbeeld),
                   onSelect: () => {
                     const fd = new FormData();
                     fd.set("toolId", tool.id);
@@ -281,7 +286,7 @@ function Kaart({ tool, magDupliceren, onVerwijderd }: { tool: RekentoolKaartData
               “{naam}” verwijderen?
             </p>
             <p className="mt-1 text-sm text-muted-foreground">
-              De link en de code op je website werken daarna niet meer. Je leads blijven bewaard. Je kunt dit direct ongedaan maken.
+              De link en de code op je website werken daarna niet meer. Je aanvragen blijven bewaard. Je kunt dit direct ongedaan maken.
             </p>
             {fout && (
               <p role="alert" className="mt-2 text-sm font-medium text-destructive">
@@ -304,7 +309,7 @@ function Kaart({ tool, magDupliceren, onVerwijderd }: { tool: RekentoolKaartData
             <Package className="h-4 w-4" aria-hidden="true" />
             {meervoud(tool.aantalWerkzaamheden, "onderdeel", "onderdelen")}
           </span>
-          <Badge variant={tool.live ? "success" : "secondary"}>{tool.live ? "Live op je website" : "Nog niet op je website"}</Badge>
+          {tool.voorbeeld ? <Badge variant="warning">{tool.voorbeeld}</Badge> : <Badge variant={tool.live ? "success" : "secondary"}>{tool.live ? "Live op je website" : "Nog niet op je website"}</Badge>}
           <NieuweAanvragenBadge toolId={tool.id} naam={naam} aantal={tool.nieuweLeads} />
         </div>
 

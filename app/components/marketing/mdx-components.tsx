@@ -8,10 +8,10 @@ import type { MDXComponents } from "mdx/types";
 // CSS-descendant-selectors te gebruiken.
 export const mdxComponents: MDXComponents = {
   h2: ({ children }) => (
-    <h2 className="mt-8 text-xl font-semibold text-foreground first:mt-0 sm:text-2xl">{children}</h2>
+    <h2 className="mt-10 text-2xl leading-[1.1] text-foreground first:mt-0 sm:text-3xl">{children}</h2>
   ),
-  h3: ({ children }) => <h3 className="mt-6 text-lg font-semibold text-foreground">{children}</h3>,
-  p: ({ children }) => <p className="leading-relaxed text-muted-foreground">{children}</p>,
+  h3: ({ children }) => <h3 className="mt-6 text-xl text-foreground">{children}</h3>,
+  p: ({ children }) => <p className="text-lg leading-relaxed text-muted-foreground">{children}</p>,
   ul: ({ children }) => (
     <ul className="flex list-disc flex-col gap-2 pl-5 leading-relaxed text-muted-foreground">{children}</ul>
   ),
@@ -22,19 +22,19 @@ export const mdxComponents: MDXComponents = {
   strong: ({ children }) => <strong className="font-semibold text-foreground">{children}</strong>,
   a: ({ href, children }) =>
     href?.startsWith("/") ? (
-      <Link href={href} className="font-medium text-primary hover:underline">
+      <Link href={href} className="v2-link">
         {children}
       </Link>
     ) : (
-      <a href={href} className="font-medium text-primary hover:underline" target="_blank" rel="noopener noreferrer">
+      <a href={href} className="v2-link" target="_blank" rel="noopener noreferrer">
         {children}
       </a>
     ),
   blockquote: ({ children }) => (
-    <blockquote className="border-l-2 border-primary/30 pl-4 text-muted-foreground italic">{children}</blockquote>
+    <blockquote className="border-l-2 border-(--v2-accent) pl-5 text-lg text-muted-foreground">{children}</blockquote>
   ),
   table: ({ children }) => (
-    <div className="overflow-x-auto rounded-lg border border-border">
+    <div className="overflow-x-auto v2-card" tabIndex={0} role="region" aria-label="Tabel, scroll zijwaarts voor meer kolommen">
       <table className="w-full min-w-[480px] border-collapse text-sm">{children}</table>
     </div>
   ),

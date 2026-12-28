@@ -21,7 +21,7 @@ import type { LeadVoortgang } from "@/app/lib/lead-voortgang";
 const vandaag = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Amsterdam" }).format(new Date());
 type Dialoog = null | "inplannen" | "opleveren" | "verloren" | "factureren";
 
-// Voortgangsbalk (hoofdpad), zijpad-label, de ene volgende actie, facturen en tijdlijn van een lead.
+// Voortgangsbalk (hoofdpad), zijpad-label, de ene volgende actie, facturen en tijdlijn van een aanvraag.
 export function VoortgangBalk({ fase }: { fase: LeadFase }) {
   const zijpad = !HOOFDPAD.includes(fase);
   const index = HOOFDPAD.indexOf(fase);
@@ -160,7 +160,7 @@ export function LeadVoortgangBlok({ leadId, naam, voortgang: v }: { leadId: stri
         <Button type="button" disabled={bezig} onClick={() => uitvoeren(() => markeerOpgeleverdAction(leadId, datum))}>Opgeleverd</Button>
       </Sheet>
 
-      <Sheet open={dialoog === "verloren"} onClose={() => setDialoog(null)} title="Markeer als verloren" description="Je kunt de lead later weer openzetten.">
+      <Sheet open={dialoog === "verloren"} onClose={() => setDialoog(null)} title="Markeer als verloren" description="Je kunt de aanvraag later weer openzetten.">
         <Field label="Reden" htmlFor="lv-reden">
           <Select id="lv-reden" value={reden} onChange={(e) => setReden(e.target.value)}>
             {VERLOREN_REDENEN.map((r) => <option key={r} value={r}>{r}</option>)}

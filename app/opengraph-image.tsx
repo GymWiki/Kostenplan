@@ -19,7 +19,7 @@ export default async function Image() {
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          background: "#15803d",
+          background: "#73923e",
           color: "#ffffff",
           fontFamily: "sans-serif",
         }}
@@ -51,7 +51,7 @@ export default async function Image() {
           </div>
         </div>
         <div style={{ marginTop: 28, fontSize: 34, color: "rgba(255,255,255,0.9)" }}>
-          Rekentool voor hoveniers
+          De rekentool voor vakspecialisten
         </div>
       </div>
     ),

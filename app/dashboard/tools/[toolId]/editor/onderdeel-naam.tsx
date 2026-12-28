@@ -141,6 +141,7 @@ export function OnderdeelNaam({
           Naam van het onderdeel
         </label>
         <input
+          data-edit-field="onderdeel-naam"
           ref={veld}
           id={veldId}
           data-autofocus={focusBijStart ? "" : undefined}

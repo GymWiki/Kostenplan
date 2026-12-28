@@ -120,18 +120,18 @@ export const HOVENIER_PRESETS: HovenierPreset[] = [
     id: "grondwerk-afvoer",
     naam: "Grondwerk & afvoer",
     icoon: "Shovel",
-    rekenmethode: "m2",
-    eenheid: "m2",
-    // TODO(Pieter): echte prijzen per m² invullen
+    rekenmethode: "m3",
+    eenheid: "m3",
+    // TODO(Pieter): echte prijzen per m³ invullen
     materialen: [
-      { naam: "Afvoer grond / puin", prijs: 14 },
-      { naam: "Aanvullen met zand", prijs: 10 },
+      { naam: "Afvoer grond / puin", prijs: 38 },
+      { naam: "Aanvullen met zand", prijs: 30 },
     ],
-    // TODO(Pieter): echte productiviteit (m² per dag) invullen
-    productiviteitPerDag: 40,
-    productiviteitVraag: "Hoeveel m² grondwerk verzet je per dag?",
-    voorbeeldHoeveelheid: 30,
-    uitleg: "Afgraven, ophogen en grond of puin afvoeren, per m².",
+    // TODO(Pieter): echte productiviteit (m³ per dag) invullen
+    productiviteitPerDag: 20,
+    productiviteitVraag: "Hoeveel m³ grond verzet je per dag?",
+    voorbeeldHoeveelheid: 10,
+    uitleg: "Afgraven, ophogen en grond of puin afvoeren, per m³.",
   },
   {
     id: "boom-planten",
@@ -155,17 +155,17 @@ export const HOVENIER_PRESETS: HovenierPreset[] = [
     id: "tuinonderhoud",
     naam: "Tuinonderhoud",
     icoon: "Scissors",
-    rekenmethode: "m2",
-    eenheid: "m2",
-    // TODO(Pieter): echte prijzen per m² invullen
+    rekenmethode: "bezoek",
+    eenheid: "bezoek",
+    // TODO(Pieter): echte prijzen per bezoek invullen
     materialen: [
-      { naam: "Onderhoud per bezoek (basis)", prijs: 2 },
-      { naam: "Onderhoud per bezoek (uitgebreid)", prijs: 3.5 },
+      { naam: "Onderhoud per bezoek (basis)", prijs: 45 },
+      { naam: "Onderhoud per bezoek (uitgebreid)", prijs: 75 },
     ],
-    // TODO(Pieter): echte productiviteit (m² per dag) invullen
-    productiviteitPerDag: 150,
-    productiviteitVraag: "Hoeveel m² tuin onderhoud je per dag?",
-    voorbeeldHoeveelheid: 100,
-    uitleg: "Snoeien, wieden en opruimen, berekend per m² tuin.",
+    // TODO(Pieter): echte productiviteit (bezoeken per dag) invullen
+    productiviteitPerDag: 6,
+    productiviteitVraag: "Hoeveel tuinen onderhoud je per dag?",
+    voorbeeldHoeveelheid: 1,
+    uitleg: "Snoeien, wieden en opruimen, berekend per bezoek.",
   },
 ];

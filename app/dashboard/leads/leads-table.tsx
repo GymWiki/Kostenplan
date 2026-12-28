@@ -64,7 +64,7 @@ export function LeadsTable({
           value={zoek}
           onChange={(e) => setZoek(e.target.value)}
           placeholder="Zoek op naam of e-mail…"
-          aria-label="Zoek in leads"
+          aria-label="Zoek in aanvragen"
           className="h-11 w-full rounded-md border border-input bg-card pl-9 pr-3 text-base text-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
         />
       </div>
@@ -80,7 +80,7 @@ export function LeadsTable({
                 <TableHead className="px-4 py-3 font-medium">Fase en volgende stap</TableHead>
                 <TableHead className="px-4 py-3 font-medium">Status</TableHead>
                 <TableHead className="px-4 py-3 font-medium">Offerte</TableHead>
-                <SorteerbareKolom label="Pipeline waarde" kolom="waarde" sortering={sortering} onClick={wisselSortering} />
+                <SorteerbareKolom label="Waarde lopende aanvragen" kolom="waarde" sortering={sortering} onClick={wisselSortering} />
                 <SorteerbareKolom label="Aangemaakt" kolom="aangemaakt" sortering={sortering} onClick={wisselSortering} />
               </TableRow>
             </TableHeader>
@@ -110,7 +110,7 @@ export function LeadsTable({
                     {lead.voortgang.actie && <p className="text-xs text-muted-foreground">{lead.voortgang.actie.label}</p>}
                   </TableCell>
                   <TableCell className="whitespace-normal px-4 py-3" onClick={(e) => e.stopPropagation()}>
-                    <StatusSelect leadId={lead.id} status={lead.status} className="h-9 w-auto min-w-40" onStatusChange={onUpdateStatus} />
+                    <StatusSelect leadId={lead.id} status={lead.status} className="h-11 w-auto min-w-40" onStatusChange={onUpdateStatus} />
                   </TableCell>
                   <TableCell className="whitespace-normal px-4 py-3">
                     {lead.offerte ? (
@@ -157,7 +157,7 @@ export function LeadsTable({
               </div>
               <div className="flex items-center justify-between gap-2">
                 <div onClick={(e) => e.stopPropagation()}>
-                  <StatusSelect leadId={lead.id} status={lead.status} className="h-9 w-auto" onStatusChange={onUpdateStatus} />
+                  <StatusSelect leadId={lead.id} status={lead.status} className="h-11 w-auto" onStatusChange={onUpdateStatus} />
                 </div>
                 {lead.offerte ? (
                   <div className="flex items-center gap-1.5">

@@ -415,6 +415,11 @@ function OfferteEditorBinnen({ offerteId, revisie: beginRevisie, status, vergren
           <button type="button" className="font-semibold underline" onClick={() => void bewaar()}>
             Opnieuw proberen
           </button>
+          {/* Verlopen sessie of geen verbinding: de wijziging blijft op het scherm; inloggen kan in een nieuw tabblad. */}
+          <span className="sr-only">Controleer je internetverbinding of log opnieuw in.</span>
+          <a href="/login" target="_blank" rel="noreferrer" className="font-semibold underline">
+            Opnieuw inloggen
+          </a>
         </>
       ) : opslag === "klaar" ? (
         <>
@@ -808,7 +813,7 @@ function OfferteEditorBinnen({ offerteId, revisie: beginRevisie, status, vergren
     <div className="-mx-4 -my-6 hidden h-[calc(100dvh-4rem)] min-h-[32rem] flex-col md:-mx-8 md:-my-8 md:flex">
       <header className="flex h-14 shrink-0 items-center gap-3 border-b border-border bg-card px-4">
         <Link href={terug} className="flex h-11 items-center gap-1 rounded-md px-2 text-sm font-semibold text-foreground hover:bg-secondary">
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" /> {isFactuur ? "Terug" : "Leads"}
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" /> {isFactuur ? "Terug" : "Aanvragen"}
         </Link>
         <h1 className="min-w-0 truncate text-base font-bold text-foreground">{titelTekst}</h1>
         {statusBadge}
@@ -816,7 +821,7 @@ function OfferteEditorBinnen({ offerteId, revisie: beginRevisie, status, vergren
         <div className="ml-auto flex items-center gap-3">
           {statusBlok}
           {(!isFactuur || alleenLezen) && (
-            <a href={pdfHref} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border px-3 text-sm font-medium text-foreground hover:bg-secondary">
+            <a href={pdfHref} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center gap-1.5 rounded-md border border-border px-3 text-sm font-medium text-foreground hover:bg-secondary">
               <Download className="h-4 w-4" aria-hidden="true" /> PDF
             </a>
           )}
@@ -847,7 +852,7 @@ function OfferteEditorBinnen({ offerteId, revisie: beginRevisie, status, vergren
           <div className="mb-3 flex items-center justify-between gap-2">
             <h2 className="text-base font-bold text-foreground">{selectie ? PANEEL_TITEL[selectie.soort] : isFactuur ? "Factuur" : "Offerte"}</h2>
             {selectie && (
-              <button type="button" className="min-h-9 text-sm font-semibold underline" onClick={() => setSelectie(null)}>
+              <button type="button" className="min-h-11 text-sm font-semibold underline" onClick={() => setSelectie(null)}>
                 Sluiten
               </button>
             )}

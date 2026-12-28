@@ -32,7 +32,7 @@ export const DOELGROEPEN: Doelgroep[] = [
     projectVoorbeeld: "tuinaanleg",
     title: "Offertecalculator voor Hoveniers",
     description:
-      "Laat klanten zelf een prijsindicatie voor tuinaanleg berekenen. Ontvang alleen serieuze aanvragen in je eigen leads-CRM. Start gratis.",
+      "Laat klanten zelf een prijsindicatie voor tuinaanleg berekenen. Ontvang alleen serieuze aanvragen in je eigen aanvragenoverzicht. Start gratis.",
     h1: "Prijsberekening voor hoveniers, zonder losse offertes te typen",
     intro:
       "Als hovenier besteed je uren aan het uitrekenen van tuinaanleg-offertes voor klanten die uiteindelijk toch niet kiezen voor jouw bedrijf. Met Kostenplan berekenen bezoekers zelf een prijsindicatie voor hun tuinproject — jij ontvangt alleen aanvragen van mensen die al weten wat het ongeveer gaat kosten.",

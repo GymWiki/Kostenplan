@@ -170,3 +170,17 @@ describe("herberekenAanvraag met minimum", () => {
     expect(r.afwijking).toBeUndefined();
   });
 });
+
+describe("herberekenAanvraag met keuzes die niet bij de rekentool horen (breaktest BS1)", () => {
+  it("weigert een interactieve aanvraag en bewaart het bedrag van de browser niet; een reserve-aanvraag blijft toegestaan", async () => {
+    const { herberekenAanvraag } = await import("./server");
+    zetTool(null);
+    const sn = await snapshotVan(null, undefined);
+    // De rekentool heeft intussen (of volgens een vervalste aanvraag) andere onderdelen: id "a" bestaat niet meer.
+    (laad.tool as { products: unknown[] }).products = [product({ id: "b", productiviteit: 10 })];
+    const interactief = await herberekenAanvraag("t", sn, {});
+    expect(interactief.geweigerd).toBeTruthy();
+    const reserve = await herberekenAanvraag("t", sn, { bron: "reserve" });
+    expect(reserve.geweigerd).toBeUndefined();
+  });
+});

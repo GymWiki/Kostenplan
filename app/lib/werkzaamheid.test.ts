@@ -54,15 +54,15 @@ const kosten: CalcCostSettings = {
 
 describe("methodes", () => {
   it("elke methode is terug te vinden uit zijn eigen instelling", () => {
-    for (const m of ["METER", "M2", "LENGTE_BREEDTE", "STUK"] as const) {
+    for (const m of ["METER", "M2", "M3", "LENGTE_BREEDTE", "STUK", "BEZOEK"] as const) {
       expect(methodeVanProduct(methodeNaarInstelling(m))).toBe(m);
     }
   });
 
-  it("herkent bestaande producten die niet in de vier methodes passen", () => {
+  it("herkent bestaande producten die niet in de methodes passen", () => {
     expect(methodeVanProduct({ sjabloon: "RUIMTES", eenheid: "m2", sjabloonConfig: {} })).toBeNull();
     expect(methodeVanProduct({ sjabloon: "ARTIKELREGELS", eenheid: "stuks", sjabloonConfig: {} })).toBeNull();
-    expect(methodeVanProduct({ sjabloon: "ENKELE_HOEVEELHEID", eenheid: "m3", sjabloonConfig: {} })).toBeNull();
+    expect(methodeVanProduct({ sjabloon: "ENKELE_HOEVEELHEID", eenheid: "m3", sjabloonConfig: {} })).toBe("M3");
     expect(methodeVanProduct({ sjabloon: "ENKELE_HOEVEELHEID", eenheid: "uur", sjabloonConfig: {} })).toBeNull();
     expect(methodeVanProduct({ sjabloon: "AFMETINGEN", eenheid: "m3", sjabloonConfig: { metDiepte: true } })).toBeNull();
   });
@@ -203,5 +203,34 @@ describe("bandbreedte aan en uit", () => {
   it("verandert niets als de stand al klopt", () => {
     const d = draft();
     expect(zetBandbreedte(d, false)).toBe(d);
+  });
+});
+
+import { valideerDraft } from "./werkzaamheid-db";
+describe("werktempo en tekens (breaktest F2/F8)", () => {
+  const basis = { ...draft({}), naam: "Test", productiviteit: "10" };
+  it("weigert een absurd hoog werktempo met een duidelijke melding", () => {
+    expect(valideerDraft({ ...basis, productiviteit: "99999999999999999999" })).toMatch(/werktempo is erg hoog/);
+    expect(valideerDraft({ ...basis, productiviteit: "10" })).toBeNull();
+  });
+  it("weigert een NUL-teken in een naam", () => {
+    expect(valideerDraft({ ...basis, naam: "a\u0000b" })).toMatch(/ongeldig teken/);
+  });
+});
+
+import { effectieveGroepWeergave, draftBasis, draftVanProduct as draftUitProduct } from "./werkzaamheid";
+describe("weergave van een keuzegroep", () => {
+  it("een gekozen weergave gaat voor; zonder keuze blijft het zoals voorheen (kaarten bij foto's of in een venster, anders dropdown)", () => {
+    expect(effectieveGroepWeergave("list", { heeftFotos: true })).toBe("list");
+    expect(effectieveGroepWeergave("dropdown", { heeftFotos: true, kaartenAltijd: true })).toBe("dropdown");
+    expect(effectieveGroepWeergave(null, { heeftFotos: false })).toBe("dropdown");
+    expect(effectieveGroepWeergave(undefined, { heeftFotos: true })).toBe("cards");
+    expect(effectieveGroepWeergave(null, { heeftFotos: false, kaartenAltijd: true })).toBe("cards");
+    expect(effectieveGroepWeergave("onzin", { heeftFotos: false })).toBe("dropdown");
+  });
+  it("de weergave telt mee in de vergelijking voor het conflict van twee tabbladen", () => {
+    const d = { ...draft({}), naam: "T" };
+    expect(draftBasis({ ...d, groepWeergave: "list" })).not.toBe(draftBasis({ ...d, groepWeergave: "cards" }));
+    void draftUitProduct;
   });
 });

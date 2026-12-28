@@ -14,7 +14,7 @@ const VARIANT: Record<string, "default" | "success" | "warning" | "outline" | "s
   ingetrokken: "outline",
 };
 
-// Label van de offertestatus bij een lead, voor nieuwe (v2: ook "Bekeken") en oude offertes.
+// Label van de offertestatus bij een aanvraag, voor nieuwe (v2: ook "Bekeken") en oude offertes.
 // Na het akkoord zegt de lead zelf waar hij is (Ingepland, Opgeleverd, Gefactureerd, Betaald): "Geaccepteerd" blijft niet staan.
 const NA_AKKOORD: LeadFase[] = ["ingepland", "opgeleverd", "gefactureerd", "betaald"];
 

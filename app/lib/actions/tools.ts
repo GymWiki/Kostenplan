@@ -294,6 +294,8 @@ export async function duplicateToolAction(formData: FormData) {
     },
   });
   if (!origineel) return;
+  // Een voorbeeld van ons team kan niet worden gekopieerd tot een gewone rekentool.
+  if (origineel.previewVerlooptOp && effectiveTier(company) !== "PRO") return;
 
   if (!(await canCreateTool(company.id, effectiveTier(company)))) return;
 
@@ -382,6 +384,7 @@ export async function duplicateToolAction(formData: FormData) {
             create: product.materiaalCategorieen.map((categorie) => ({
               naam: categorie.naam,
               verplicht: categorie.verplicht,
+              displayMode: categorie.displayMode,
               order: categorie.order,
               materialen: {
                 create: categorie.materialen.map((materiaal) => ({
@@ -407,6 +410,7 @@ export async function duplicateToolAction(formData: FormData) {
               prijs: extra.prijs,
               type: extra.type,
               altijd: extra.altijd,
+              vervangtHoeveelheid: extra.vervangtHoeveelheid,
               foto: extra.foto,
               actief: extra.actief,
               order: extra.order,
@@ -456,10 +460,14 @@ export async function updateToolStatusAction(toolId: string, status: ToolStatus)
   const { company, tool } = await requireActiveTool(toolId);
 
   if (status === "GEPUBLICEERD" && tool.status !== "GEPUBLICEERD") {
+    // Een voorbeeld gaat pas live met Pro (de database houdt dit ook tegen).
+    if (tool.previewVerlooptOp && effectiveTier(company) !== "PRO") return;
     if (!(await canPublishTool(company.id, effectiveTier(company)))) return;
   }
 
   await prisma.tool.update({ where: { id: toolId }, data: { status } });
+  // Funnel: het eerste moment dat een rekentool van dit bedrijf live ging.
+  if (status === "GEPUBLICEERD") await prisma.company.updateMany({ where: { id: company.id, eersteLiveOp: null }, data: { eersteLiveOp: new Date() } });
 
   revalidatePath(`/dashboard/tools/${toolId}/publiceren`);
   revalidatePath(`/dashboard/tools/${toolId}`);

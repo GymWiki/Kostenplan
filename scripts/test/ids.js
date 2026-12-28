@@ -14,6 +14,12 @@ const GEBRUIKERS = {
   a3: "hovenier-a3@test.kostenplan.nl",
   b: "hovenier-b@test.kostenplan.nl",
   nieuw: "nieuw@test.kostenplan.nl",
+  // Gratis hovenier zonder rekentool of aanvragen, voor de tests van "Wij richten je rekentool in".
+  c: "hovenier-c@test.kostenplan.nl",
+  // Idem, voor de test van de review en oplevering (zodat die niet met die van C kan botsen).
+  d: "hovenier-d@test.kostenplan.nl",
+  // Beheerder: de nep-Supabase geeft dit account de claim app_metadata.rol = "admin".
+  admin: "admin@test.kostenplan.nl",
 };
 const WACHTWOORD = "Testwachtwoord1!";
 

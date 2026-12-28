@@ -30,7 +30,7 @@ export type TestProduct = Omit<BronProduct, "materiaalCategorieen" | "extraOptie
   naam: string;
   eenheid: string;
   materiaalCategorieen: { id: string; naam: string; verplicht?: boolean; materialen: BronMateriaal[] }[];
-  extraOpties: { id: string; naam: string; prijs: number; altijd?: boolean; type: "PER_EENHEID" | "PER_STUK" }[];
+  extraOpties: { id: string; naam: string; prijs: number; altijd?: boolean; type: "PER_EENHEID" | "PER_STUK"; vervangtHoeveelheid?: number | null }[];
 };
 
 export function product(p: Partial<TestProduct> & { id: string }): TestProduct {

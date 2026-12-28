@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowUp, Check, Circle, MousePointerClick } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, Circle, Lightbulb, MousePointerClick, X } from "lucide-react";
 import { Switch } from "@/app/components/ui/switch";
 import { cn } from "@/app/lib/cn";
 
@@ -16,6 +16,9 @@ export function PaneelStart({
   onZichtbaar,
   onToevoegen,
   onChecklistKlik,
+  toon = "alles",
+  hintGesloten = true,
+  onSluitHint,
 }: {
   werkzaamheden: StartWerkzaamheid[];
   checklist: { id: string; label: string; klaar: boolean; paneel: string; optioneel?: boolean }[];
@@ -24,12 +27,18 @@ export function PaneelStart({
   onZichtbaar: (id: string, aan: boolean) => void;
   onToevoegen: () => void;
   onChecklistKlik: (paneel: string) => void;
+  // De checklist en de lijst met onderdelen staan in aparte secties van het paneel.
+  toon?: "alles" | "checklist" | "onderdelen";
+  // Zachte hint in de lege lijst; de gebruiker kan hem wegklikken (blijft weg, ook op een ander apparaat).
+  hintGesloten?: boolean;
+  onSluitHint?: () => void;
 }) {
   // Optionele punten staan erbij als tip, maar tellen niet mee.
   const verplicht = checklist.filter((c) => !c.optioneel);
   const klaar = verplicht.filter((c) => c.klaar).length;
   return (
     <div className="flex flex-col gap-5">
+      {toon !== "onderdelen" && (<>
       <div className="flex items-start gap-3 rounded-xl bg-accent p-4">
         <MousePointerClick className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
         <div>
@@ -67,13 +76,27 @@ export function PaneelStart({
           ))}
         </ul>
       </section>
+      </>)}
 
+      {toon !== "checklist" && (
       <section aria-labelledby="wz-lijst-titel">
         <h2 id="wz-lijst-titel" className="mb-2 text-sm font-bold text-foreground">
           Je onderdelen
         </h2>
         {werkzaamheden.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Nog geen onderdelen. Voeg je eerste toe, bijvoorbeeld bestrating of een schutting.</p>
+          hintGesloten ? (
+            <p className="text-sm text-muted-foreground">Nog geen onderdelen. Voeg je eerste toe, bijvoorbeeld bestrating of een schutting.</p>
+          ) : (
+            <div role="note" className="flex items-start gap-3 rounded-xl bg-accent p-3">
+              <Lightbulb className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+              <p className="min-w-0 flex-1 text-sm text-foreground">
+                <strong>Voeg je eerste onderdeel toe.</strong> Kies bijvoorbeeld bestrating of een schutting en pas de prijs aan.
+              </p>
+              <button type="button" aria-label="Tip sluiten" onClick={onSluitHint} className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-md text-foreground hover:bg-secondary">
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          )
         ) : (
           <ul className="flex flex-col gap-1.5">
             {werkzaamheden.map((w, i) => (
@@ -124,6 +147,7 @@ export function PaneelStart({
           + Onderdeel toevoegen
         </button>
       </section>
+      )}
     </div>
   );
 }

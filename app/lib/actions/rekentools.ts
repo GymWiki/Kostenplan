@@ -117,23 +117,34 @@ export async function kopieerWerkzaamheidAction(
   const { company, tool } = await requireActiveTool(doelToolId);
   const bron = await prisma.product.findFirst({
     where: { id: bronProductId, tool: { companyId: company.id, deletedAt: null } },
-    include: { materiaalCategorieen: { include: { materialen: true } }, extraOpties: true, tool: { select: { costSettings: { select: { arbeidStapEenheid: true } } } } },
+    include: { materiaalCategorieen: { include: { materialen: true } }, extraOpties: true, tool: { select: { previewVerlooptOp: true, costSettings: { select: { arbeidStapEenheid: true } } } } },
   });
   if (!bron) return { ok: false, error: "Dit onderdeel bestaat niet meer." };
+  // Onderdelen van een voorbeeld van ons team zijn niet te kopiëren.
+  if (bron.tool.previewVerlooptOp && effectiveTier(company) !== "PRO") return { ok: false, error: "Dit onderdeel kan niet worden gekopieerd." };
   // Rekent de andere rekentool in een andere eenheid? Dan houdt het gekopieerde onderdeel zijn eigen eenheid, zodat zijn werktempo niets anders gaat betekenen.
   const doelEenheid = (await prisma.costSettings.findUnique({ where: { toolId: doelToolId }, select: { arbeidStapEenheid: true } }))?.arbeidStapEenheid ?? "UUR";
   const bronEenheid = bron.werktempoEenheid ?? bron.tool.costSettings?.arbeidStapEenheid ?? "UUR";
   const kopieEenheid = bronEenheid === doelEenheid ? null : bronEenheid;
 
   const limiet = PLAN_LIMITS[effectiveTier(company)].maxProductsPerCompany;
-  if (limiet !== null && (await prisma.product.count({ where: { tool: { companyId: company.id } } })) >= limiet) {
+  if (limiet !== null && (await prisma.product.count({ where: { tool: { companyId: company.id, previewVerlooptOp: null } } })) >= limiet) {
     return { ok: false, error: `Je hebt de limiet van ${limiet} onderdelen voor het Gratis-pakket bereikt.` };
   }
   const order = await prisma.product.count({ where: { toolId: doelToolId } });
+  // Dupliceren binnen dezelfde rekentool: de kopie krijgt een eigen naam ("Schutting (kopie)", "(kopie 2)"…), anders zie je
+  // niet welke welke is. Naar een andere rekentool houdt de kopie zijn naam.
+  let kopieNaam = bron.naam;
+  if (bron.toolId === doelToolId) {
+    const namen = new Set((await prisma.product.findMany({ where: { toolId: doelToolId }, select: { naam: true } })).map((p) => p.naam));
+    const basis = bron.naam.replace(/ \(kopie( \d+)?\)$/, "").slice(0, 100);
+    kopieNaam = `${basis} (kopie)`;
+    for (let n = 2; namen.has(kopieNaam); n++) kopieNaam = `${basis} (kopie ${n})`;
+  }
   const kopie = await prisma.product.create({
     data: {
       toolId: doelToolId,
-      naam: bron.naam,
+      naam: kopieNaam,
       omschrijving: bron.omschrijving,
       eenheid: bron.eenheid,
       sjabloon: bron.sjabloon,
@@ -153,6 +164,7 @@ export async function kopieerWerkzaamheidAction(
         create: bron.materiaalCategorieen.map((c) => ({
           naam: c.naam,
           verplicht: c.verplicht,
+          displayMode: c.displayMode,
           order: c.order,
           materialen: {
             create: c.materialen.map((m) => ({
@@ -178,6 +190,7 @@ export async function kopieerWerkzaamheidAction(
           prijs: e.prijs,
           type: e.type,
           altijd: e.altijd,
+          vervangtHoeveelheid: e.vervangtHoeveelheid,
           foto: e.foto,
           actief: e.actief,
           order: e.order,

@@ -5,12 +5,15 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/app/lib/supabase/server";
 import { prisma } from "@/app/lib/prisma";
+import { maakStartBedrijf } from "@/app/lib/start-bedrijf";
 import { resolveActiveMembership } from "@/app/lib/active-company";
 import { effectiveTier, PLAN_LIMITS } from "@/app/lib/subscription";
 import { zijnBasisTarievenNogDefault } from "@/app/lib/presets/basis-tarieven";
 import { resolveCostSettings, type AccountDefaults } from "@/app/lib/tools";
 import { legeModulaireCalculatorConfig } from "@/app/lib/calculator-engine";
 import type { Prisma } from "@/app/generated/prisma/client";
+import { isAdminClaim } from "@/app/lib/admin-rechten";
+import { leesAdminSessie, type AdminModus } from "@/app/lib/admin-modus";
 
 // Onthoudt welk bedrijf de gebruiker laatst actief had gekozen (zie de
 // bedrijfsswitcher en switchActiveCompanyAction). Alleen relevant zodra
@@ -39,11 +42,9 @@ export const verifySupabaseUser = cache(async () => {
 // object reference within a request, which is what cache() dedupes on.
 //
 // Bewust GEEN Company hier aanmaken: de auth-actie (registerAction /
-// signInWithGoogleAction) maakt alleen het Supabase Auth-account aan, geen
-// Company — dat gebeurt pas op /onboarding/bedrijf, voor zowel Google- als
-// e-mail/wachtwoord-gebruikers. requireActiveCompany() hieronder stuurt een
-// gebruiker zonder bedrijf daar naartoe, waar createCompanyAction een echte,
-// door de gebruiker gekozen naam aan de Company hangt.
+// signInWithGoogleAction) maakt alleen het Supabase Auth-account aan.
+// requireActiveCompany() hieronder maakt voor een gebruiker zonder bedrijf een
+// bedrijf met een neutrale naam aan (zie start-bedrijf.ts).
 const ensureProfile = cache(async (authUser: { id: string; email?: string }) => {
   return prisma.user.upsert({
     where: { id: authUser.id },
@@ -65,19 +66,39 @@ export async function requireUser() {
 // gemigreerde gebruikers met precies één bedrijf levert dat altijd exact
 // hetzelfde bedrijf op, ongeacht de cookie.
 export const requireActiveCompany = cache(async () => {
+  // Admin-modus ("Open in editor namens klant"): alleen met de admin-claim én een geldige server-side sessie. Het bedrijf is dan
+  // dat van de klant, en `user` is de eigenaar van dat bedrijf, zodat schermen niets van de beheerder tonen. Elke schrijfactie komt
+  // in het auditlog (zie app/lib/prisma.ts).
+  const authUser = await verifySupabaseUser();
+  if (isAdminClaim(authUser)) {
+    const sessieVanAdmin = await leesAdminSessie();
+    if (sessieVanAdmin && sessieVanAdmin.adminUserId === authUser.id) {
+      const klant = await prisma.company.findUnique({ where: { id: sessieVanAdmin.companyId }, include: { creator: true } });
+      if (klant) {
+        const { creator, ...company } = klant;
+        return { user: creator, company, alleBedrijven: [company], adminModus: sessieVanAdmin as AdminModus | null };
+      }
+    }
+  }
+
+  // Een beheerder ziet nooit de gewone klant-UI van een eigen bedrijf: zonder geldige beheersessie (namens een klant) hoort die
+  // in het support-dashboard, ook als het account zelf ooit een bedrijf heeft gekregen.
+  if (isAdminClaim(authUser)) redirect("/admin");
+
   const user = await requireUser();
-  const memberships = await prisma.companyMember.findMany({
+  let memberships = await prisma.companyMember.findMany({
     where: { userId: user.id },
     orderBy: { createdAt: "asc" },
     include: { company: true },
   });
 
-  // Gebruikers die niet via registerAction zijn binnengekomen (Google-login,
-  // of een account rechtstreeks aangemaakt in Supabase Auth) hebben nog geen
-  // Company — stuur ze naar de onboarding-pagina om er zelf één aan te maken
-  // in plaats van automatisch iets te verzinnen op basis van hun e-mailadres.
+  // Een nieuwe gebruiker (e-mail of Google) heeft nog geen Company: maak er een met een neutrale naam, zonder iets uit het
+  // e-mailadres af te leiden. De naam wordt later in Profiel ingevuld.
   if (memberships.length === 0) {
-    redirect("/onboarding/bedrijf");
+    // Een beheerder zonder eigen bedrijf hoort in het support-dashboard, niet bij het aanmaken van een bedrijf.
+    if (isAdminClaim(authUser)) redirect("/admin");
+    // Geen verplichte stap: een nieuwe gebruiker krijgt meteen een bedrijf met een neutrale naam en komt direct in het dashboard.
+    memberships = [await maakStartBedrijf(user.id)];
   }
 
   const cookieStore = await cookies();
@@ -100,6 +121,7 @@ export const requireActiveCompany = cache(async () => {
     user,
     company,
     alleBedrijven: memberships.map((m) => (m.company.id === company.id ? company : m.company)),
+    adminModus: null as AdminModus | null,
   };
 });
 
@@ -187,7 +209,8 @@ export const requireDraftCalculatorConfig = cache(async (toolId: string) => {
 export async function canCreateTool(companyId: string, tier: ReturnType<typeof effectiveTier>) {
   const limiet = PLAN_LIMITS[tier].maxActiveTools;
   if (limiet === null) return true;
-  const aantal = await prisma.tool.count({ where: { companyId, deletedAt: null } });
+  // Een voorbeeld van ons team telt niet mee voor de limiet.
+  const aantal = await prisma.tool.count({ where: { companyId, deletedAt: null, previewVerlooptOp: null } });
   return aantal < limiet;
 }
 
@@ -200,9 +223,12 @@ export async function canCreateTool(companyId: string, tier: ReturnType<typeof e
 // "aantal <= limiet" (mag niet over de limiet heen, mag er wel gelijk aan
 // zijn).
 export async function canPublishTool(companyId: string, tier: ReturnType<typeof effectiveTier>) {
+  // Gratis is alleen een voorbeeldweergave: publiceren kan met Plus en Pro.
+  if (!PLAN_LIMITS[tier].publiceren) return false;
   const limiet = PLAN_LIMITS[tier].maxActiveTools;
   if (limiet === null) return true;
-  const aantal = await prisma.tool.count({ where: { companyId, deletedAt: null } });
+  // Een voorbeeld van ons team telt niet mee voor de limiet.
+  const aantal = await prisma.tool.count({ where: { companyId, deletedAt: null, previewVerlooptOp: null } });
   return aantal <= limiet;
 }
 
@@ -231,6 +257,8 @@ const PUBLIEKE_TOOL_INCLUDE = {
       urenPerDagdeel: true,
       urenPerDag: true,
       werkgebied: true,
+      isTest: true,
+      offerteGegevens: { select: { korActief: true } },
       creator: { select: { email: true } },
     },
   },
@@ -250,6 +278,12 @@ const PUBLIEKE_TOOL_INCLUDE = {
   activeCalculatorConfig: true,
 };
 
+// Publieke routes tonen niets van een Gratis-bedrijf (alleen een voorbeeldweergave in de editor); een voorbeeld van ons team blijft zichtbaar.
+function alleenMetPublicatie<T extends { previewVerlooptOp: Date | null; company: Parameters<typeof effectiveTier>[0] }>(tool: T | null): T | null {
+  if (!tool) return null;
+  return PLAN_LIMITS[effectiveTier(tool.company)].publiceren || tool.previewVerlooptOp ? tool : null;
+}
+
 // Resolvet een Tool voor de canonieke publieke route
 // (/t/[bedrijfsslug]/[toolslug]) — geen auth. Geeft bewust ook een
 // niet-gepubliceerde tool terug (i.p.v. meteen null): de aanroepende pagina
@@ -258,14 +292,14 @@ const PUBLIEKE_TOOL_INCLUDE = {
 // een kale 404 — zie ToolStatus in schema.prisma). Alleen (soft-)verwijderde
 // tools zijn hier nooit bereikbaar.
 export async function getToolForPublicRoute(bedrijfsSlug: string, toolSlug: string) {
-  return prisma.tool.findFirst({
+  return alleenMetPublicatie(await prisma.tool.findFirst({
     where: {
       slug: toolSlug,
       deletedAt: null,
       company: { slug: bedrijfsSlug },
     },
     include: PUBLIEKE_TOOL_INCLUDE,
-  });
+  }));
 }
 
 // Legacy-compatibiliteit voor /portaal/[slug]: bestaande klanten kunnen deze
@@ -284,7 +318,7 @@ export async function getLegacyToolForCompanySlug(companySlug: string) {
     orderBy: { order: "asc" },
     include: PUBLIEKE_TOOL_INCLUDE,
   });
-  return tool;
+  return alleenMetPublicatie(tool);
 }
 
 // Voor het publiceren van de snapshot: zoals getToolForEmbed, maar óók een
@@ -301,10 +335,10 @@ export async function getToolForSnapshot(toolId: string) {
 // kan de embedpagina zelf de nette "niet beschikbaar"-status tonen i.p.v.
 // een kale 404.
 export async function getToolForEmbed(toolId: string) {
-  return prisma.tool.findFirst({
+  return alleenMetPublicatie(await prisma.tool.findFirst({
     where: { id: toolId, deletedAt: null },
     include: PUBLIEKE_TOOL_INCLUDE,
-  });
+  }));
 }
 
 // Levering B: haalt de MaterialCategory/MaterialOption-opties op waar de
@@ -458,7 +492,7 @@ export async function getLeadsPageData(companyId: string) {
         offertesV2: {
           orderBy: { createdAt: "desc" },
           take: 1,
-          select: { id: true, status: true, huidigeVersie: true, geldigTot: true, reactieGezien: true, nummer: true, gebeurtenissen: { orderBy: { createdAt: "asc" }, select: { soort: true, tekst: true, createdAt: true } } },
+          select: { id: true, status: true, huidigeVersie: true, geldigTot: true, reactieGezien: true, nummer: true, akkoorden: { orderBy: { tijdstip: "desc" }, take: 1, select: { totaalInclCenten: true } }, gebeurtenissen: { orderBy: { createdAt: "asc" }, select: { soort: true, tekst: true, createdAt: true } } },
         },
         gebeurtenissen: { orderBy: { createdAt: "asc" }, select: { soort: true, tekst: true, createdAt: true } },
         facturen: {
@@ -481,7 +515,7 @@ export async function getLeadsPageData(companyId: string) {
       take: 500,
     }),
     // Voor het toolfilter hierboven de <LeadsView> — alleen niet-verwijderde
-    // tools zijn te kiezen, een lead van een inmiddels verwijderde tool blijft
+    // tools zijn te kiezen, een aanvraag van een inmiddels verwijderde tool blijft
     // gewoon zichtbaar in "Alle rekentools" via toolNaamSnapshot.
     prisma.tool.findMany({
       where: { companyId, deletedAt: null },

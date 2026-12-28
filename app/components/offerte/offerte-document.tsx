@@ -241,7 +241,7 @@ export function OfferteDocument({ inhoud, modus = "scherm", gekozenOptioneel = [
                         {r.toelichting && r.type !== "stelpost" ? <span className="og-toelichting">{r.toelichting}</span> : null}
                         {r.label === "meerwerk" ? <span className="og-label opt">Meerwerk</span> : null}
                         {r.label === "stelpost-open" ? <span className="og-label stel">Te bepalen</span> : null}
-                        {r.kortingPct ? <span className="og-toelichting">Korting {formatAantal(r.kortingPct)}%: −{formatCents(u.korting)}</span> : null}
+                        {r.kortingPct ? <span className="og-toelichting">Korting {formatAantal(r.kortingPct)}%: −{formatCents(u.korting)}{geenBtw ? "" : " excl. btw"}</span> : null}
                       </td>
                       {r.type === "tekst" ? (
                         <td colSpan={5} />

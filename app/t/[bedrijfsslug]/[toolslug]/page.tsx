@@ -1,4 +1,5 @@
 import { parseWeergaveConfig } from "@/app/lib/weergave/config";
+import { TestBadge } from "@/app/components/test/test-badge";
 import { isActief, resolveWerkgebied } from "@/app/lib/werkgebied/schema";
 import type { Metadata } from "next";
 import { parseLeadFormConfig, parseResultaatConfig } from "@/app/lib/tools";
@@ -28,6 +29,8 @@ export async function generateMetadata({
   const { bedrijfsslug, toolslug } = await params;
   const tool = await getPublicTool(bedrijfsslug, toolslug);
   if (!tool) return { title: "Rekentool" };
+  // Een rekentool van een testaccount werkt, maar staat nooit in zoekmachines.
+  if (tool.company.isTest) return { title: `Test: ${tool.naam}`, robots: { index: false, follow: false } };
 
   const title = `${tool.naam} — ${tool.company.naam}`;
   const description = `Bereken direct een schatting van de kosten voor jouw project bij ${tool.company.naam}.`;
@@ -58,7 +61,19 @@ export async function generateMetadata({
 // De canonieke publieke URL van een rekentool sinds Levering A (multi-tool):
 // /t/[bedrijfsslug]/[toolslug]. Bevat geen accountselectie — de combinatie
 // van beide slugs identificeert de tool volledig op zichzelf.
-export default async function ToolPage({
+export default async function ToolPage(props: { params: Promise<{ bedrijfsslug: string; toolslug: string }> }) {
+  const { bedrijfsslug, toolslug } = await props.params;
+  const inhoud = await ToolInhoud(props);
+  const test = (await getPublicTool(bedrijfsslug, toolslug))?.company.isTest === true;
+  return (
+    <>
+      {test && <TestBadge />}
+      {inhoud}
+    </>
+  );
+}
+
+async function ToolInhoud({
   params,
 }: {
   params: Promise<{ bedrijfsslug: string; toolslug: string }>;

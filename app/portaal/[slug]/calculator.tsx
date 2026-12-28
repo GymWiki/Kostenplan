@@ -11,12 +11,13 @@ import { vindOnderdeel } from "@/app/lib/weergave/embed-opties";
 import { actieveProducten, bewaarTuinplan, leegTuinplan, leesTuinplan, planInvoer, verwijderUitPlan, type Tuinplan } from "@/app/lib/weergave/tuinplan";
 import { vanafPrijsCenten } from "@/app/lib/weergave/vanaf";
 import { TegelsWeergave } from "./weergaven/tegels";
-import type { Configurator } from "./weergaven/gedeeld";
+import { BewaarAlsPdf } from "./bewaar-als-pdf";
+import { MAX_OVERIG, OverigKeuze, type Configurator } from "./weergaven/gedeeld";
 import { StappenWeergave, StappenVoortgang } from "./weergaven/stappen";
 import { OverzichtWeergave } from "./weergaven/overzicht";
 import { useSmalScherm, useZichtbaarGebied } from "./weergaven/host-viewport";
 import Link from "next/link";
-import { Minus, Plus, Printer, Mail, Phone, Image as ImageIcon, Check } from "lucide-react";
+import { Minus, Plus, Mail, Phone, Image as ImageIcon } from "lucide-react";
 import { bedragTop, type Bedrag, type BreakdownRange } from "@/app/lib/calculate";
 import { configVanProducten } from "@/app/lib/pricing/adapters";
 import { berekenPrijs } from "@/app/lib/pricing/engine";
@@ -40,6 +41,10 @@ import { Card, CardContent } from "@/app/components/shadcn/card";
 import { Logo } from "@/app/components/ui/logo";
 import { DecimalInput, Input } from "@/app/components/shadcn/input";
 import { Label } from "@/app/components/shadcn/label";
+import { OptionGroupInput } from "./option-group-input";
+import { vervangenUitleg } from "@/app/lib/pricing/hoeveelheid";
+import type { Vervanger } from "@/app/lib/pricing/hoeveelheid";
+import { effectieveGroepWeergave, kortEenheid } from "@/app/lib/werkzaamheid";
 import { NativeSelect } from "@/app/components/shadcn/native-select";
 import { Button } from "@/app/components/shadcn/button";
 import { ThemeToggle } from "@/app/components/ui/theme-toggle";
@@ -50,7 +55,7 @@ import { cn } from "@/app/lib/cn";
 import { fontFamilyFor, brandingFontVariables } from "@/app/lib/fonts";
 import { accessibleTextColor } from "@/app/lib/color";
 import { UitgesteldMelding, useLeadVersturen } from "./lead-versturen";
-import { Bewerkbaar, EditorProvider, WerkzaamheidToevoegen, useEditorHaak, type EditorHaken } from "./bewerkbaar";
+import { useEditDoel, Bewerkbaar, EditorProvider, WerkzaamheidToevoegen, useEditorHaak, type EditorHaken } from "./bewerkbaar";
 import { recordPublicAnalyticsEventAction, type PubliekEvent } from "@/app/lib/actions/analytics";
 import type { LeadSnapshot } from "@/app/lib/leads";
 import { bouwLeadSnapshot } from "@/app/lib/lead-snapshot";
@@ -172,6 +177,8 @@ export function Calculator({
   popup = false,
 }: Props) {
   const inEditor = Boolean(editor);
+  // Calculator levert de editor-context zelf aan zijn kinderen, dus hier komt hij uit de prop (zie useEditDoel voor de kinderen).
+  const doel = (veld: string) => (editor && editor.modus === "bewerken" ? { "data-edit-target": veld } : {});
   const wc = weergave ?? STANDAARD_WEERGAVE_CONFIG;
   // Eén onderdeel: direct de configurator, geen raster en geen kiesstap (dat doet de tegelweergave).
   const weergaveSoort = products.length === 1 && wc.weergave === "stappen" ? "tegels" : wc.weergave;
@@ -426,6 +433,7 @@ export function Calculator({
       kaartenAltijd
       prijsVerborgen={verborgen}
       eigenPrijs={onderdeelIsGeldig(resultaatLive, product.id) ? (onderdeelPerId.get(product.id)?.subtotaalExclCenten ?? 0) / 100 : 0}
+      vervangenTekst={vervangenTekstVan(onderdeelPerId.get(product.id), kortEenheid(product.eenheid))}
       qty={onderdeelPerId.get(product.id)?.hoeveelheid ?? 0}
       onQtyChange={(qty) => zetHoeveelheid(product.id, qty)}
       sjabloonInvoer={productSjabloonInvoer[product.id] ?? {}}
@@ -461,14 +469,16 @@ export function Calculator({
     }
   }, [toolId, breakdown, heeftOntbrekendeVerplichteMaterialen, inEditor, meet]);
 
-  // Bevroren "wat had de klant aangevinkt" voor de leads-CRM (zie
+  // Bevroren "wat had de klant aangevinkt" voor de aanvragenoverzicht (zie
   // app/lib/leads.ts) — meegestuurd bij "Offerte aanvragen" zodat de vakman
   // later precies kan zien waarop de prijsindicatie was gebaseerd, ook als de
   // Producten zelf intussen gewijzigd zijn.
-  const snapshot: LeadSnapshot = useMemo(
-    () => bouwLeadSnapshot({ config, invoer, resultaat, adres: adres.soort === "gevonden" ? { straat: adres.adres.straat, plaats: adres.adres.plaats, lat: adres.adres.lat, lon: adres.adres.lon } : null }),
-    [config, invoer, resultaat, adres]
-  );
+  const [overig, setOverig] = useState("");
+  const snapshot: LeadSnapshot = useMemo(() => {
+    const s = bouwLeadSnapshot({ config, invoer, resultaat, adres: adres.soort === "gevonden" ? { straat: adres.adres.straat, plaats: adres.adres.plaats, lat: adres.adres.lat, lon: adres.adres.lon } : null });
+    const tekst = overig.trim().slice(0, MAX_OVERIG);
+    return tekst ? { ...s, overig: tekst } : s;
+  }, [config, invoer, resultaat, adres, overig]);
 
   // Meldingen voor de klant (direct zichtbaar, geen pop-up): buiten het werkgebied bij het adres, het minimum bij het totaal.
   const buitenTekst = vraagAdres && !resultaat.serviceArea.allowed ? meldingBuiten(werkgebied?.werkgebied.melding) : null;
@@ -497,6 +507,7 @@ export function Calculator({
       <header
         className="border-b border-border"
         style={{ backgroundColor: "var(--brand-primary)" }}
+        {...doel("kleuren")}
       >
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-6 sm:px-6">
           {branding?.logoUrl ? (
@@ -505,17 +516,20 @@ export function Calculator({
               src={branding.logoUrl}
               alt={bedrijfsnaam}
               className="h-11 w-auto max-w-[10rem] shrink-0 object-contain"
+              {...doel("logo")}
             />
           ) : (
-            <Logo className="h-11 w-11 rounded-xl p-1.5" />
+            <span className="shrink-0" {...doel("logo")}>
+              <Logo className="h-11 w-11 rounded-xl p-1.5" />
+            </span>
           )}
           <div className="min-w-0 flex-1">
             {titel ? (
-              <h1 className="line-clamp-2 break-words text-xl font-semibold text-[var(--brand-primary-foreground)]">{titel}</h1>
+              <h1 className="line-clamp-2 break-words text-xl font-semibold text-[var(--brand-primary-foreground)]" {...doel("titel")}>{titel}</h1>
             ) : (
               <>
                 <p className="text-sm font-medium text-[var(--brand-primary-foreground)]">Rekentool van</p>
-                <h1 className="line-clamp-2 break-words text-xl font-semibold text-[var(--brand-primary-foreground)]">{bedrijfsnaam}</h1>
+                <h1 className="line-clamp-2 break-words text-xl font-semibold text-[var(--brand-primary-foreground)]" {...doel("titel")}>{bedrijfsnaam}</h1>
               </>
             )}
           </div>
@@ -544,10 +558,10 @@ export function Calculator({
               {!(gescheiden && scherm === "overzicht") && (
               <Bewerkbaar doel="uiterlijk-tekst" label="Introtekst">
               <div>
-                <h2 className="text-lg font-semibold text-foreground">
-                  Stel je project samen
+                <h2 className="text-lg font-semibold text-foreground" {...doel("intro")}>
+                  {wc.introTitel}
                 </h2>
-                <p className="mt-1 text-sm text-muted-foreground">
+                <p className="mt-1 text-sm text-muted-foreground" {...doel("intro")}>
                   {welkomstTekst ??
                     (gescheiden
                       ? "Kies wat je nodig hebt en vul de maten in. Je ziet direct een schatting van de kosten."
@@ -579,6 +593,7 @@ export function Calculator({
                         product={product}
                         prijsVerborgen={prijsVerborgen}
                         eigenPrijs={onderdeelIsGeldig(resultaatLive, product.id) ? (onderdeelPerId.get(product.id)?.subtotaalExclCenten ?? 0) / 100 : 0}
+      vervangenTekst={vervangenTekstVan(onderdeelPerId.get(product.id), kortEenheid(product.eenheid))}
                         qty={onderdeelPerId.get(product.id)?.hoeveelheid ?? 0}
                         onQtyChange={(qty) => zetHoeveelheid(product.id, qty)}
                         sjabloonInvoer={productSjabloonInvoer[product.id] ?? {}}
@@ -591,6 +606,7 @@ export function Calculator({
                       />
                       </Bewerkbaar>
                     ))}
+                    <OverigKeuze waarde={overig} onChange={setOverig} />
                     <WerkzaamheidToevoegen />
                   </div>
                 </section>
@@ -619,6 +635,7 @@ export function Calculator({
                     onBekijk={() => { setOpenId(null); setScherm("overzicht"); }}
                     direct={products.length <= 2}
                   />
+                  <OverigKeuze waarde={overig} onChange={setOverig} />
                   <WerkzaamheidToevoegen />
                 </div>
               )}
@@ -639,6 +656,7 @@ export function Calculator({
                     configurator={configurator}
                     onKlaar={() => setScherm("overzicht")}
                   />
+                  {stap === 0 && <OverigKeuze waarde={overig} onChange={setOverig} />}
                   <WerkzaamheidToevoegen />
                 </div>
               )}
@@ -736,14 +754,14 @@ function ContactBalk({
         {telefoonnummer && (
           <a
             href={`tel:${telefoonnummer.replace(/[^+\d]/g, "")}`}
-            className="flex items-center gap-1.5 hover:underline"
+            className="flex min-h-11 items-center gap-1.5 hover:underline"
           >
             <Phone className="h-3.5 w-3.5 text-muted-foreground" />
             {telefoonnummer}
           </a>
         )}
         {email && (
-          <a href={`mailto:${email}`} className="flex items-center gap-1.5 hover:underline">
+          <a href={`mailto:${email}`} className="flex min-h-11 items-center gap-1.5 hover:underline">
             <Mail className="h-3.5 w-3.5 text-muted-foreground" />
             {email}
           </a>
@@ -758,6 +776,11 @@ function materiaalPrijsWeergave(material: MaterialOption): Bedrag {
     return { min: material.prijsMin, max: material.prijsMax };
   }
   return material.prijs;
+}
+
+// Onder de invoer: wat gekozen extra opties van de hoeveelheid afhalen ("7 m − 2 × Metalen tussenstuk (1,8 m) = 3,4 m"); null als er niets wordt vervangen.
+function vervangenTekstVan(o: { hoeveelheid: number; effectieveHoeveelheid: number; vervangen: Vervanger[] } | undefined, eenheid: string): string | null {
+  return o ? vervangenUitleg(o.hoeveelheid, eenheid, { effectief: o.effectieveHoeveelheid, vervangen: o.vervangen }) : null;
 }
 
 export function ProductCard({
@@ -775,7 +798,10 @@ export function ProductCard({
   kaal = false,
   kaartenAltijd = false,
   prijsVerborgen = false,
+  vervangenTekst = null,
 }: {
+  // Wat gekozen extra opties van de hoeveelheid vervangen, voor onder de invoer.
+  vervangenTekst?: string | null;
   // In een venster of paneel (tegels, stappen): zonder eigen kaartrand, materiaal altijd als keuzekaarten.
   kaal?: boolean;
   kaartenAltijd?: boolean;
@@ -794,6 +820,7 @@ export function ProductCard({
   extraSelections: Record<string, number>;
   onExtraChange: (extraOptionId: string, aantal: number) => void;
 }) {
+  const doel = useEditDoel();
   const isEnkeleHoeveelheid = product.sjabloon === "ENKELE_HOEVEELHEID";
   const active = isEnkeleHoeveelheid ? qty > 0 : qty > 0 || regelsBedrag > 0;
   // Categorieën met precies 1 optie hebben niets te kiezen — die optie telt
@@ -827,7 +854,7 @@ export function ProductCard({
               </span>
             )}
             <div className="min-w-0">
-              <p className="font-medium text-foreground">{product.naam}</p>
+              <p className="font-medium text-foreground" {...doel(`onderdeel-naam:${product.id}`)}>{product.naam}</p>
               {product.omschrijving && (
                 <p className="mt-0.5 text-sm text-muted-foreground">{product.omschrijving}</p>
               )}
@@ -856,6 +883,12 @@ export function ProductCard({
           </div>
         )}
 
+        {vervangenTekst && (
+          <p role="status" className="rounded-md bg-secondary/60 px-3 py-2 text-sm tabular-nums text-foreground">
+            {vervangenTekst}
+          </p>
+        )}
+
         {active && (categoriesWithOptions.length > 0 || keuzeExtras.length > 0) && (
           <div className="flex flex-col gap-4 border-t border-border pt-4">
             {categoriesWithOptions.map((category) => {
@@ -872,75 +905,22 @@ export function ProductCard({
                       </span>
                     )}
                   </Label>
-                  {hasFotos || kaartenAltijd ? (
-                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                      {category.materialen.map((material) => {
-                        const isSelected = materialSelections[category.id] === material.id;
-                        return (
-                          <button
-                            key={material.id}
-                            type="button"
-                            onClick={() => onMaterialSelect(category.id, material.id)}
-                            aria-pressed={isSelected}
-                            className={cn(
-                              "flex flex-col items-center gap-1.5 rounded-md border-2 p-2 text-center transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-                              isSelected
-                                ? "border-[var(--brand-primary)] bg-[var(--brand-primary)]/10"
-                                : "border-border bg-card hover:border-[var(--brand-primary)]/40 hover:bg-secondary"
-                            )}
-                          >
-                            <div className="relative">
-                              {material.foto ? (
-                                // eslint-disable-next-line @next/next/no-img-element -- external Supabase Storage URL, not a local asset
-                                <img
-                                  src={material.foto}
-                                  alt=""
-                                  width={64}
-                                  height={64}
-                                  className="h-16 w-16 rounded-md object-cover"
-                                />
-                              ) : (
-                                <span className="flex h-16 w-16 items-center justify-center rounded-md bg-[var(--brand-primary)]/10 text-foreground">
-                                  {ProductIcon ? (
-                                    <ProductIcon className="h-6 w-6" />
-                                  ) : (
-                                    <ImageIcon className="h-6 w-6" />
-                                  )}
-                                </span>
-                              )}
-                              {isSelected && (
-                                <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-[var(--brand-primary)] text-[var(--brand-primary-foreground)] ring-2 ring-card">
-                                  <Check className="h-3 w-3" />
-                                </span>
-                              )}
-                            </div>
-                            <span className="text-xs font-medium text-foreground">
-                              {material.naam}
-                            </span>
-                            <span className="text-xs text-muted-foreground">
-                              {formatCurrencyRange(materiaalPrijsWeergave(material))} /{" "}
-                              {klantEenheidLabel(product.eenheid)}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  ) : (
-                    <Select
-                      id={`materiaal-${category.id}`}
-                      value={materialSelections[category.id] ?? ""}
-                      onChange={(e) => onMaterialSelect(category.id, e.target.value)}
-                      className={ontbreektVerplichteKeuze ? "border-destructive" : undefined}
-                    >
-                      <option value="">Kies {category.naam.toLowerCase()}</option>
-                      {category.materialen.map((material) => (
-                        <option key={material.id} value={material.id}>
-                          {material.naam} — {formatCurrencyRange(materiaalPrijsWeergave(material))}{" "}
-                          / {klantEenheidLabel(product.eenheid)}
-                        </option>
-                      ))}
-                    </Select>
-                  )}
+                  <OptionGroupInput
+                    id={`materiaal-${category.id}`}
+                    label={category.naam}
+                    mode={effectieveGroepWeergave(category.displayMode, { heeftFotos: hasFotos, kaartenAltijd })}
+                    opties={category.materialen.map((material) => ({
+                      id: material.id,
+                      naam: material.naam,
+                      prijsTekst: `${formatCurrencyRange(materiaalPrijsWeergave(material))} / ${klantEenheidLabel(product.eenheid)}`,
+                      foto: material.foto,
+                      icoon: ProductIcon ? <ProductIcon className="h-6 w-6" /> : <ImageIcon className="h-6 w-6" />,
+                      attrs: doel(`materiaal:${product.id}:${material.id}`),
+                    }))}
+                    waarde={materialSelections[category.id]}
+                    onChange={(materiaalId) => onMaterialSelect(category.id, materiaalId)}
+                    ongeldig={Boolean(ontbreektVerplichteKeuze)}
+                  />
                 </div>
               );
             })}
@@ -1318,6 +1298,7 @@ function Summary({
   magOfferteAanvragen: boolean;
   heeftOntbrekendeVerplichteMaterialen: boolean;
 }) {
+  const doel = useEditDoel();
   const [formOpen, setFormOpen] = useState(prijsVerborgen);
   const kaartRef = useRef<HTMLDivElement>(null);
   const testmodus = useEditorHaak() !== null;
@@ -1350,13 +1331,19 @@ function Summary({
     } catch {}
   }, [contactSleutel, testmodus, leadNaam, leadEmail, leadTelefoon, state?.success]);
   // Een foutmelding bij een veld verdwijnt zodra je dat veld aanpast.
-  const [aangepast, setAangepast] = useState<{ naam?: boolean; email?: boolean }>({});
+  const [aangepast, setAangepast] = useState<{ naam?: boolean; email?: boolean; telefoon?: boolean }>({});
   const [vorigeStaat, setVorigeStaat] = useState(state);
   if (state !== vorigeStaat) {
     setVorigeStaat(state);
     setAangepast({});
   }
   const gelukt = Boolean(state?.success);
+  // Het bedrag zoals het is verstuurd: wijzigingen na het versturen gaan niet mee, dat staat er dan ook bij.
+  const [verzondenTotaal, setVerzondenTotaal] = useState<string | null>(null);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- vastleggen op het moment van versturen
+    if (gelukt) setVerzondenTotaal((v) => v ?? formatCurrencyRange(breakdown.totaal));
+  }, [gelukt, breakdown.totaal]);
   useEffect(() => {
     if (gelukt) onVerstuurd();
   }, [gelukt, onVerstuurd]);
@@ -1412,14 +1399,19 @@ function Summary({
             <>
               {/* Na het versturen blijven de prijs en "Bewaar als PDF" staan; alleen het aanvraagformulier maakt plaats voor de bedanktekst. */}
               {state?.success && (
-                <p role="status" className="rounded-lg bg-[var(--brand-primary)]/10 px-3 py-3 text-sm text-foreground">
-                  {bedankTekst}
-                </p>
+                <div role="status" className="flex flex-col gap-1 rounded-lg bg-[var(--brand-primary)]/10 px-3 py-3 text-sm text-foreground">
+                  <p>{bedankTekst}</p>
+                  {verzondenTotaal && !prijsVerborgen && (
+                    <p className="text-muted-foreground">
+                      Verstuurd: {verzondenTotaal} incl. btw. Pas je hierna nog iets aan, dan wordt dat niet doorgegeven; stuur dan een nieuwe aanvraag.
+                    </p>
+                  )}
+                </div>
               )}
               {prijsVerborgen && !state?.success && (
                 <p className="rounded-lg bg-secondary/60 px-3 py-3 text-sm text-foreground">Vul hieronder je gegevens in en verstuur je aanvraag: dan zie je direct wat het kost.</p>
               )}
-              {!prijsVerborgen && rows.length > 0 && (
+              {!prijsVerborgen && !heeftOntbrekendeVerplichteMaterialen && rows.length > 0 && (
                 <div className="flex flex-col gap-2 text-sm tabular-nums">
                   {rows.map((row) => (
                     <div key={row.label} className="flex items-center justify-between">
@@ -1438,6 +1430,7 @@ function Summary({
                           {formatCurrencyRange(breakdown.subtotaal)}
                         </span>
                       </div>
+                      {costSettings.btwPercentage > 0 && (
                       <div className="flex items-center justify-between">
                         <span className="text-muted-foreground">
                           Btw ({costSettings.btwPercentage}%)
@@ -1446,6 +1439,7 @@ function Summary({
                           {formatCurrencyRange(breakdown.btw)}
                         </span>
                       </div>
+                      )}
                     </>
                   )}
                 </div>
@@ -1462,7 +1456,7 @@ function Summary({
                 style={{ backgroundColor: "var(--brand-primary)" }}
               >
                 <span className="text-xs font-medium uppercase tracking-wide text-[var(--brand-primary-foreground)]">
-                  Totaal (incl. btw)
+                  {costSettings.btwPercentage > 0 ? "Totaal (incl. btw)" : "Totaal"}
                 </span>
                 <span className="text-3xl font-bold leading-tight tracking-tight tabular-nums text-[var(--brand-primary-foreground)]">
                   {formatCurrencyRange(breakdown.totaal)}
@@ -1544,8 +1538,12 @@ function Summary({
                         name="telefoonnummer"
                         type="tel"
                         value={leadTelefoon}
-                        onChange={(e) => setLeadTelefoon(e.target.value)}
+                        onChange={(e) => { setLeadTelefoon(e.target.value); setAangepast((a) => ({ ...a, telefoon: true })); }}
+                        aria-invalid={state?.fieldErrors?.telefoonnummer && !aangepast.telefoon ? true : undefined}
                       />
+                      {state?.fieldErrors?.telefoonnummer && !aangepast.telefoon && (
+                        <p className="text-xs text-destructive">{state.fieldErrors.telefoonnummer}</p>
+                      )}
                     </div>
                   )}
                   {state?.error && <p className="text-sm text-destructive">{state.error}</p>}
@@ -1594,33 +1592,33 @@ function Summary({
                         onAanvraagGestart();
                       }}
                       disabled={heeftOntbrekendeVerplichteMaterialen}
+                      {...doel("cta")}
                     >
                       <Mail className="h-4 w-4" />
                       {ctaTekst ?? "Offerte aanvragen"}
                     </Button>
                   )}
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="lg"
-                    className="w-full whitespace-nowrap sm:flex-1"
-                    onClick={() => window.print()}
-                  >
-                    <Printer className="h-4 w-4" />
-                    Bewaar als PDF
-                  </Button>
+                  <BewaarAlsPdf toolId={toolId} bedrijfsnaam={bedrijfsnaam} className="w-full whitespace-nowrap sm:flex-1" />
                 </div>
               )}
               </Bewerkbaar>
               {aanvraagGeblokkeerd && geblokkeerdTekst && !minimumTekst && <LocatieBericht soort="blokkade" tekst={geblokkeerdTekst} contact={contact} />}
               {toelichting && <p className="text-sm text-muted-foreground">{toelichting}</p>}
+              {!magOfferteAanvragen && !testmodus && (
+                <p className="rounded-lg bg-secondary/60 px-3 py-3 text-sm text-foreground">
+                  Wil je dit laten uitvoeren of een afspraak maken? Neem dan rechtstreeks contact op met {bedrijfsnaam}
+                  {contact.telefoonnummer ? ` via ${contact.telefoonnummer}` : ""}
+                  {contact.telefoonnummer && contact.email ? " of" : ""}
+                  {contact.email ? ` ${contact.email}` : ""}.
+                </p>
+              )}
             </>
           )}
         </CardContent>
       </Card>
       </Bewerkbaar>
       </div>
-      {!weergavePlan && !prijsVerborgen && breakdown.heeftSelectie && !adresNog && !state?.success && <LopendTotaal tekst={formatCurrencyRange(breakdown.totaal)} kaartRef={kaartRef} />}
+      {!weergavePlan && !prijsVerborgen && !heeftOntbrekendeVerplichteMaterialen && breakdown.heeftSelectie && !adresNog && !state?.success && <LopendTotaal tekst={formatCurrencyRange(breakdown.totaal)} kaartRef={kaartRef} />}
     </>
   );
 }

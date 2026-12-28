@@ -60,17 +60,19 @@ const extraSchema = z.object({
   prijs: getalTekst,
   type: z.enum(["PER_EENHEID", "PER_STUK"]),
   altijd: z.boolean(),
+  vervangt: getalTekst.optional(),
 });
 
 export const werkzaamheidDraftSchema = z.object({
   naam: tekst(120).pipe(z.string().min(1)),
-  methode: z.enum(["METER", "M2", "LENGTE_BREEDTE", "STUK"]).nullable(),
+  methode: z.enum(["METER", "M2", "M3", "LENGTE_BREEDTE", "STUK", "BEZOEK"]).nullable(),
   productiviteit: getalTekst,
   transportPerDag: z.boolean(),
   bandbreedte: z.boolean(),
   werktempoPerMateriaal: z.boolean(),
   materialen: z.array(materiaalSchema).min(1).max(MAX_MATERIALEN),
   extras: z.array(extraSchema).max(MAX_EXTRAS).optional(),
+  groepWeergave: z.enum(["cards", "list", "dropdown"]).nullable().optional(),
 });
 
 const kleur = z.string().regex(/^#[0-9a-fA-F]{6}$/);

@@ -22,7 +22,7 @@ export function Topbar({
   alleBedrijven: CompanyOption[];
 }) {
   return (
-    <header className="sticky top-0 z-30 hidden h-16 items-center md:flex gap-3 border-b border-border bg-background/80 px-4 backdrop-blur md:px-8">
+    <header className="sticky top-0 z-30 hidden h-16 items-center md:flex [[data-admin-theme]:has([data-editor-root])_&]:h-11 gap-3 border-b border-border bg-background/80 px-4 backdrop-blur md:px-8">
       <MobileNav />
       {alleBedrijven.length > 1 ? (
         <CompanySwitcher activeCompanyId={activeCompanyId} companies={alleBedrijven} />
@@ -35,7 +35,7 @@ export function Topbar({
       <form action={logoutAction}>
         <button
           type="submit"
-          className="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="flex items-center gap-2 rounded-md min-h-11 px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           <LogOut className="h-4 w-4" />
           <span className="hidden sm:inline">Uitloggen</span>

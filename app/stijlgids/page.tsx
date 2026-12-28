@@ -119,7 +119,7 @@ function maakProducten(): (Product & {
           productId: "product-schutting",
           naam: "Palen",
           order: 0,
-          verplicht: true,
+          verplicht: true, displayMode: null,
           createdAt: NU,
           materialen: [
             // Bewust één met en één zonder foto — test de icoon-fallback
@@ -138,7 +138,7 @@ function maakProducten(): (Product & {
           prijs: 145,
           type: "PER_STUK",
           foto: null,
-          altijd: false,
+          altijd: false, vervangtHoeveelheid: null,
           actief: true,
           order: 0,
           createdAt: NU,
@@ -177,7 +177,7 @@ function maakProducten(): (Product & {
           productId: "product-kozijnen",
           naam: "Materiaal",
           order: 0,
-          verplicht: false,
+          verplicht: false, displayMode: null,
           createdAt: NU,
           materialen: [maakMateriaalOptie({ id: "mat-kunststof", naam: "Kunststof", prijs: 0 })],
         },
@@ -211,7 +211,7 @@ function maakProducten(): (Product & {
           productId: "product-terras",
           naam: "Bestrating",
           order: 0,
-          verplicht: false,
+          verplicht: false, displayMode: null,
           createdAt: NU,
           materialen: [
             maakMateriaalOptie({ id: "mat-beton-tegel", naam: "Betontegel", prijs: 22 }),

@@ -18,7 +18,7 @@ export function FaseChips({ leads, waarde, onKies }: { leads: LeadWithNotes[]; w
             aria-pressed={actief}
             onClick={() => onKies(c.waarde)}
             className={cn(
-              "inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:min-h-9",
+              "inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
               actief ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-foreground hover:bg-secondary",
               c.waarde === "te-laat" && aantal > 0 && !actief && "border-destructive/40 text-destructive"
             )}
