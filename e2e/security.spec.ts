@@ -1,12 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
-import { test, expect, seed } from "./fixtures";
+import { test, expect, seed, eigenA, pdokNep } from "./fixtures";
 
 // Action-id uit de productiebuild (.next/server/server-reference-manifest.json): zo roept een aanvaller een server action rechtstreeks aan.
 function actionId(naam: string): string {
   const m = JSON.parse(fs.readFileSync(path.join(__dirname, "../.next/server/server-reference-manifest.json"), "utf8")) as { node: Record<string, { workers: Record<string, { exportedName: string }> }> };
-  const id = Object.keys(m.node).find((k) => Object.values(m.node[k]!.workers).some((w) => w.exportedName === naam));
+  const id = Object.keys(m.node).find((k) => (m.node[k] as unknown as { exportedName?: string }).exportedName === naam || Object.values(m.node[k]!.workers).some((w) => w.exportedName === naam));
   if (!id) throw new Error(`server action ${naam} niet gevonden in de manifest`);
   return id;
 }
@@ -141,5 +141,47 @@ test.describe("beveiliging: links intrekken", () => {
     }
     expect((await request.get(`/f/${ftoken}`)).status()).toBe(200);
     expect((await request.get(`/o/${otoken}`)).status()).toBe(200);
+  });
+});
+
+// Prijzen: het bedrag in de browser wordt nooit vertrouwd; de server rekent zelf na en bewaart zijn eigen uitkomst.
+test.describe("beveiliging: prijs uit de browser", () => {
+  test.beforeEach(async ({ toolSlot }) => {
+    void toolSlot;
+  });
+  test("een aangepast bedrag in de aanvraag wordt genegeerd", async ({ page }, info) => {
+    const a = seed()[eigenA(info.project.name)];
+    sql(`UPDATE "Tool" SET "weergaveConfig" = '{}'::jsonb WHERE id = '${a.tools.tuinaanleg}'`);
+    await pdokNep(page.context());
+    let vervalst = false;
+    await page.route("**/api/embed/lead", async (route) => {
+      const body = JSON.parse(route.request().postData() ?? "{}");
+      const s = body.snapshot ?? {};
+      s.totaal = 1;
+      s.subtotaal = 0.8;
+      s.btw = 0.2;
+      s.arbeidskosten = 0;
+      s.materiaalkosten = 1;
+      for (const r of s.regels ?? []) r.prijs = 1;
+      if (s.rekenkern?.resultaat) s.rekenkern.resultaat.totaalInclCenten = 100;
+      body.snapshot = s;
+      vervalst = true;
+      await route.continue({ postData: JSON.stringify(body) });
+    });
+    await page.goto(`/t/${a.bedrijfSlug}/${a.tuinaanlegSlug}`);
+    const adres = page.getByRole("combobox", { name: /postcode en huisnummer/ });
+    await adres.click();
+    await page.keyboard.type("8011AB 5");
+    await page.getByRole("option").first().click();
+    await page.getByLabel(/Aantal Schutting/).fill("20");
+    await page.locator("select").first().selectOption({ index: 1 }); // Douglas schutting
+    await page.getByRole("button", { name: /Offerte aanvragen/ }).click();
+    await page.locator("#lead-naam").fill("Test Klant");
+    await page.locator("#lead-email").fill("prijs-vervalst@example.com");
+    await page.getByRole("button", { name: "Versturen" }).click();
+    await expect(page.getByText(/Bedankt voor (je|uw) aanvraag/)).toBeVisible({ timeout: 20000 });
+    expect(vervalst).toBe(true);
+    expect(sql(`SELECT "totaalIndicatie" FROM "Lead" WHERE email = 'prijs-vervalst@example.com'`), "de server moet zijn eigen bedrag bewaren").toBe("2317.15");
+    sql(`DELETE FROM "Lead" WHERE email = 'prijs-vervalst@example.com'`);
   });
 });
