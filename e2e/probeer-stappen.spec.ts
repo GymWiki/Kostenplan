@@ -103,6 +103,7 @@ test.describe("gast: website-stap (computer, alle vragen onder elkaar)", () => {
     await expect(page).toHaveURL(/\/probeer$/);
     await page.getByRole("button", { name: "Overslaan" }).click();
     await expect(page.locator("input[name=preset]").first()).toBeFocused();
+    await page.locator("#tarief").fill("75");
     await page.getByRole("button", { name: "Maak mijn rekentool" }).click();
     await page.waitForURL(/\/probeer\/editor/, { timeout: 20000 });
   });

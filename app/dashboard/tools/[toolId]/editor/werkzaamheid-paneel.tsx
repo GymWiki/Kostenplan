@@ -660,13 +660,17 @@ function ExtraRijen({
   eenheidKort: string;
 }) {
   const eigen = rijen.filter((r) => r.altijd === altijd);
+  // Een melding verschijnt pas nadat je het veld hebt verlaten of erin hebt getypt, niet bij een lege nieuwe rij.
+  const [geraakt, setGeraakt] = useState<Set<string>>(() => new Set());
+  const raak = (sleutel: string, veld: string) => setGeraakt((g) => (g.has(`${sleutel}:${veld}`) ? g : new Set(g).add(`${sleutel}:${veld}`)));
   const update = (sleutel: string, patch: Partial<ExtraRij>) => onChange(rijen.map((r) => (r.sleutel === sleutel ? { ...r, ...patch } : r)));
   return (
     <div className="flex flex-col gap-3">
       {eigen.map((r) => {
-        const naamFout = fouten.find((f) => f.sleutel === r.sleutel && f.veld === "naam");
-        const prijsFout = fouten.find((f) => f.sleutel === r.sleutel && f.veld === "prijs");
-        const vervangtFout = fouten.find((f) => f.sleutel === r.sleutel && f.veld === "vervangt");
+        const fout = (veld: "naam" | "prijs" | "vervangt") => (geraakt.has(`${r.sleutel}:${veld}`) ? fouten.find((f) => f.sleutel === r.sleutel && f.veld === veld) : undefined);
+        const naamFout = fout("naam");
+        const prijsFout = fout("prijs");
+        const vervangtFout = fout("vervangt");
         return (
           <div key={r.sleutel} className="flex flex-col gap-2 rounded-lg border border-border p-3">
             <Field label={altijd ? "Naam van de toeslag" : "Vraag aan de klant"} htmlFor={`x-${r.sleutel}-naam`} error={naamFout?.melding}>
@@ -674,12 +678,13 @@ function ExtraRijen({
                 id={`x-${r.sleutel}-naam`}
                 value={r.naam}
                 placeholder={altijd ? "Bijv. Afvoer oude bestrating" : "Bijv. Moet de oude bestrating eruit?"}
-                onChange={(e) => update(r.sleutel, { naam: e.target.value })}
+                onChange={(e) => { raak(r.sleutel, "naam"); update(r.sleutel, { naam: e.target.value }); }}
+                onBlur={() => raak(r.sleutel, "naam")}
               />
             </Field>
             <div className="grid grid-cols-2 gap-2">
               <Field label={altijd ? "Bedrag" : "Meerprijs"} htmlFor={`x-${r.sleutel}-prijs`} error={prijsFout?.melding}>
-                <UnitInput id={`x-${r.sleutel}-prijs`} prefix="€" value={r.prijs} onChange={(e) => update(r.sleutel, { prijs: e.target.value })} />
+                <UnitInput id={`x-${r.sleutel}-prijs`} prefix="€" value={r.prijs} onChange={(e) => { raak(r.sleutel, "prijs"); update(r.sleutel, { prijs: e.target.value }); }} onBlur={() => raak(r.sleutel, "prijs")} />
               </Field>
               <Field label="Rekenen" htmlFor={`x-${r.sleutel}-type`}>
                 <select
@@ -700,7 +705,7 @@ function ExtraRijen({
                 error={vervangtFout?.melding}
                 hint={`Optioneel. Bijvoorbeeld: een poort vervangt 1,2 ${eenheidKort} per stuk. Leeg of 0 = geen effect.`}
               >
-                <UnitInput id={`x-${r.sleutel}-vervangt`} data-edit-field={`extra-vervangt:${r.id ?? r.sleutel}`} suffix={`${eenheidKort} per stuk`} value={r.vervangt ?? ""} placeholder="0" onChange={(e) => update(r.sleutel, { vervangt: e.target.value })} />
+                <UnitInput id={`x-${r.sleutel}-vervangt`} data-edit-field={`extra-vervangt:${r.id ?? r.sleutel}`} suffix={`${eenheidKort} per stuk`} value={r.vervangt ?? ""} placeholder="0" onChange={(e) => { raak(r.sleutel, "vervangt"); update(r.sleutel, { vervangt: e.target.value }); }} onBlur={() => raak(r.sleutel, "vervangt")} />
               </Field>
             )}
             <Button type="button" variant="ghost" size="sm" className="self-end" onClick={() => onChange(rijen.filter((x) => x.sleutel !== r.sleutel))}>
