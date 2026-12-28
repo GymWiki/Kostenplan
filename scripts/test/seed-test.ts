@@ -179,6 +179,19 @@ async function seedA(n: number) {
   const c2 = await db.company.create({ data: { naam: "Groenstijl Tuinen", slug: `groenstijl-a${n}`, createdBy: uid, subscriptionTier: "PRO", subscriptionStatus: "ACTIVE", onboardingVoltooid: true, onboardingPortaalBekeken: true, members: { create: { userId: uid } } } });
   await gegevens(c2.id, { handelsnaam: "Groenstijl Tuinen", kor: true });
   const t3 = await maakTool(c2.id, "Heggen en bomen", `heggen-a${n}`, ["haag-beplanting", "boom-planten"], 0);
+  // Een onderdeel met TWEE materiaalcategorieën (beide verplicht), om te controleren dat alle categorieën meetellen in de prijs, de offerte en de factuur.
+  // Schutting per meter: Planken (€ 40 of € 60 per m) + Palen (€ 15 of € 25 per m). 10 m met de goedkoopste keuzes = 10 × (40 + 15) = € 550 materiaal.
+  const schuttingPreset = HOVENIER_PRESETS.find((x) => x.id === "schutting")!;
+  const tweeCat = await db.product.create({ data: productCreateData(t3.id, presetNaarDraft(schuttingPreset, "DAGDEEL"), schuttingPreset, 2, {}) });
+  await db.product.update({ where: { id: tweeCat.id }, data: { naam: "Schutting met palen" } });
+  const bestaand = await db.materialCategory.findMany({ where: { productId: tweeCat.id }, select: { id: true } });
+  if (bestaand.length > 0) {
+    await db.materialCategory.update({ where: { id: bestaand[0].id }, data: { naam: "Planken", verplicht: true, order: 0 } });
+    await db.materialOption.deleteMany({ where: { materialCategoryId: bestaand[0].id } });
+    await db.materialOption.createMany({ data: [{ materialCategoryId: bestaand[0].id, naam: "Douglas planken", prijs: 40, order: 0 }, { materialCategoryId: bestaand[0].id, naam: "Hardhouten planken", prijs: 60, order: 1 }] });
+  }
+  const palen = await db.materialCategory.create({ data: { productId: tweeCat.id, naam: "Palen", verplicht: true, order: 1 } });
+  await db.materialOption.createMany({ data: [{ materialCategoryId: palen.id, naam: "Houten palen", prijs: 15, order: 0 }, { materialCategoryId: palen.id, naam: "Betonpalen", prijs: 25, order: 1 }] });
   const ctx2 = { companyId: c2.id, toolId: t3.id, toolNaam: "Heggen en bomen", productId: t3.productIds[0], prefix: `a${n}b`, afzender: { handelsnaam: "Groenstijl Tuinen", ibanTenaamstelling: "Groenstijl Tuinen", btwId: "", korActief: true } };
   await lead(ctx2, { naam: "Hans Heg" });
   await lead(ctx2, { naam: "Gina Groen", status: "OFFERTE_VERSTUURD", offerte: "VERSTUURD" });
@@ -192,7 +205,7 @@ async function seedA(n: number) {
     if (o) offerteTokens[k] = o.token;
   }
   Object.assign(out, { factuurTokens, offerteTokens, tuinaanlegSlug: `tuinaanleg-a${n}`, bedrijfSlug: `devries-a${n}` });
-  Object.assign(out, { company1: c1.id, company2: c2.id, tools: { tuinaanleg: t1.id, onderhoud: t2.id, heggen: t3.id }, products: t1.productIds, leads, facturen });
+  Object.assign(out, { company1: c1.id, company2: c2.id, tools: { tuinaanleg: t1.id, onderhoud: t2.id, heggen: t3.id }, products: t1.productIds, tweeCategorieen: { toolId: t3.id, productId: tweeCat.id, toolSlug: `heggen-a${n}`, bedrijfSlug: `groenstijl-a${n}` }, leads, facturen });
   return out;
 }
 
