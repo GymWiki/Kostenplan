@@ -1570,3 +1570,14 @@ model TestMail {
 
   @@index([createdAt])
 }
+
+// Snelheidslimiet die blijft bestaan tussen serverinstanties (inloggen, wachtwoord vergeten, akkoord geven, aanvragen, AI).
+// De sleutel is een hash (soort + IP/adres/bedrijf): er staan geen persoonsgegevens in. Rijen ouder dan een dag worden opgeruimd.
+model SnelheidsLimiet {
+  id        String   @id @default(cuid())
+  sleutel   String
+  createdAt DateTime @default(now())
+
+  @@index([sleutel, createdAt])
+  @@index([createdAt])
+}

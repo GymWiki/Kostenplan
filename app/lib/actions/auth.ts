@@ -5,6 +5,7 @@ import { createClient } from "@/app/lib/supabase/server";
 import { getBaseUrl } from "@/app/lib/url";
 import { veiligVolgende } from "@/app/lib/volgende";
 import { isAdminClaim } from "@/app/lib/admin-rechten";
+import { teVeelVerzoekenDb, clientIp } from "@/app/lib/rate-limit-db";
 import { registerSchema, loginSchema, requestPasswordResetSchema } from "@/app/lib/validation";
 
 export type AuthFormState = {
@@ -34,6 +35,10 @@ export async function registerAction(
 
   const { email, password } = parsed.data;
 
+  if (await teVeelVerzoekenDb("registreren-ip", await clientIp(), 10, 60 * 60_000)) {
+    return { error: "Je hebt te vaak geprobeerd. Wacht een paar minuten en probeer het dan opnieuw." };
+  }
+
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({ email, password });
 
@@ -41,7 +46,9 @@ export async function registerAction(
     if (error.code === "user_already_exists") {
       return { fieldErrors: { email: "Dit e-mailadres is al in gebruik" } };
     }
-    return { error: error.message };
+    // Geen technische melding van de inlogdienst tonen.
+    console.warn("[auth] registreren mislukt", error.code ?? error.status);
+    return { error: "Registreren is niet gelukt. Controleer je gegevens en probeer het opnieuw." };
   }
 
   if (!data.user || !data.session) {
@@ -73,10 +80,18 @@ export async function loginAction(
 
   const { email, password } = parsed.data;
 
+  // Tegen wachtwoord raden: per IP en per e-mailadres.
+  const ip = await clientIp();
+  if ((await teVeelVerzoekenDb("login-ip", ip, 20, 10 * 60_000)) || (await teVeelVerzoekenDb("login-mail", email, 8, 10 * 60_000))) {
+    return { error: "Je hebt te vaak geprobeerd. Wacht een paar minuten en probeer het dan opnieuw." };
+  }
+
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
 
   if (error) {
+    // Geen e-mailadres of wachtwoord in het logboek, alleen dat het gebeurde.
+    console.warn("[auth] mislukte login");
     return { error: "Onjuist e-mailadres of wachtwoord" };
   }
 
@@ -102,6 +117,12 @@ export async function requestPasswordResetAction(
   const parsed = requestPasswordResetSchema.safeParse({ email: formData.get("email") });
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Vul een geldig e-mailadres in" };
+  }
+
+  // Altijd hetzelfde antwoord, ook als de limiet is bereikt (zo is niet te zien welke adressen bestaan).
+  const ip = await clientIp();
+  if ((await teVeelVerzoekenDb("reset-ip", ip, 10, 60 * 60_000)) || (await teVeelVerzoekenDb("reset-mail", parsed.data.email, 3, 60 * 60_000))) {
+    return { success: true };
   }
 
   const baseUrl = await getBaseUrl();

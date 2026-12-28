@@ -1,5 +1,6 @@
 "use server";
 
+import { teVeelVerzoekenDb } from "@/app/lib/rate-limit-db";
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { prismaBasis } from "@/app/lib/prisma";
@@ -12,6 +13,12 @@ import { magNuAkkoordGeven } from "@/app/lib/offerte/status";
 
 export type PubliekResultaat = { ok: true } | { ok: false; error: string };
 
+// Tegen misbruik van de openbare offerte-acties: per IP en per offerte.
+async function teVeelPogingen(token: string): Promise<boolean> {
+  const ip = (await klantIp()) ?? "onbekend";
+  return (await teVeelVerzoekenDb("offerte-ip", ip, 30, 10 * 60_000)) || (await teVeelVerzoekenDb("offerte-token", token, 40, 10 * 60_000));
+}
+
 async function klantIp(): Promise<string | null> {
   const h = await headers();
   return (h.get("x-forwarded-for")?.split(",")[0] ?? h.get("x-real-ip") ?? null)?.trim().slice(0, 64) || null;
@@ -21,6 +28,7 @@ async function klantIp(): Promise<string | null> {
 // hash van de PDF van die versie vast en maakt de getekende PDF. De klant downloadt die op de
 // bevestigingspagina; de hovenier vindt hem bij de lead. Er wordt geen e-mail verstuurd.
 export async function geefAkkoordAction(token: string, invoer: { naam: string; vinkje: boolean; gekozen: string[]; versie: number }): Promise<PubliekResultaat> {
+  if (await teVeelPogingen(token)) return { ok: false, error: "Je hebt te vaak geprobeerd. Wacht een paar minuten en probeer het opnieuw." };
   const o = await laadPubliekeOfferte(token, invoer.versie);
   if (!o) return { ok: false, error: "Deze offerte bestaat niet (meer)." };
   // Server-side: verloop wordt afgeleid uit de geldig-tot-datum (Europe/Amsterdam).
@@ -71,6 +79,7 @@ export async function geefAkkoordAction(token: string, invoer: { naam: string; v
 }
 
 export async function stelVraagAction(token: string, bericht: string): Promise<PubliekResultaat> {
+  if (await teVeelPogingen(token)) return { ok: false, error: "Je hebt te vaak geprobeerd. Wacht een paar minuten en probeer het opnieuw." };
   const o = await laadPubliekeOfferte(token);
   if (!o) return { ok: false, error: "Deze offerte bestaat niet (meer)." };
   const tekst = bericht.trim();
@@ -83,6 +92,7 @@ export async function stelVraagAction(token: string, bericht: string): Promise<P
 }
 
 export async function wijsOfferteAfAction(token: string, reden: string): Promise<PubliekResultaat> {
+  if (await teVeelPogingen(token)) return { ok: false, error: "Je hebt te vaak geprobeerd. Wacht een paar minuten en probeer het opnieuw." };
   const o = await laadPubliekeOfferte(token);
   if (!o) return { ok: false, error: "Deze offerte bestaat niet (meer)." };
   if (!magNuAkkoordGeven({ status: o.status, geldigTot: o.inhoud.geldigTot }).ok) return { ok: false, error: "Op deze offerte kun je niet meer reageren." };

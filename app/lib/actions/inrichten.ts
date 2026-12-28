@@ -1,5 +1,6 @@
 "use server";
 
+import { teVeelVerzoekenDb } from "@/app/lib/rate-limit-db";
 import { randomUUID } from "node:crypto";
 import { after } from "next/server";
 import { redirect } from "next/navigation";
@@ -32,6 +33,8 @@ export async function startInrichtingAction(_vorige: InrichtFormState, formData:
   const { company, user, adminModus } = await requireActiveCompany();
   if (adminModus) return { error: "Dit kan niet in de beheerdersmodus." };
   const pro = effectiveTier(company) === "PRO";
+  // De inrichting gebruikt een taalmodel (kosten): per bedrijf maximaal 5 aanvragen per uur.
+  if (await teVeelVerzoekenDb("inrichten", company.id, 5, 60 * 60_000)) return { error: "Je hebt net al een aantal aanvragen gedaan. Probeer het over een uur opnieuw." };
 
   const bestand = formData.get("bestand");
   if (!bestand || typeof bestand === "string" || typeof (bestand as File).arrayBuffer !== "function" || (bestand as File).size === 0) return { fouten: { bestand: "Kies een bestand." } };

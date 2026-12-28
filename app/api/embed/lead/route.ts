@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/app/lib/prisma";
 import { teVeelVerzoeken } from "@/app/lib/rate-limit";
+import { teVeelVerzoekenDb } from "@/app/lib/rate-limit-db";
 import { maakLead } from "@/app/lib/lead-aanmaken";
 import { planLeadMail } from "@/app/lib/mail/plan-lead-mail";
 import { planReserveIngest } from "@/app/lib/reserve-ingest";
@@ -25,6 +26,10 @@ export async function POST(request: Request) {
   if (process.env.TEST_PAGES !== "1" && teVeelVerzoeken(`lead:ip:${ip}`, MAX_PER_IP_PER_MINUUT, 60_000)) {
     return NextResponse.json({ ok: false, tijdelijk: true, error: TE_DRUK }, { status: 429, headers: { "retry-after": "60" } });
   }
+  // Ook in de database (geldt over alle serverinstanties): per IP maximaal 40 aanvragen per 10 minuten.
+  if (await teVeelVerzoekenDb("lead-ip", ip, 40, 10 * 60_000)) {
+    return NextResponse.json({ ok: false, tijdelijk: true, error: TE_DRUK }, { status: 429, headers: { "retry-after": "120" } });
+  }
   let body: Record<string, unknown>;
   try {
     const tekst = await request.text();
@@ -37,6 +42,9 @@ export async function POST(request: Request) {
   if (!body || typeof body.toolId !== "string") {
     return NextResponse.json({ ok: false, error: "Ongeldige aanvraag." }, { status: 400 });
   }
+
+  // Verborgen veld "website": een mens vult dat nooit in. Een bot wel: dan doen we alsof het gelukt is, zonder iets op te slaan.
+  if (typeof body.website === "string" && body.website.trim() !== "") return NextResponse.json({ ok: true });
 
   try {
     const recent = await prisma.lead.count({ where: { toolId: body.toolId, createdAt: { gte: new Date(Date.now() - 10 * 60_000) } } });
