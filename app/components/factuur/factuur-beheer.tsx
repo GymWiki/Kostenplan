@@ -10,6 +10,7 @@ import { Field } from "@/app/components/ui/field";
 import { Input } from "@/app/components/shadcn/input";
 import { NativeSelect as Select } from "@/app/components/shadcn/native-select";
 import { Sheet } from "@/app/components/ui/sheet";
+import { LinkBeheer } from "@/app/components/link-beheer";
 import { registreerBetalingAction, verwijderBetalingAction, maakCreditnotaAction } from "@/app/lib/actions/facturen-beheer";
 import { HERINNERING_LABEL, type HerinneringStap } from "@/app/lib/factuur/betaling";
 import { FACTUUR_STATUS_LABEL } from "@/app/lib/factuur/model";
@@ -33,6 +34,7 @@ export type BeheerData = {
   regels: { id: string; omschrijving: string; bedragExclCenten: number }[];
   creditnotas: { id: string; nummer: string | null; status: string }[];
   creditVoor: { id: string; nummer: string | null } | null;
+  linkIngetrokken: boolean;
 };
 
 const METHODE: Record<string, string> = { OVERBOEKING: "Overboeking", CONTANT: "Contant", PIN: "Pin", BETAALLINK: "Betaallink", OVERIG: "Overig" };
@@ -165,6 +167,7 @@ export function FactuurBeheerPaneel({ data, onHerinnering }: { data: BeheerData;
           </ul>
         </div>
       )}
+      <LinkBeheer soort="factuur" id={data.id} ingetrokken={data.linkIngetrokken} />
       <details>
         <summary className="cursor-pointer text-sm font-bold">Tijdlijn</summary>
         <ul className="mt-2 flex flex-col gap-1 text-sm text-muted-foreground">

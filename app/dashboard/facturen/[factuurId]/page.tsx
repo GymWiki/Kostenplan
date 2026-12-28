@@ -50,6 +50,7 @@ export default async function FactuurPagina({ params, searchParams }: { params: 
       regels: isCredit ? [] : inhoud.secties.flatMap((s) => s.regels).filter((r) => r.type !== "tekst").map((r) => ({ id: r.id, omschrijving: r.omschrijving, bedragExclCenten: uit.regels[r.id]?.excl ?? 0 })),
       creditnotas: f.creditnotas.map((c) => ({ id: c.id, nummer: c.nummer, status: c.status })),
       creditVoor: f.creditVoor,
+      linkIngetrokken: f.linkIngetrokkenOp !== null,
     };
   }
   return (

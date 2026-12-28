@@ -11,6 +11,7 @@ import { MobieleSheet } from "@/app/components/mobile/mobiele-sheet";
 import { SegmentedControl } from "@/app/components/mobile/segmented-control";
 import { StickyActiebalk } from "@/app/components/mobile/sticky-actiebalk";
 import { useIsMobiel } from "@/app/components/mobile/use-mobiel";
+import { LinkBeheer } from "@/app/components/link-beheer";
 import { FactuurBeheerPaneel, type BeheerData } from "@/app/components/factuur/factuur-beheer";
 import { HERINNERING_LABEL, type HerinneringStap } from "@/app/lib/factuur/betaling";
 import type { BerichtSoort } from "@/app/lib/factuur/berichten";
@@ -55,6 +56,7 @@ type Props = {
   herinnering?: HerinneringReden | null;
   activiteit?: { id: string; soort: string; tekst: string | null; op: string }[];
   heeftGetekend?: boolean;
+  linkIngetrokken?: boolean;
   // De optionele regels die de klant bij het akkoord koos (zie geldend.ts); zonder akkoord telt er geen mee.
   gekozenOptioneel?: string[];
   // Factuur in plaats van offerte: dezelfde editor, het document en de panelen, met factuurspecifieke velden.
@@ -98,7 +100,7 @@ export function OfferteEditorV2(props: Props) {
 
 const GEEN_KEUZE: string[] = [];
 
-function OfferteEditorBinnen({ offerteId, revisie: beginRevisie, status, vergrendeld, begin, versies, standaardRegels: startStandaard, btwStandaard, deelklaar = false, startHerinnering = false, startFactuurHerinnering = null, herinnering = null, activiteit = [], heeftGetekend = false, gekozenOptioneel = GEEN_KEUZE, factuur: factuurCfg, naVerzenden }: Props & { naVerzenden: () => void }) {
+function OfferteEditorBinnen({ offerteId, revisie: beginRevisie, status, vergrendeld, begin, versies, standaardRegels: startStandaard, btwStandaard, deelklaar = false, startHerinnering = false, startFactuurHerinnering = null, herinnering = null, activiteit = [], heeftGetekend = false, linkIngetrokken = false, gekozenOptioneel = GEEN_KEUZE, factuur: factuurCfg, naVerzenden }: Props & { naVerzenden: () => void }) {
   const router = useRouter();
   const isMobiel = useIsMobiel();
   const [inhoud, setInhoud] = useState<OfferteInhoud>(begin);
@@ -465,6 +467,11 @@ function OfferteEditorBinnen({ offerteId, revisie: beginRevisie, status, vergren
       )}
     </div>
   );
+  const offerteLink = alleenLezen && !isFactuur && (
+    <div className="border-b border-border bg-card px-4 py-2.5">
+      <LinkBeheer soort="offerte" id={offerteId} ingetrokken={linkIngetrokken} />
+    </div>
+  );
   const toonKlaar = !isFactuur && deelklaar && !alleenLezen && inhoud === begin;
   const klaarBanner = toonKlaar && (
     <div role="status" className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-accent px-4 py-2.5 text-sm text-foreground">
@@ -686,7 +693,7 @@ function OfferteEditorBinnen({ offerteId, revisie: beginRevisie, status, vergren
         {conflictBanner}
         {banner}
         {beheerPaneel}
-        {offerteBanner}
+        {offerteBanner}{offerteLink}
         {klaarBanner}
         {herinneringBanner}
         {fouttekst}
@@ -840,7 +847,7 @@ function OfferteEditorBinnen({ offerteId, revisie: beginRevisie, status, vergren
       {conflictBanner}
       {banner}
       {beheerPaneel}
-      {offerteBanner}
+      {offerteBanner}{offerteLink}
       {klaarBanner}
       {herinneringBanner}
       {fouttekst}

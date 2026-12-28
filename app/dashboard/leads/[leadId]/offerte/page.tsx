@@ -60,6 +60,7 @@ export default async function OffertePage({
         herinnering={herinneringNodig({ status: v2.status, geldigTot: v2.geldigTot, verstuurdOp: v2.verstuurdOp })}
         activiteit={gebeurtenissen.map((g) => ({ id: g.id, soort: g.soort, tekst: g.tekst, op: g.createdAt.toISOString() }))}
         heeftGetekend={Boolean(akkoord)}
+        linkIngetrokken={v2.linkIngetrokkenOp !== null}
         gekozenOptioneel={geldendeInhoud({ inhoud: huidig.inhoud, akkoorden: akkoord ? [akkoord] : [] }).gekozenOptioneel}
         // Een concept volgt altijd de actuele algemene voorwaarden uit Profiel (anders blijft "geen voorwaarden bijgevoegd" staan na een upload).
         begin={

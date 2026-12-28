@@ -1,3 +1,4 @@
+import { linkWerkt, OFFERTE_LINK_MAANDEN } from "@/app/lib/link-verloop";
 import "server-only";
 import { prismaBasis } from "@/app/lib/prisma";
 import type { OfferteV2Status } from "@/app/generated/prisma/client";
@@ -33,6 +34,8 @@ export async function laadPubliekeOfferte(token: string, gevraagdeVersie?: numbe
   });
   if (!o || o.versies.length === 0) return null;
   const laatste = o.versies[0];
+  // Een ingetrokken link, of een link ruim na de geldigheidsdatum, bestaat voor de klant niet meer.
+  if (!linkWerkt({ ingetrokkenOp: o.linkIngetrokkenOp, referentie: (laatste.inhoud as unknown as OfferteInhoud).geldigTot, maanden: OFFERTE_LINK_MAANDEN })) return null;
   const gekozen = gevraagdeVersie ? o.versies.find((v) => v.versie === gevraagdeVersie) : undefined;
   const v = gekozen ?? laatste;
   const inhoud = v.inhoud as unknown as OfferteInhoud;

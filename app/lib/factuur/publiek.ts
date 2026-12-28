@@ -1,3 +1,4 @@
+import { linkWerkt, FACTUUR_LINK_MAANDEN } from "@/app/lib/link-verloop";
 import "server-only";
 import { prismaBasis } from "@/app/lib/prisma";
 import type { FactuurStatus } from "@/app/generated/prisma/client";
@@ -21,6 +22,7 @@ export async function laadPubliekeFactuur(token: string): Promise<PubliekeFactuu
   if (!/^[A-Za-z0-9_-]{20,64}$/.test(token)) return null;
   const f = await prismaBasis.factuur.findUnique({ where: { token }, omit: { pdfData: true }, include: { betalingen: { select: { bedragCenten: true } }, creditnotas: { where: { status: { not: "CONCEPT" } }, select: { totaalInclCenten: true } } } });
   if (!f || f.status === "CONCEPT") return null;
+  if (!linkWerkt({ ingetrokkenOp: f.linkIngetrokkenOp, referentie: f.factuurdatum, maanden: FACTUUR_LINK_MAANDEN })) return null;
   return {
     id: f.id,
     companyId: f.companyId,

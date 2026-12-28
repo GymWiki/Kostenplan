@@ -1172,6 +1172,8 @@ model OfferteV2 {
   nummer String
   // Onraadbare token voor de publieke pagina (192 bits); pas bruikbaar zodra de offerte is verstuurd.
   token  String @unique
+  // De hovenier kan de publieke link intrekken (en weer herstellen). Zolang dit gevuld is, bestaat de link voor de klant niet.
+  linkIngetrokkenOp DateTime?
   status OfferteV2Status @default(CONCEPT)
   huidigeVersie Int @default(1)
 
@@ -1353,6 +1355,8 @@ model Factuur {
 
   // Onraadbare token voor de publieke factuurpagina; pas bruikbaar vanaf definitief.
   token     String  @unique
+  // Intrekken van de publieke link kan ook bij een definitieve factuur (de factuur zelf blijft onveranderd).
+  linkIngetrokkenOp DateTime?
   betaallink String?
   notities  String?
 
