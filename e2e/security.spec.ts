@@ -58,6 +58,23 @@ test.describe("beveiliging: B tegen A", () => {
     expect(stand(), "betaling, status of tijdlijn van A is veranderd").toBe(voor);
   });
 
+  test("B kan de link van een factuur of offerte van A niet intrekken (directe server-action-aanroep)", async ({ request }) => {
+    const a = seed().a1;
+    const f = a.facturen["verstuurd"]!;
+    const lead = a.leads["akkoord"]!;
+    const o = sql(`select id from "OfferteV2" where "leadId"='${lead}' limit 1`);
+    const stand = () => sql(`select (select count("linkIngetrokkenOp") from "Factuur" where id='${f}') || ':' || (select count("linkIngetrokkenOp") from "OfferteV2" where id='${o}')`);
+    const voor = stand();
+    for (const [soort, id] of [["factuur", f], ["offerte", o]] as const) {
+      const res = await request.post("/dashboard", {
+        headers: { "Next-Action": actionId("zetLinkIngetrokkenAction"), "Content-Type": "text/plain;charset=UTF-8", Accept: "text/x-component" },
+        data: JSON.stringify([soort, id, true]),
+      });
+      expect(await res.text()).not.toMatch(/"ok":\s*true/);
+    }
+    expect(stand(), "een link van A is door B ingetrokken").toBe(voor);
+  });
+
   test("een gok op een factuur- of offertelink geeft 404", async ({ request }) => {
     for (const pad of ["/f/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", "/o/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", "/f/../etc/passwd"]) {
       expect((await request.get(pad)).status(), pad).toBe(404);
@@ -85,6 +102,9 @@ test.describe("beveiliging: headers en lead-endpoint", () => {
     expect(login.headers()["content-security-policy"]).toContain("frame-ancestors 'self'");
     expect(login.headers()["x-content-type-options"]).toBe("nosniff");
     expect(login.headers()["x-powered-by"]).toBeUndefined();
+    expect(login.headers()["strict-transport-security"]).toContain("max-age=");
+    expect(login.headers()["content-security-policy"]).toContain("object-src 'none'");
+    expect(login.headers()["permissions-policy"]).toContain("camera=()");
     const a = seed().a1;
     const tool = await request.get(`/t/${a.bedrijfSlug}/${a.tuinaanlegSlug}`);
     expect(tool.headers()["content-security-policy"]).toContain("frame-ancestors *");
@@ -97,5 +117,29 @@ test.describe("beveiliging: headers en lead-endpoint", () => {
     const r = await request.post("/api/embed/lead", { data: { toolId: a.tools.tuinaanleg, naam: "Test Klant", email: "test@example.com", snapshot, sleutel: "breaktest-vervalst-0001" } });
     expect(r.status()).toBeGreaterThanOrEqual(400);
     expect(sql(`SELECT count(*) FROM "Lead" WHERE "idempotentieSleutel" = 'breaktest-vervalst-0001'`)).toBe("0");
+  });
+});
+
+// Een ingetrokken link (of een link die te lang geleden is verlopen) bestaat voor de klant niet meer; herstellen zet hem terug.
+test.describe("beveiliging: links intrekken", () => {
+  test("ingetrokken factuur- en offertelinks geven 404, herstellen zet ze terug", async ({ request }) => {
+    const a = seed().a1;
+    const ftoken = a.factuurTokens["verstuurd"]!;
+    const otoken = a.offerteTokens["akkoord"]!;
+    const f = a.facturen["verstuurd"]!;
+    expect((await request.get(`/f/${ftoken}`)).status()).toBe(200);
+    expect((await request.get(`/o/${otoken}`)).status()).toBe(200);
+    try {
+      sql(`update "Factuur" set "linkIngetrokkenOp"=now() where id='${f}'`);
+      sql(`update "OfferteV2" set "linkIngetrokkenOp"=now() where token='${otoken}'`);
+      expect((await request.get(`/f/${ftoken}`)).status()).toBe(404);
+      expect((await request.get(`/f/${ftoken}/pdf`)).status()).toBe(404);
+      expect((await request.get(`/o/${otoken}`)).status()).toBe(404);
+    } finally {
+      sql(`update "Factuur" set "linkIngetrokkenOp"=null where id='${f}'`);
+      sql(`update "OfferteV2" set "linkIngetrokkenOp"=null where token='${otoken}'`);
+    }
+    expect((await request.get(`/f/${ftoken}`)).status()).toBe(200);
+    expect((await request.get(`/o/${otoken}`)).status()).toBe(200);
   });
 });
