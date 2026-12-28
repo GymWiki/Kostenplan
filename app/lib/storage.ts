@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createClient } from "@/app/lib/supabase/server";
+import { herkenAfbeelding, svgIsVeilig } from "@/app/lib/afbeelding-controle";
 
 // Must exist in Supabase Storage as a public bucket before this works — see
 // README.md "Foto's voor materialen en extra opties" for the exact setup
@@ -9,15 +10,6 @@ const BUCKET = "product-fotos";
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 
-const EXTENSION_BY_TYPE: Record<string, string> = {
-  "image/jpeg": "jpg",
-  "image/png": "png",
-  "image/webp": "webp",
-  "image/gif": "gif",
-  // svg toegevoegd voor auto-branding (app/lib/branding-extract.ts), die
-  // SVG-logo's boven raster verkiest omdat die perfect schalen.
-  "image/svg+xml": "svg",
-};
 
 // Duck-types a FormData entry as an uploaded file instead of `instanceof
 // File`, which can fail across realms (e.g. if the File that shows up in
@@ -38,19 +30,24 @@ export async function uploadFoto(
   companyId: string,
   file: File
 ): Promise<{ url: string; error?: undefined } | { url?: undefined; error: string }> {
-  const ext = EXTENSION_BY_TYPE[file.type];
-  if (!ext) {
-    return { error: "Alleen JPG, PNG, WEBP, GIF of SVG-afbeeldingen zijn toegestaan." };
-  }
   if (file.size > MAX_FILE_SIZE) {
     return { error: "Afbeelding is te groot (max 5MB)." };
   }
+  // Het type komt uit de inhoud van het bestand, niet uit wat de browser opgeeft.
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const herkend = herkenAfbeelding(bytes);
+  if (!herkend) {
+    return { error: "Alleen JPG, PNG, WEBP, GIF of SVG-afbeeldingen zijn toegestaan." };
+  }
+  if (herkend.type === "image/svg+xml" && !svgIsVeilig(new TextDecoder().decode(bytes))) {
+    return { error: "Deze SVG bevat onderdelen die niet zijn toegestaan. Gebruik een PNG of JPG." };
+  }
 
   const supabase = await createClient();
-  const path = `${companyId}/${crypto.randomUUID()}.${ext}`;
+  const path = `${companyId}/${crypto.randomUUID()}.${herkend.ext}`;
 
-  const { error } = await supabase.storage.from(BUCKET).upload(path, file, {
-    contentType: file.type,
+  const { error } = await supabase.storage.from(BUCKET).upload(path, bytes, {
+    contentType: herkend.type,
     upsert: false,
   });
   if (error) {
